@@ -42,7 +42,7 @@ body.nolog .sb,body.nolog .mnav{display:none}body.nolog .app{grid-template-colum
 .feed{list-style:none;margin:0;padding:0}.feed li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #eef0f6;font-size:13.5px;line-height:1.6}.feed li:last-child{border:0}.feed time{color:var(--mut);font-size:12px;white-space:nowrap;margin-inline-start:auto}
 .help ol,.help ul{line-height:2.1;padding-inline-start:22px;margin:6px 0}.help h3{color:var(--n);margin:4px 0 6px;font-size:16px}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:30px;font-size:12.5px;font-weight:700;white-space:nowrap}
-.st-draft{background:#eef0f7;color:#4a4f6b}.st-review{background:#fff3d6;color:#8a5a00}.st-approved{background:#e2f3e8;color:var(--ok)}.st-none{background:#f1f1f4;color:#9a9caf}
+.st-draft{background:#eef0f7;color:#4a4f6b}.st-review{background:#fff3d6;color:#8a5a00}.st-approved{background:#e2f3e8;color:var(--ok)}.st-none{background:#f1f1f4;color:#9a9caf} .st-bad{background:#fde8e8;color:#8c1d1d} .kp4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0} .kp4 .card{padding:12px 14px} .kp4 b{font-size:24px;color:var(--n);display:block} .flt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
 main{max-width:1280px;margin:0 auto;padding:22px 18px 60px}
 main.full{max-width:none;padding:0}
 h1.pg{font-size:24px;margin:4px 0 4px;color:var(--n)}p.pgs{margin:0 0 18px;color:var(--mut)}
@@ -198,6 +198,12 @@ const fmtDate=d=>{if(!d)return"—";const x=new Date(d);return x.toLocaleDateStr
 const fmtDT=d=>{if(!d)return"—";const x=new Date(d);return x.toLocaleString("ar-SA-u-ca-gregory-nu-latn",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})};
 const ROLE={admin:"مدير النظام",editor:"مسؤول السلامة",reviewer:"المراجع والمعتمد"};
 const STATUS={draft:"مسودة",review:"قيد المراجعة",approved:"معتمدة"};
+const SPACE_T={classroom:"فصل",lab:"مختبر",office:"مكتب",corridor:"ممر",stair:"درج",wc:"دورات مياه",store:"مستودع",kitchen:"مطبخ / مقصف",hall:"قاعة / صالة",clinic:"عيادة",elec:"غرفة كهرباء",mech:"غرفة ميكانيكا",outdoor:"ساحة خارجية",other:"أخرى"};
+const OPS={in_service:["في الخدمة","st-approved"],out_of_service:["خارج الخدمة","st-bad"],spare:["احتياطي","st-draft"],removed:["مُزالة","st-none"]};
+const CND={good:["سليمة","st-approved"],minor_defect:["عيب بسيط","st-review"],major_defect:["عيب جسيم","st-bad"],unknown:["غير مقيّمة","st-none"]};
+const CMP={compliant:["مطابقة","st-approved"],non_compliant:["غير مطابقة","st-bad"],not_assessed:["لم تُقيّم","st-none"]};
+const stChip=(M,k)=>{const x=M[k]||[k,"st-none"];return `<span class="chip ${x[1]}">${esc(x[0])}</span>`};
+const ATYPE_DEF=[["FE","طفاية حريق","fire","extinguisher"],["FH","خرطوم حريق","fire","hose"],["FC","صندوق حريق","fire","fire_cabinet"],["SD","كاشف دخان","fire","smoke"],["AS","جرس/إنذار حريق","fire","alarm"],["MCP","زر إنذار يدوي","fire","call_point"],["FAP","لوحة إنذار الحريق","fire","alarm_panel"],["FP","مضخة حريق","fire","pump"],["FB","بطانية حريق","fire","blanket"],["EP","هاتف الطوارئ","fire","phone"],["AED","جهاز الصدمات AED","safe","aed"],["FA","حقيبة إسعافات أولية","safe","firstaid"],["ST","نقالة","safe","stretcher"],["ED","باب خروج طوارئ","safe","exit_door"],["EC","فصل الكهرباء","warn","power"],["GV","محبس الغاز","warn","gas"],["EL","مصعد","gen","elevator"],["EQ","معدات طوارئ","gen","equipment"]].map(([code,name,category,symbol],i)=>({code,name,category,symbol,active:true,sort:i}));
 const POS_DEF=[{code:"branch_gm",name:"المدير العام للفرع",scope:"branch",can_read:true,can_edit:false,can_review:true,can_structure:false,can_assign:["stage_manager","safety_officer","safety_coordinator"],sort:1},
  {code:"safety_officer",name:"مسؤول الأمن والسلامة",scope:"branch",can_read:true,can_edit:true,can_review:true,can_structure:true,can_assign:["safety_coordinator"],sort:2},
  {code:"stage_manager",name:"مدير المرحلة / القسم",scope:"section",can_read:true,can_edit:false,can_review:false,can_structure:false,can_assign:[],sort:3},
@@ -293,7 +299,13 @@ const IDB={db:null,async open(){if(this.db)return this.db;this.db=await new Prom
 const LocalDB={kind:"local",me:{email:"local@demo",name:"مستخدم تجريبي",role:"admin",branch_ids:null,active:true},
  async rows(t){return (await IDB.get("t",t))||[]},async save(t,rows){await IDB.put("t",t,rows)},
  async list(t,f={}){let r=await this.rows(t);for(const[k,v]of Object.entries(f))r=r.filter(x=>x[k]===v);return clone(r)},
- async insert(t,row){const r=await this.rows(t);row=Object.assign({id:uid(),created_at:new Date().toISOString()},row);if(t==="sm_projects"){Object.assign(row,{status:"draft",version:1,prepared_by:this.me.email,updated_at:row.created_at,updated_by:this.me.email})}if(t==="sm_log")row.id=Date.now()+Math.random();r.push(row);await this.save(t,r);return clone(row)},
+ async insert(t,row){const r=await this.rows(t);row=Object.assign({id:uid(),created_at:new Date().toISOString()},row);if(t==="sm_projects"){Object.assign(row,{status:"draft",version:1,prepared_by:this.me.email,updated_at:row.created_at,updated_by:this.me.email})}if(t==="sm_log")row.id=Date.now()+Math.random();
+  if(t==="sm_assets"){const sp=row.space_id&&(await this.rows("sm_spaces")).find(x=>x.id===row.space_id);if(sp){row.floor_id=sp.floor_id;row.zone_id=row.zone_id||sp.zone_id}
+   const fl=row.floor_id&&(await this.rows("sm_floors")).find(x=>x.id===row.floor_id);if(fl){row.building_id=fl.building_id;row.branch_id=fl.branch_id}
+   const br=(await this.rows("sm_branches")).find(x=>x.id===row.branch_id)||{};const zn=row.zone_id&&(await this.rows("sm_zones")).find(x=>x.id===row.zone_id);
+   const pfx=[(br.code||"BR").toUpperCase(),(fl&&fl.code||"X").toUpperCase(),(zn&&zn.code||"X").toUpperCase(),row.type_code].join("-");const n=r.filter(x=>String(x.code||"").startsWith(pfx+"-")).length+1;
+   Object.assign(row,{code:pfx+"-"+String(n).padStart(3,"0"),qr_token:uid(),op_state:row.op_state||"in_service",condition:row.condition||"unknown",compliance:row.compliance||"not_assessed",attrs:row.attrs||{}})}
+  r.push(row);await this.save(t,r);return clone(row)},
  async update(t,id,patch,key="id"){const r=await this.rows(t);const i=r.findIndex(x=>x[key]===id);if(i<0)throw new Error("غير موجود");
   if(t==="sm_projects"&&!patch.__rpc){if(r[i].status!=="draft"&&("data"in patch||"plan_id"in patch))throw new Error("الخريطة "+STATUS[r[i].status]+" — لا يمكن تعديلها مباشرة؛ أنشئ نسخة جديدة للتعديل");patch.updated_at=new Date().toISOString();patch.updated_by=this.me.email}
   delete patch.__rpc;Object.assign(r[i],patch);await this.save(t,r);return clone(r[i])},
@@ -346,7 +358,7 @@ const RemoteDB={kind:"remote",sb:null,me:null,
 let DB=null;
 
 /* ======================= الحالة العامة ======================= */
-const S={view:"dash",me:null,access:[],positions:[],sections:[],secBld:[],branches:[],buildings:[],floors:[],projects:[],plans:[],settings:{},sel:{branch:null,building:null,floor:null},
+const S={view:"dash",me:null,access:[],zones:[],spaces:[],atypes:[],positions:[],sections:[],secBld:[],branches:[],buildings:[],floors:[],projects:[],plans:[],settings:{},sel:{branch:null,building:null,floor:null},
  pos(c){return S.positions.find(p=>p.code===c)||{}},
  perm(p,need){return need==="read"?!!p.can_read:need==="edit"?!!p.can_edit:need==="review"?!!p.can_review:need==="structure"?!!p.can_structure:false},
  legacy(b,need){const m=S.me;if(!m||!m.role)return false;if(m.role==="admin")return true;const ok=m.all_branches||(m.branch_ids||[]).includes(b)||(m.all_branches===undefined&&!m.branch_ids);if(!ok)return false;if(need==="read")return true;if(need==="edit")return m.role==="editor";if(need==="review")return m.role==="reviewer";return false},
@@ -362,7 +374,8 @@ const S={view:"dash",me:null,access:[],positions:[],sections:[],secBld:[],branch
 async function loadAll(){const [br,bl,fl,pr,pl]=await Promise.all(["sm_branches","sm_buildings","sm_floors","sm_projects","sm_plans"].map(t=>DB.list(t)));
  const so=(a)=>a.sort((x,y)=>(x.sort||0)-(y.sort||0)||String(x.created_at).localeCompare(String(y.created_at)));
  S.branches=so(br);S.buildings=so(bl);S.floors=so(fl);S.projects=pr;S.plans=pl;S.settings=await DB.settings();
- try{const [sc,sb]=await Promise.all([DB.list("sm_sections"),DB.list("sm_section_buildings")]);S.sections=so(sc);S.secBld=sb}catch(e){S.sections=[];S.secBld=[]}}
+ try{const [sc,sb]=await Promise.all([DB.list("sm_sections"),DB.list("sm_section_buildings")]);S.sections=so(sc);S.secBld=sb}catch(e){S.sections=[];S.secBld=[]}
+ try{const [z,sp,at]=await Promise.all([DB.list("sm_zones"),DB.list("sm_spaces"),DB.list("sm_asset_types")]);S.zones=so(z);S.spaces=sp.sort((a,b)=>String(a.code).localeCompare(String(b.code),"en",{numeric:true}));S.atypes=(at.length?at:ATYPE_DEF).filter(x=>x.active!==false).sort((a,b)=>a.sort-b.sort)}catch(e){S.zones=[];S.spaces=[];S.atypes=ATYPE_DEF}}
 const projOf=fid=>S.projects.find(p=>p.floor_id===fid);
 const planOf=p=>p&&S.plans.find(x=>x.id===p.plan_id);
 const nameOf=(arr,id)=>(arr.find(x=>x.id===id)||{}).name||"—";
@@ -371,12 +384,12 @@ const boardNo=(fid,pt)=>{const {floor,building,branch}=flInfo(fid);return [branc
 
 /* ======================= التنقل ======================= */
 const VIEWS=[["dash","لوحة التحكم","dash"],["tree","الفروع والمباني والمرافق","tree"],["ready","خرائط الإخلاء","edit"],
- [null,"المعدات والأصول","maps","المرحلة 1"],[null,"الفحوصات والجولات","sel","المرحلة 2"],[null,"الملاحظات والصيانة","hist","المرحلة 2"],
+ ["assets","المعدات والأصول","maps"],[null,"الفحوصات والجولات","sel","المرحلة 2"],[null,"الملاحظات والصيانة","hist","المرحلة 2"],
  [null,"المرجعيات الفنية","copy","المرحلة 2"],[null,"المقاولون والعقود","body","المرحلة 3"],[null,"التراخيص والوثائق","print","المرحلة 3"],
  [null,"إدارة التغيير (MOC)","undo","المرحلة 3"],[null,"الطوارئ والتدريب","eye","المرحلة 3"],[null,"الأمن والحراسة","admin","المرحلة 3"],
  [null,"التقارير والمؤشرات","fit","المرحلة 2"],["users","الإعدادات والصلاحيات","users","staff"],["help","دليل الاستخدام","help"]];
 const viewOk=v=>v[3]!=="staff"||S.staffAny;
-function renderNav(){document.body.classList.remove("nolog");const act=S.view==="setup"?"ready":S.view==="tpl"?"users":S.view;const vs=VIEWS.filter(viewOk);
+function renderNav(){document.body.classList.remove("nolog");const act=S.view==="setup"?"ready":S.view==="tpl"?"users":S.view==="spaces"?"tree":S.view;const vs=VIEWS.filter(viewOk);
  $("#nav").innerHTML=vs.map(([k,t,i,ph])=>k?`<button data-v="${k}" class="${act===k?"on":""}">${ICO[i]||""}<span>${t}</span></button>`:`<button class="soon" disabled title="يُبنى في ${ph}">${ICO[i]||""}<span>${t}</span><em>${ph.replace("المرحلة ","م")}</em></button>`).join("");
  $("#mnav").innerHTML=vs.filter(v=>v[0]).map(([k,t])=>`<button data-v="${k}" class="${act===k?"on":""}">${t}</button>`).join("");
  $$("#nav button[data-v],#mnav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
@@ -384,7 +397,7 @@ function renderNav(){document.body.classList.remove("nolog");const act=S.view===
  $("#who").innerHTML=S.me?`<div><b>${esc(S.me.name||S.me.email)}</b><small>${esc(S.roleLabel)}</small></div><span class="sp"></span>${DB.kind==="local"?"":'<button id="logout">خروج</button>'}`:"";
  const lo=$("#logout");if(lo)lo.onclick=async()=>{if(ED&&ED.dirty)await ED.flush();await RemoteDB.sb.auth.signOut();location.reload()}}
 async function go(v,opts={}){if(ED&&v!=="setup"){await ED.flush();ED.destroy();ED=null}if((v==="tpl"&&!S.admin)||(v==="users"&&!S.staffAny))v="dash";S.view=v;renderNav();const m=$("#main");m.className="";window.scrollTo(0,0);
- if(v==="dash")return viewDash();if(v==="tree")return viewTree();if(v==="setup")return viewSetup(opts);if(v==="ready")return viewReady();if(v==="help")return viewHelp();
+ if(v==="dash")return viewDash();if(v==="tree")return viewTree();if(v==="setup")return viewSetup(opts);if(v==="ready")return viewReady();if(v==="help")return viewHelp();if(v==="assets")return viewAssets(opts);if(v==="spaces")return viewSpaces(opts.fid);
  if(v==="tpl"){S.view="users";S.adminTab="tpl";return viewAdmin()}if(v==="users"){if(!adminTabs().some(x=>x[0]===S.adminTab))S.adminTab=adminTabs()[0][0];return viewAdmin()}return viewDash()}
 
 /* ======================= لوحة التحكم ======================= */
@@ -426,7 +439,7 @@ async function viewTree(){await loadAll();const m=$("#main");
    if(!inS){h+=`<div class="bld"><div class="bld-h"><b>${esc(bl.name)}</b>${bl.code?`<span class="chip st-draft">${esc(bl.code)}</span>`:""}<span class="sp"></span><span class="muted small">خارج نطاق قسمك</span></div></div>`;continue}
    h+=`<div class="bld"><div class="bld-h"><b>${esc(bl.name)}</b>${bl.code?`<span class="chip st-draft">${esc(bl.code)}</span>`:""}<span class="muted small">${fls.length} أدوار</span>${S.sections.filter(s=>S.secBld.some(x=>x.section_id===s.id&&x.building_id===bl.id)).map(s=>`<span class="chip st-review">${esc(s.name)}</span>`).join("")}<span class="sp"></span>${st?`<button class="btn sm" data-addfl="${bl.id}">+ دور</button><button class="btn sm" data-edbl="${bl.id}">تعديل</button>`:""}${adm?`<button class="btn sm danger" data-delbl="${bl.id}">حذف</button>`:""}</div>`;
    for(const f of fls){const p=projOf(f.id);const d=p?p.data:{};
-    h+=`<div class="fl"><div><span class="nm">${esc(f.name)}</span>${f.code?` <span class="muted small">(${esc(f.code)})</span>`:""}</div><div class="hide-s">${statusChip(p)}</div><div class="hide-s muted small">${p?`${(d.points||[]).length} لوحة · ${(d.markers||[]).length} علامة`:"لا يوجد مخطط"}</div><div class="row" style="justify-content:flex-end">${p||S.canF(f.id,"edit")?`<button class="btn sm pri" data-open="${f.id}">${p?"فتح الخرائط":"إعداد الخرائط"}</button>`:""}${st?`<button class="btn sm" data-edfl="${f.id}">تعديل</button>`:""}${adm?`<button class="btn sm danger" data-delfl="${f.id}" aria-label="حذف">${ICO.trash}</button>`:""}</div></div>`}
+    h+=`<div class="fl"><div><span class="nm">${esc(f.name)}</span>${f.code?` <span class="muted small">(${esc(f.code)})</span>`:""}</div><div class="hide-s">${statusChip(p)}</div><div class="hide-s muted small">${p?`${(d.points||[]).length} لوحة · ${(d.markers||[]).length} علامة`:"لا يوجد مخطط"}</div><div class="row" style="justify-content:flex-end">${p||S.canF(f.id,"edit")?`<button class="btn sm pri" data-open="${f.id}">${p?"فتح الخرائط":"إعداد الخرائط"}</button>`:""}<button class="btn sm" data-sp="${f.id}">الغرف (${S.spaces.filter(s=>s.floor_id===f.id).length})</button>${st?`<button class="btn sm" data-edfl="${f.id}">تعديل</button>`:""}${adm?`<button class="btn sm danger" data-delfl="${f.id}" aria-label="حذف">${ICO.trash}</button>`:""}</div></div>`}
    if(!fls.length)h+=`<div class="fl muted small"><div>لا توجد أدوار بعد.</div></div>`;
    h+=`</div>`}
   h+=`</section>`}
@@ -445,6 +458,7 @@ async function viewTree(){await loadAll();const m=$("#main");
  bind("data-delbr",id=>del("sm_branches",id,"الفرع «"+nameOf(S.branches,id)+"»"));
  bind("data-delbl",id=>del("sm_buildings",id,"المبنى «"+nameOf(S.buildings,id)+"»"));
  bind("data-delfl",id=>del("sm_floors",id,"الدور «"+nameOf(S.floors,id)+"»"));
+ bind("data-sp",id=>go("spaces",{fid:id}));
  bind("data-open",id=>{const f=S.floors.find(x=>x.id===id);S.sel={branch:f.branch_id,building:f.building_id,floor:f.id};go("setup")})}
 
 /* ======================= 2) إعداد الخرائط ======================= */
@@ -974,6 +988,102 @@ async function viewAdmin(){if(!S.staffAny)return go("dash");await loadAll();cons
  if(tab==="log"){const log=(await DB.list("sm_log")).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,300);const pf=id=>{const p=S.projects.find(x=>x.id===id);if(!p)return"—";const i=flInfo(p.floor_id);return `${i.branch.name||""} ← ${i.building.name||""} ← ${i.floor.name||""}`};
   A.innerHTML=`<div class="card" style="overflow:auto">${log.length?`<table class="tb"><tr><th>التاريخ</th><th>الإجراء</th><th>الدور</th><th>بواسطة</th><th>ملاحظة</th></tr>${log.map(l=>`<tr><td class="small">${fmtDT(l.at)}</td><td>${esc(ACT[l.action]||l.action)}</td><td class="small">${esc(pf(l.project_id))}</td><td class="small">${esc(l.by_email||"")}</td><td class="small">${esc(l.note||"")}</td></tr>`).join("")}</table>`:`<div class="empty">لا توجد إجراءات بعد.</div>`}</div>`}}
 
+/* ======================= المناطق والغرف ======================= */
+async function viewSpaces(fid){await loadAll();const m=$("#main");const {floor,building,branch}=flInfo(fid);if(!floor.id)return go("tree");
+ const ed=S.canF(fid,"edit");const zs=S.zones.filter(z=>z.floor_id===fid);const sps=S.spaces.filter(s=>s.floor_id===fid);const cnt=sid=>(S.assetsCache||[]).filter(a=>a.space_id===sid).length;
+ m.innerHTML=`<div class="row"><div><h1 class="pg">المناطق والغرف</h1><p class="pgs">${esc(branch.name)} ← ${esc(building.name)} ← ${esc(floor.name)}${floor.code?` (${esc(floor.code)})`:""}</p></div><span class="sp"></span><button class="btn" id="bk">رجوع</button></div>
+ <div class="card"><div class="row"><b>المناطق (${zs.length})</b><span class="sp"></span>${ed?`<button class="btn sm pri" id="addZ">+ منطقة</button>`:""}</div>
+  <div class="muted small" style="margin:6px 0">تقسيم اختياري للدور (A، B…). رمز المنطقة يدخل في كود المعدة: الفرع-الدور-المنطقة-النوع-الرقم.</div>
+  ${zs.length?`<div class="row" style="flex-wrap:wrap">${zs.map(z=>`<span class="chip ${z.active!==false?"st-draft":"st-none"}">${esc(z.code)} · ${esc(z.name)}${ed?` <button class="btn sm" data-ez="${z.id}" style="padding:0 6px">تعديل</button>`:""}</span>`).join("")}</div>`:`<div class="muted small">لا توجد مناطق.</div>`}</div>
+ <div class="card" style="margin-top:14px"><div class="row"><b>الغرف والمساحات (${sps.length})</b><span class="sp"></span>${ed?`<button class="btn sm pri" id="addSp">+ غرفة</button>`:""}</div>
+  <div class="muted small" style="margin:6px 0">رسم حدود الغرفة على المخطط يأتي مع محرر الطبقات في الخطوة القادمة.</div>
+  <div style="overflow:auto">${sps.length?`<table class="tb"><tr><th>الرمز</th><th>الاسم</th><th>النوع</th><th>المنطقة</th><th>المساحة م²</th><th>الإشغال</th><th>كاشف الدخان</th><th></th></tr>${sps.map(s=>`<tr><td dir="ltr"><b>${esc(s.code)}</b></td><td>${esc(s.name)}${s.active===false?' <span class="chip st-none">موقوفة</span>':""}</td><td class="small">${esc(SPACE_T[s.space_type]||s.space_type)}</td><td class="small">${s.zone_id?esc((S.zones.find(z=>z.id===s.zone_id)||{}).code||"—"):"—"}</td><td class="small">${s.area_m2??"—"}</td><td class="small">${s.occupancy??"—"}</td><td class="small">${s.detector_exempt?`<span class="chip st-review" title="${esc(s.exempt_reason||"")}">مستثناة</span>`:"مطلوب"}</td><td>${ed?`<button class="btn sm" data-es="${s.id}">تعديل</button>`:""}</td></tr>`).join("")}</table>`:`<div class="empty">لم يتم حصر الغرف في هذا الدور بعد.</div>`}</div></div>`;
+ $("#bk").onclick=()=>go("tree");
+ const zd=z=>{const isNew=!z;z=z||{code:"",name:"",active:true};const d=dialog({title:isNew?"منطقة جديدة":"تعديل المنطقة",body:`<label class="f">الرمز (1–4 حروف إنجليزية أو أرقام)<input class="in" id="zc" value="${esc(z.code)}" dir="ltr" placeholder="A"></label><label class="f">الاسم<input class="in" id="zn" value="${esc(z.name)}" placeholder="الجناح الشرقي"></label><label class="chk"><input type="checkbox" id="za" ${z.active!==false?"checked":""}>فعّالة</label>`});
+  d.foot.innerHTML=`<button class="btn pri">حفظ</button><button class="btn" data-c>إلغاء</button>`;d.foot.querySelector("[data-c]").onclick=d.close;
+  d.foot.children[0].onclick=async()=>{const code=d.body.querySelector("#zc").value.trim().toUpperCase(),name=d.body.querySelector("#zn").value.trim();if(!/^[A-Z0-9]{1,4}$/.test(code)){toast("الرمز: 1–4 حروف إنجليزية أو أرقام");return}if(!name){toast("أدخل الاسم");return}
+   try{const row={code,name,active:d.body.querySelector("#za").checked};if(isNew)await DB.insert("sm_zones",Object.assign({floor_id:fid,branch_id:floor.branch_id},row));else await DB.update("sm_zones",z.id,row);d.close();viewSpaces(fid)}catch(e){toast(/duplicate|unique/i.test(e.message)?"الرمز مستخدم في هذا الدور":e.message)}}};
+ const sd=s=>{const isNew=!s;s=s||{code:"",name:"",space_type:"classroom",zone_id:null,area_m2:null,occupancy:null,detector_exempt:false,exempt_reason:"",active:true};
+  const d=dialog({title:isNew?"غرفة جديدة":"تعديل الغرفة",body:`<div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">الرمز<input class="in" id="sc" value="${esc(s.code)}" dir="ltr" placeholder="G-012"></label><label class="f">الاسم<input class="in" id="sn" value="${esc(s.name)}" placeholder="فصل 1/أ"></label>
+   <label class="f">النوع<select class="in" id="st">${Object.entries(SPACE_T).map(([k,v])=>`<option value="${k}" ${k===s.space_type?"selected":""}>${v}</option>`).join("")}</select></label>
+   <label class="f">المنطقة<select class="in" id="sz"><option value="">—</option>${zs.map(z=>`<option value="${z.id}" ${z.id===s.zone_id?"selected":""}>${esc(z.code)} · ${esc(z.name)}</option>`).join("")}</select></label>
+   <label class="f">المساحة م² (اختياري)<input class="in" id="sa2" type="number" min="0" step="0.1" value="${s.area_m2??""}"></label><label class="f">الإشغال — عدد الأشخاص (اختياري)<input class="in" id="so" type="number" min="0" value="${s.occupancy??""}"></label></div>
+   <label class="chk"><input type="checkbox" id="sx" ${s.detector_exempt?"checked":""}>مستثناة من قاعدة «كاشف دخان لكل غرفة»</label><label class="f" id="sxw">سبب الاستثناء (إلزامي عند الاستثناء)<input class="in" id="sxr" value="${esc(s.exempt_reason||"")}" placeholder="مثال: ساحة مكشوفة"></label>
+   <label class="chk"><input type="checkbox" id="sac" ${s.active!==false?"checked":""}>فعّالة</label>`});
+  const sx=d.body.querySelector("#sx"),sxw=d.body.querySelector("#sxw");const sy=()=>sxw.style.display=sx.checked?"":"none";sx.onchange=sy;sy();
+  d.foot.innerHTML=`<button class="btn pri">حفظ</button><button class="btn" data-c>إلغاء</button>`;d.foot.querySelector("[data-c]").onclick=d.close;
+  d.foot.children[0].onclick=async()=>{const code=d.body.querySelector("#sc").value.trim().toUpperCase(),name=d.body.querySelector("#sn").value.trim();if(!/^[A-Z0-9-]{1,12}$/.test(code)){toast("الرمز: حروف إنجليزية وأرقام وشرطة (حتى 12)");return}if(!name){toast("أدخل الاسم");return}
+   const num=id=>{const v=d.body.querySelector(id).value;return v===""?null:+v};const ex=sx.checked,rs=d.body.querySelector("#sxr").value.trim();if(ex&&!rs){toast("اكتب سبب الاستثناء");return}
+   const row={code,name,space_type:d.body.querySelector("#st").value,zone_id:d.body.querySelector("#sz").value||null,area_m2:num("#sa2"),occupancy:num("#so"),detector_exempt:ex,exempt_reason:ex?rs:null,active:d.body.querySelector("#sac").checked};
+   try{if(isNew)await DB.insert("sm_spaces",Object.assign({floor_id:fid,branch_id:floor.branch_id},row));else await DB.update("sm_spaces",s.id,row);d.close();viewSpaces(fid)}catch(e){toast(/duplicate|unique/i.test(e.message)?"الرمز مستخدم في هذا الدور":e.message)}}};
+ const az=$("#addZ");if(az)az.onclick=()=>zd(null);const as=$("#addSp");if(as)as.onclick=()=>sd(null);
+ m.querySelectorAll("[data-ez]").forEach(b=>b.onclick=()=>zd(zs.find(z=>z.id===b.dataset.ez)));m.querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>sd(sps.find(s=>s.id===b.dataset.es)))}
+
+/* ======================= المعدات والأصول ======================= */
+const atName=c=>(S.atypes.find(a=>a.code===c)||{}).name||c;
+const assetLoc=a=>{const bl=S.buildings.find(x=>x.id===a.building_id),fl=S.floors.find(x=>x.id===a.floor_id),sp=S.spaces.find(x=>x.id===a.space_id);return [bl&&bl.name,fl&&fl.name,sp&&`${sp.code} ${sp.name}`].filter(Boolean).join(" ← ")||nameOf(S.branches,a.branch_id)};
+async function viewAssets(opts={}){await loadAll();const m=$("#main");let all=[];try{all=await DB.list("sm_assets")}catch(e){m.innerHTML=`<div class="err">${esc(e.message)}</div>`;return}S.assetsCache=all;
+ if(opts.qr){const a=all.find(x=>x.qr_token===opts.qr);if(a){setTimeout(()=>assetCard(a),50)}else toast("الملصق لا يخص معدة ضمن صلاحيتك")}
+ const F=S.af=S.af||{br:"",bl:"",fl:"",ty:"",op:"",q:""};const brs=S.branches.filter(b=>S.can(b.id));
+ let L=all.filter(a=>(!F.br||a.branch_id===F.br)&&(!F.bl||a.building_id===F.bl)&&(!F.fl||a.floor_id===F.fl)&&(!F.ty||a.type_code===F.ty)&&(!F.op||a.op_state===F.op)&&(!F.q||[a.code,a.name,a.serial_no,atName(a.type_code)].join(" ").toLowerCase().includes(F.q.toLowerCase())));
+ L.sort((a,b)=>String(a.code).localeCompare(String(b.code),"en",{numeric:true}));
+ const live=all.filter(a=>a.op_state!=="removed");const n=f=>live.filter(f).length;const canAdd=S.buildings.some(b=>S.canBld(b.id,"edit"));
+ const opt=(arr,v,ph,lab=x=>x.name)=>`<option value="">${ph}</option>`+arr.map(x=>`<option value="${x.id||x.code}" ${(x.id||x.code)===v?"selected":""}>${esc(lab(x))}</option>`).join("");
+ m.innerHTML=`<div class="row"><div><h1 class="pg">المعدات والأصول</h1><p class="pgs">سجل معدات الأمن والسلامة: كود ثابت لكل معدة، وموقعها، وحالتها التشغيلية والفنية والمطابقة.</p></div><span class="sp"></span>${canAdd?`<button class="btn pri" id="addAs">+ معدة</button>`:""}</div>
+ ${live.length?`<div class="kp4"><div class="card"><b>${live.length}</b>معدة في السجل</div><div class="card"><b>${n(a=>a.op_state==="out_of_service")}</b>خارج الخدمة</div><div class="card"><b>${n(a=>a.condition==="major_defect")}</b>عيب جسيم</div><div class="card"><b>${n(a=>a.condition==="unknown"||a.compliance==="not_assessed")}</b>لم تُقيّم بعد</div></div>`:`<div class="info" style="margin:12px 0">لم يتم الحصر بعد — لا توجد معدات مسجلة. الأرقام تظهر هنا من الحصر الفعلي فقط.</div>`}
+ <div class="card"><div class="flt">
+  <label class="f">الفرع<select class="in" data-f="br">${opt(brs,F.br,"كل الفروع")}</select></label>
+  <label class="f">المبنى<select class="in" data-f="bl">${opt(S.buildings.filter(b=>(!F.br||b.branch_id===F.br)&&S.canBld(b.id)),F.bl,"كل المباني")}</select></label>
+  <label class="f">الدور<select class="in" data-f="fl">${opt(S.floors.filter(f=>F.bl&&f.building_id===F.bl),F.fl,"كل الأدوار")}</select></label>
+  <label class="f">النوع<select class="in" data-f="ty">${opt(S.atypes,F.ty,"كل الأنواع")}</select></label>
+  <label class="f">الحالة التشغيلية<select class="in" data-f="op"><option value="">الكل</option>${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${k===F.op?"selected":""}>${v[0]}</option>`).join("")}</select></label>
+  <label class="f">بحث<input class="in" data-f="q" value="${esc(F.q)}" placeholder="كود، رقم تسلسلي…"></label></div>
+  <div class="row" style="margin-top:10px"><b>${L.length} معدة</b><span class="sp"></span>${L.length?`<label class="chk" style="margin:0"><input type="checkbox" id="selAll">تحديد الكل</label><button class="btn sm gold" id="qrP">${ICO.print}طباعة ملصقات QR</button>`:""}</div>
+  <div style="overflow:auto;margin-top:8px">${L.length?`<table class="tb"><tr><th></th><th>الكود</th><th>النوع</th><th>الموقع</th><th>التشغيل</th><th>السلامة الفنية</th><th>المطابقة</th><th></th></tr>${L.map(a=>`<tr><td><input type="checkbox" data-sel="${a.id}"></td><td dir="ltr"><b>${esc(a.code||"—")}</b></td><td>${esc(atName(a.type_code))}${a.name?`<div class="muted small">${esc(a.name)}</div>`:""}</td><td class="small">${esc(assetLoc(a))}</td><td>${stChip(OPS,a.op_state)}</td><td>${stChip(CND,a.condition)}</td><td>${stChip(CMP,a.compliance)}</td><td class="row" style="flex-wrap:nowrap"><button class="btn sm" data-card="${a.id}">عرض</button>${S.canAsset(a,"edit")?`<button class="btn sm" data-ea="${a.id}">تعديل</button>`:""}</td></tr>`).join("")}</table>`:(all.length?`<div class="empty">لا توجد نتائج بهذه الفلاتر.</div>`:"")}</div></div>`;
+ m.querySelectorAll("[data-f]").forEach(e=>{const k=e.dataset.f;e[k==="q"?"oninput":"onchange"]=()=>{F[k]=e.value;if(k==="br"){F.bl="";F.fl=""}if(k==="bl")F.fl="";if(k==="q"){clearTimeout(S._qt);S._qt=setTimeout(()=>viewAssets(),350)}else viewAssets()}});
+ const ad=$("#addAs");if(ad)ad.onclick=()=>assetDlg(null);
+ m.querySelectorAll("[data-ea]").forEach(b=>b.onclick=()=>assetDlg(all.find(a=>a.id===b.dataset.ea)));m.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>assetCard(all.find(a=>a.id===b.dataset.card)));
+ const sa=$("#selAll");if(sa)sa.onchange=()=>m.querySelectorAll("[data-sel]").forEach(c=>c.checked=sa.checked);
+ const qp=$("#qrP");if(qp)qp.onclick=()=>{const ids=[...m.querySelectorAll("[data-sel]:checked")].map(c=>c.dataset.sel);if(!ids.length){toast("حدد المعدات أولاً");return}printQR(all.filter(a=>ids.includes(a.id)))}}
+S.canAsset=(a,need)=>a.building_id?S.canBld(a.building_id,need):S.canBW(a.branch_id,need);
+function assetDlg(a){const isNew=!a;a=a||{type_code:(S.atypes[0]||{}).code,building_id:S.af&&S.af.bl||"",floor_id:S.af&&S.af.fl||"",zone_id:null,space_id:null,name:"",serial_no:"",manufacturer:"",model:"",install_date:"",expiry_date:"",note:"",op_state:"in_service",condition:"unknown",compliance:"not_assessed"};
+ const bls=S.buildings.filter(b=>S.canBld(b.id,"edit")||b.id===a.building_id);
+ const d=dialog({title:isNew?"معدة جديدة":`تعديل ${a.code}`,wide:true,body:`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+  <label class="f">النوع<select class="in" id="aT" ${isNew?"":"disabled"}>${S.atypes.map(x=>`<option value="${x.code}" ${x.code===a.type_code?"selected":""}>${esc(x.name)} (${x.code})</option>`).join("")}</select></label>
+  <label class="f">المبنى<select class="in" id="aB" ${isNew?"":""}><option value="">اختر المبنى</option>${bls.map(b=>`<option value="${b.id}" ${b.id===a.building_id?"selected":""}>${esc(nameOf(S.branches,b.branch_id))} ← ${esc(b.name)}</option>`).join("")}</select></label>
+  <label class="f">الدور<select class="in" id="aF"></select></label><label class="f">المنطقة<select class="in" id="aZ"></select></label><label class="f">الغرفة<select class="in" id="aS"></select></label>
+  <label class="f">وصف مختصر (اختياري)<input class="in" id="aN" value="${esc(a.name||"")}" placeholder="مثال: بجانب باب المختبر"></label>
+  <label class="f">الرقم التسلسلي<input class="in" id="aSN" value="${esc(a.serial_no||"")}" dir="ltr"></label><label class="f">الشركة المصنعة<input class="in" id="aM" value="${esc(a.manufacturer||"")}"></label><label class="f">الموديل<input class="in" id="aMo" value="${esc(a.model||"")}"></label>
+  <label class="f">تاريخ التركيب<input class="in" type="date" id="aI" value="${esc(a.install_date||"")}"></label><label class="f">تاريخ الانتهاء / الصلاحية<input class="in" type="date" id="aE" value="${esc(a.expiry_date||"")}"></label>
+  <label class="f">الحالة التشغيلية<select class="in" id="aOp">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${k===a.op_state?"selected":""}>${v[0]}</option>`).join("")}</select></label>
+  <label class="f">السلامة الفنية<select class="in" id="aCn">${Object.entries(CND).map(([k,v])=>`<option value="${k}" ${k===a.condition?"selected":""}>${v[0]}</option>`).join("")}</select></label>
+  <label class="f">المطابقة للاشتراطات<select class="in" id="aCp">${Object.entries(CMP).map(([k,v])=>`<option value="${k}" ${k===a.compliance?"selected":""}>${v[0]}</option>`).join("")}</select></label></div>
+  <label class="f">ملاحظات<textarea class="in" id="aNo" rows="2">${esc(a.note||"")}</textarea></label>
+  ${isNew?`<div class="muted small">الكود يُولَّد تلقائياً من رمز الفرع والدور والمنطقة والنوع، ولا يتغير لو نُقلت المعدة.</div>`:`<div class="muted small">الكود ثابت: <b dir="ltr">${esc(a.code)}</b>. أي نقل أو تغيير حالة يُسجَّل في سجل المعدة.</div>`}`});
+ const B=d.body.querySelector("#aB"),Fl=d.body.querySelector("#aF"),Z=d.body.querySelector("#aZ"),Sp=d.body.querySelector("#aS");
+ const fill=()=>{const fls=S.floors.filter(f=>f.building_id===B.value);Fl.innerHTML=`<option value="">—</option>`+fls.map(f=>`<option value="${f.id}" ${f.id===a.floor_id?"selected":""}>${esc(f.name)}${f.code?` (${esc(f.code)})`:""}</option>`).join("");fill2()};
+ const fill2=()=>{const zs=S.zones.filter(z=>z.floor_id===Fl.value&&z.active!==false);Z.innerHTML=`<option value="">—</option>`+zs.map(z=>`<option value="${z.id}" ${z.id===a.zone_id?"selected":""}>${esc(z.code)} · ${esc(z.name)}</option>`).join("");fill3()};
+ const fill3=()=>{const sps=S.spaces.filter(s=>s.floor_id===Fl.value&&s.active!==false&&(!Z.value||s.zone_id===Z.value));Sp.innerHTML=`<option value="">—</option>`+sps.map(s=>`<option value="${s.id}" ${s.id===a.space_id?"selected":""}>${esc(s.code)} · ${esc(s.name)}</option>`).join("")};
+ B.onchange=()=>{a.floor_id=a.zone_id=a.space_id=null;fill()};Fl.onchange=()=>{a.zone_id=a.space_id=null;fill2()};Z.onchange=()=>{a.space_id=null;fill3()};fill();
+ d.foot.innerHTML=`<button class="btn pri">حفظ</button><button class="btn" data-c>إلغاء</button>`;d.foot.querySelector("[data-c]").onclick=d.close;
+ d.foot.children[0].onclick=async()=>{if(!B.value){toast("اختر المبنى");return}const bl=S.buildings.find(b=>b.id===B.value);const v=id=>d.body.querySelector(id).value.trim()||null;
+  const row={building_id:B.value,branch_id:bl.branch_id,floor_id:Fl.value||null,zone_id:Z.value||null,space_id:Sp.value||null,name:v("#aN"),serial_no:v("#aSN"),manufacturer:v("#aM"),model:v("#aMo"),install_date:v("#aI"),expiry_date:v("#aE"),op_state:v("#aOp"),condition:v("#aCn"),compliance:v("#aCp"),note:v("#aNo")};
+  try{let r;if(isNew){row.type_code=d.body.querySelector("#aT").value;r=await DB.insert("sm_assets",row)}else r=await DB.update("sm_assets",a.id,row);d.close();toast(isNew?`أُضيفت المعدة ${r&&r.code||""}`:"تم الحفظ");viewAssets()}catch(e){toast(e.message)}}}
+async function assetCard(a){let h=[];try{h=(await DB.list("sm_asset_history")).filter(x=>x.asset_id===a.id).sort((x,y)=>String(y.at).localeCompare(String(x.at)))}catch(e){}
+ const KIND={create:"إنشاء",update:"تعديل",move:"نقل",state:"تغيير حالة"};const F={op_state:["التشغيل",OPS],condition:["السلامة الفنية",CND],compliance:["المطابقة",CMP]};
+ const diff=x=>{if(!x.before)return"";const o=[];for(const[k,[l,M]]of Object.entries(F))if(x.before[k]!==x.after[k])o.push(`${l}: ${(M[x.before[k]]||[x.before[k]])[0]} ← ${(M[x.after[k]]||[x.after[k]])[0]}`);if(x.kind==="move")o.push(`من: ${assetLoc(x.before)}`);return o.join(" · ")};
+ const d=dialog({title:`${atName(a.type_code)} — ${a.code}`,wide:true,body:`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
+  <div><div class="muted small">الكود</div><b dir="ltr">${esc(a.code)}</b></div><div><div class="muted small">الموقع</div>${esc(assetLoc(a))}</div><div><div class="muted small">التشغيل</div>${stChip(OPS,a.op_state)}</div><div><div class="muted small">السلامة الفنية</div>${stChip(CND,a.condition)}</div><div><div class="muted small">المطابقة</div>${stChip(CMP,a.compliance)}</div>
+  <div><div class="muted small">الرقم التسلسلي</div>${esc(a.serial_no||"—")}</div><div><div class="muted small">المصنع / الموديل</div>${esc([a.manufacturer,a.model].filter(Boolean).join(" / ")||"—")}</div><div><div class="muted small">التركيب</div>${esc(a.install_date||"—")}</div><div><div class="muted small">الانتهاء</div>${esc(a.expiry_date||"—")}</div></div>
+  ${a.note?`<div class="info small" style="margin-top:10px">${esc(a.note)}</div>`:""}
+  <h3 style="margin:14px 0 6px">سجل المعدة</h3>${h.length?`<table class="tb"><tr><th>التاريخ</th><th>الإجراء</th><th>التفاصيل</th><th>بواسطة</th></tr>${h.map(x=>`<tr><td class="small">${fmtDT(x.at)}</td><td>${KIND[x.kind]||x.kind}</td><td class="small">${esc(diff(x))}</td><td class="small">${esc(x.by_email||"")}</td></tr>`).join("")}</table>`:`<div class="muted small">لا يوجد سجل.</div>`}`});
+ d.foot.innerHTML=`<button class="btn gold" data-q>${ICO.print}ملصق QR</button>${S.canAsset(a,"edit")?'<button class="btn" data-e>تعديل</button>':""}<button class="btn" data-c>إغلاق</button>`;d.foot.querySelector("[data-c]").onclick=d.close;
+ d.foot.querySelector("[data-q]").onclick=()=>printQR([a]);const e=d.foot.querySelector("[data-e]");if(e)e.onclick=()=>{d.close();assetDlg(a)}}
+async function printQR(list){const w=window.open("","_blank");if(!w){toast("اسمح بالنوافذ المنبثقة للطباعة");return}
+ const base=location.origin+location.pathname;const rows=list.map(a=>({code:a.code,type:atName(a.type_code),loc:assetLoc(a),url:base+"?qr="+a.qr_token}));
+ w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ملصقات QR</title><style>@page{size:A4;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;margin:0}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.l{border:1px solid #999;border-radius:2mm;padding:3mm;text-align:center;break-inside:avoid;height:58mm;display:flex;flex-direction:column;align-items:center;justify-content:center}.l b{font-family:monospace;font-size:11pt;color:#212178;direction:ltr}.l small{font-size:8pt;color:#444}.l .q{width:34mm;height:34mm}.h{font-size:7pt;color:#212178;font-weight:700}</style></head><body><div class="g">${rows.map((r,i)=>`<div class="l"><div class="h">شركة الأندلس التعليمية — الأمن والسلامة</div><div class="q" id="q${i}"></div><b>${esc(r.code)}</b><div>${esc(r.type)}</div><small>${esc(r.loc)}</small></div>`).join("")}</div>
+ <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script><script>const R=${JSON.stringify(rows.map(r=>r.url))};window.onload=()=>{if(!window.qrcode){document.body.insertAdjacentHTML("afterbegin","<p>تعذر تحميل مولّد QR</p>");return}R.forEach((u,i)=>{const q=qrcode(0,"M");q.addData(u);q.make();document.getElementById("q"+i).innerHTML=q.createSvgTag({cellSize:3,margin:0,scalable:true})});setTimeout(()=>print(),400)}<\/script></body></html>`);w.document.close()}
+
 /* ======================= المناصب والأقسام ======================= */
 function brPicker(list,key){if(!list.length)return"";if(!list.some(b=>b.id===S[key]))S[key]=list[0].id;
  return list.length>1?`<label class="f" style="max-width:340px">الفرع<select class="in" id="brp">${list.map(b=>`<option value="${b.id}" ${b.id===S[key]?"selected":""}>${esc(b.name)}</option>`).join("")}</select></label>`:`<div class="muted small" style="margin-bottom:6px">الفرع: <b>${esc(list[0].name)}</b></div>`}
@@ -1046,7 +1156,7 @@ async function boot(){
   if(!me){document.body.classList.add("nolog");$("#main").innerHTML=`<div class="card login"><img src="logo-n.png" alt=""><h1 class="pg" style="text-align:center">لا تملك صلاحية بعد</h1><p class="pgs" style="text-align:center">حسابك (${esc(session.user.email)}) غير مضاف إلى منصة الأمن والسلامة. تواصل مع المدير العام لفرعك أو مسؤول الأمن والسلامة لتعيينك.</p><button class="btn" id="lo2" style="width:100%">تسجيل الخروج</button></div>`;$("#lo2").onclick=async()=>{await RemoteDB.sb.auth.signOut();location.reload()};return}
   S.me=me;RemoteDB.me=me}catch(e){$("#main").innerHTML=`<div class="err" style="margin:20px">تعذر التحقق من الصلاحيات: ${esc(e.message||e)}</div>`;return}
  try{S.members=S.admin?await DB.list("sm_members"):[S.me]}catch(e){S.members=[S.me]}
- renderNav();go(S.view)}
+ renderNav();const qr=new URLSearchParams(location.search).get("qr");if(qr){history.replaceState(null,"",location.pathname);return go("assets",{qr})}go(S.view)}
 window.addEventListener("online",()=>{if(ED&&ED.dirty)ED.flush()});
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 boot();
