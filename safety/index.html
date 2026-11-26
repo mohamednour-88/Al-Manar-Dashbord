@@ -26,7 +26,7 @@ button{cursor:pointer}
 .sb nav button{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:6px;border:0;border-inline-start:3px solid transparent;background:none;color:#d6d6ec;font-weight:600;text-align:start;white-space:nowrap}
 .sb nav button:hover{background:rgba(255,255,255,.06)}
 .sb nav button.on{background:rgba(255,255,255,.11);border-inline-start-color:var(--g);color:#fff;font-weight:800}
-.sb nav button svg{width:19px;height:19px;flex:none}
+.sb nav button svg{width:19px;height:19px;flex:none} .sb nav .soon{opacity:.45;cursor:default} .sb nav .soon:hover{background:none} .sb nav .soon em{margin-inline-start:auto;font-style:normal;font-size:10.5px;font-weight:700;border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:0 7px} .sb nav .ngrp{color:#9a9cc4;font-size:11px;font-weight:800;padding:10px 13px 2px} .pm td,.pm th{text-align:center} .pm td:first-child,.pm th:first-child{text-align:start} .yes{color:#1E7B4F;font-weight:800} .no{color:#b8bac8}
 .sb .mode{margin:8px 12px 10px;padding:9px 11px;border-radius:6px;font-size:12px;line-height:1.7}
 .sb .mode.cloud{background:rgba(30,142,62,.2);color:#c4ecd2}.sb .mode.local{background:rgba(188,156,66,.25);color:#ffe9b0}
 .sb .who{padding:12px 16px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;display:flex;align-items:center;gap:8px}
@@ -172,7 +172,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 </head>
 <body>
 <div class="app"><aside class="sb">
-  <div class="brand"><img src="logo-w.png" alt=""><div><b>شركة الأندلس التعليمية</b><span>منصة خرائط الإخلاء والسلامة</span></div></div>
+  <div class="brand"><img src="logo-w.png" alt=""><div><b>شركة الأندلس التعليمية</b><span>منصة إدارة الأمن والسلامة</span></div></div>
   <nav id="nav"></nav>
   <div id="mode"></div>
   <div class="who" id="who"></div>
@@ -198,6 +198,10 @@ const fmtDate=d=>{if(!d)return"—";const x=new Date(d);return x.toLocaleDateStr
 const fmtDT=d=>{if(!d)return"—";const x=new Date(d);return x.toLocaleString("ar-SA-u-ca-gregory-nu-latn",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})};
 const ROLE={admin:"مدير النظام",editor:"مسؤول السلامة",reviewer:"المراجع والمعتمد"};
 const STATUS={draft:"مسودة",review:"قيد المراجعة",approved:"معتمدة"};
+const POS_DEF=[{code:"branch_gm",name:"المدير العام للفرع",scope:"branch",can_read:true,can_edit:false,can_review:true,can_structure:false,can_assign:["stage_manager","safety_officer","safety_coordinator"],sort:1},
+ {code:"safety_officer",name:"مسؤول الأمن والسلامة",scope:"branch",can_read:true,can_edit:true,can_review:true,can_structure:true,can_assign:["safety_coordinator"],sort:2},
+ {code:"stage_manager",name:"مدير المرحلة / القسم",scope:"section",can_read:true,can_edit:false,can_review:false,can_structure:false,can_assign:[],sort:3},
+ {code:"safety_coordinator",name:"منسق الأمن والسلامة",scope:"section",can_read:true,can_edit:true,can_review:false,can_structure:false,can_assign:[],sort:4}];
 const ACT={submit:"إرسال للمراجعة",approve:"اعتماد",return:"إرجاع للتعديل",new_version:"إنشاء نسخة جديدة",withdraw:"سحب من المراجعة",save_version:"حفظ نسخة",cancel_version:"إلغاء إصدار",uncancel_version:"إعادة تفعيل إصدار",plan:"رفع مخطط",restore:"استعادة نسخة"};
 const PAPER={A4:[297,210],A3:[420,297],A2:[594,420]};
 
@@ -281,7 +285,7 @@ let _pdfjs=null;async function pdfjs(){if(_pdfjs)return _pdfjs;_pdfjs=await impo
 const tipSeen=k=>{try{return localStorage.getItem("sm_tip_"+k)}catch(e){return 1}},tipDone=k=>{try{localStorage.setItem("sm_tip_"+k,"1")}catch(e){}};
 
 /* ======================= طبقة البيانات ======================= */
-const TABLES=["sm_branches","sm_buildings","sm_floors","sm_plans","sm_projects","sm_versions","sm_log","sm_members","sm_settings","sm_installs"];
+const TABLES=["sm_branches","sm_buildings","sm_floors","sm_plans","sm_projects","sm_versions","sm_log","sm_members","sm_settings","sm_installs","sm_sections","sm_section_buildings","sm_assignments"];
 // --- الوضع المحلي (للتجربة دون اتصال): IndexedDB ---
 const IDB={db:null,async open(){if(this.db)return this.db;this.db=await new Promise((res,rej)=>{const r=indexedDB.open("andalus-safety-local",1);r.onupgradeneeded=()=>{r.result.createObjectStore("t");r.result.createObjectStore("f")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return this.db},
  async get(s,k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction(s).objectStore(s).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
@@ -297,6 +301,9 @@ const LocalDB={kind:"local",me:{email:"local@demo",name:"مستخدم تجريب
   const casc={sm_branches:[["sm_buildings","branch_id"],["sm_floors","branch_id"],["sm_projects","branch_id"],["sm_plans","branch_id"]],sm_buildings:[["sm_floors","building_id"]],sm_floors:[["sm_projects","floor_id"],["sm_plans","floor_id"]]}[t]||[];for(const[ct,ck]of casc){const rr=await this.rows(ct);await this.save(ct,rr.filter(x=>x[ck]!==id))}},
  async upsertInstall(row){const r=await this.rows("sm_installs");const i=r.findIndex(x=>x.project_id===row.project_id&&x.point_id===row.point_id);row=Object.assign({id:uid(),at:new Date().toISOString(),by_email:this.me.email},row);if(i<0)r.push(row);else r[i]=Object.assign(r[i],row);await this.save("sm_installs",r)},
  async delInstall(pid,ptid){const r=await this.rows("sm_installs");await this.save("sm_installs",r.filter(x=>!(x.project_id===pid&&x.point_id===ptid)))},
+ async linkSB(sid,bid){const r=await this.rows("sm_section_buildings");if(!r.some(x=>x.section_id===sid&&x.building_id===bid))r.push({section_id:sid,building_id:bid});await this.save("sm_section_buildings",r)},
+ async unlinkSB(sid,bid){await this.save("sm_section_buildings",(await this.rows("sm_section_buildings")).filter(x=>!(x.section_id===sid&&x.building_id===bid)))},
+ async myAccess(){const me=this.me.email;const a=await this.rows("sm_assignments");return a.filter(x=>x.email===me&&x.active).map(x=>({branch_id:x.branch_id,pos_code:x.position,section_id:x.section_id}))},
  async upsertMember(m){const r=await this.rows("sm_members");const i=r.findIndex(x=>x.email===m.email);if(i<0)r.push(m);else r[i]=Object.assign(r[i],m);await this.save("sm_members",r)},
  async putFile(path,blob){await IDB.put("f",path,blob)},async getFile(path){const b=await IDB.get("f",path);if(!b)throw new Error("الملف غير موجود");return b},
  async settings(){const r=await this.rows("sm_settings");return (r[0]&&r[0].data)||{}},async saveSettings(d){await this.save("sm_settings",[{id:"main",data:d}])},
@@ -322,6 +329,9 @@ const RemoteDB={kind:"remote",sb:null,me:null,
  async update(t,id,patch,key="id"){return this.chk(await this.sb.from(t).update(patch).eq(key,id).select().single())},
  async remove(t,id,key="id"){this.chk(await this.sb.from(t).delete().eq(key,id))},
  async upsertMember(m){this.chk(await this.sb.from("sm_members").upsert(m,{onConflict:"email"}))},
+ async linkSB(sid,bid){this.chk(await this.sb.from("sm_section_buildings").insert({section_id:sid,building_id:bid}))},
+ async unlinkSB(sid,bid){this.chk(await this.sb.from("sm_section_buildings").delete().eq("section_id",sid).eq("building_id",bid))},
+ async myAccess(){const r=await this.sb.rpc("sm_my_access");if(r.error)return[];return r.data||[]},
  async upsertInstall(row){row=Object.assign({by_email:this.me.email,at:new Date().toISOString()},row);this.chk(await this.sb.from("sm_installs").upsert(row,{onConflict:"project_id,point_id"}))},
  async delInstall(pid,ptid){this.chk(await this.sb.from("sm_installs").delete().eq("project_id",pid).eq("point_id",ptid))},
  async putFile(path,blob){this.chk(await this.sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type||"application/octet-stream",upsert:true}))},
@@ -336,12 +346,23 @@ const RemoteDB={kind:"remote",sb:null,me:null,
 let DB=null;
 
 /* ======================= الحالة العامة ======================= */
-const S={view:"dash",me:null,branches:[],buildings:[],floors:[],projects:[],plans:[],settings:{},sel:{branch:null,building:null,floor:null},
- can(b,need){const m=S.me;if(!m)return false;if(m.role==="admin")return true;if(m.branch_ids&&b&&!m.branch_ids.includes(b))return false;if(need==="read")return true;if(need==="edit")return m.role==="editor";if(need==="review")return m.role==="reviewer";return false},
- get admin(){return S.me&&S.me.role==="admin"}};
+const S={view:"dash",me:null,access:[],positions:[],sections:[],secBld:[],branches:[],buildings:[],floors:[],projects:[],plans:[],settings:{},sel:{branch:null,building:null,floor:null},
+ pos(c){return S.positions.find(p=>p.code===c)||{}},
+ perm(p,need){return need==="read"?!!p.can_read:need==="edit"?!!p.can_edit:need==="review"?!!p.can_review:need==="structure"?!!p.can_structure:false},
+ legacy(b,need){const m=S.me;if(!m||!m.role)return false;if(m.role==="admin")return true;const ok=m.all_branches||(m.branch_ids||[]).includes(b)||(m.all_branches===undefined&&!m.branch_ids);if(!ok)return false;if(need==="read")return true;if(need==="edit")return m.role==="editor";if(need==="review")return m.role==="reviewer";return false},
+ canBW(b,need="read"){return S.legacy(b,need)||S.access.some(a=>a.branch_id===b&&!a.section_id&&S.perm(S.pos(a.pos_code),need))},
+ can(b,need="read"){return S.canBW(b,need)||(need==="read"&&S.access.some(a=>a.branch_id===b&&a.section_id))},
+ canBld(bid,need="read"){const bl=S.buildings.find(x=>x.id===bid);if(!bl)return false;if(S.canBW(bl.branch_id,need))return true;return S.access.some(a=>a.section_id&&S.perm(S.pos(a.pos_code),need)&&S.secBld.some(x=>x.section_id===a.section_id&&x.building_id===bid)&&(S.sections.find(s=>s.id===a.section_id)||{}).active!==false)},
+ canF(fid,need="read"){const f=S.floors.find(x=>x.id===fid);return !!f&&S.canBld(f.building_id,need)},
+ canAssign(b,code){return S.admin||S.access.some(a=>a.branch_id===b&&!a.section_id&&(S.pos(a.pos_code).can_assign||[]).includes(code))},
+ isStaff(b){return S.admin||S.access.some(a=>a.branch_id===b&&!a.section_id)},
+ get staffAny(){return S.admin||S.access.some(a=>!a.section_id)},
+ get admin(){return !!(S.me&&S.me.role==="admin")},
+ get roleLabel(){if(S.me&&S.me.role)return ROLE[S.me.role];const n=[...new Set(S.access.map(a=>S.pos(a.pos_code).name).filter(Boolean))];return n.join("، ")||"—"}};
 async function loadAll(){const [br,bl,fl,pr,pl]=await Promise.all(["sm_branches","sm_buildings","sm_floors","sm_projects","sm_plans"].map(t=>DB.list(t)));
  const so=(a)=>a.sort((x,y)=>(x.sort||0)-(y.sort||0)||String(x.created_at).localeCompare(String(y.created_at)));
- S.branches=so(br);S.buildings=so(bl);S.floors=so(fl);S.projects=pr;S.plans=pl;S.settings=await DB.settings()}
+ S.branches=so(br);S.buildings=so(bl);S.floors=so(fl);S.projects=pr;S.plans=pl;S.settings=await DB.settings();
+ try{const [sc,sb]=await Promise.all([DB.list("sm_sections"),DB.list("sm_section_buildings")]);S.sections=so(sc);S.secBld=sb}catch(e){S.sections=[];S.secBld=[]}}
 const projOf=fid=>S.projects.find(p=>p.floor_id===fid);
 const planOf=p=>p&&S.plans.find(x=>x.id===p.plan_id);
 const nameOf=(arr,id)=>(arr.find(x=>x.id===id)||{}).name||"—";
@@ -349,17 +370,22 @@ const flInfo=fid=>{const f=S.floors.find(x=>x.id===fid)||{};const b=S.buildings.
 const boardNo=(fid,pt)=>{const {floor,building,branch}=flInfo(fid);return [branch.code,building.code,floor.code].filter(Boolean).concat(pad(pt.no||0)).join("-")};
 
 /* ======================= التنقل ======================= */
-const VIEWS=[["dash","لوحة التحكم","dash"],["tree","الفروع والمباني","tree"],["ready","الخرائط والاعتماد","edit"],["tpl","القالب والإعدادات","tpl",1],["users","المستخدمون والصلاحيات","users",1],["help","دليل الاستخدام","help"]];
-function renderNav(){document.body.classList.remove("nolog");const act=S.view==="setup"?"ready":S.view;const vs=VIEWS.filter(v=>!v[3]||S.admin);
- $("#nav").innerHTML=vs.map(([k,t,i])=>`<button data-v="${k}" class="${act===k?"on":""}">${ICO[i]}<span>${t}</span></button>`).join("");
- $("#mnav").innerHTML=vs.map(([k,t])=>`<button data-v="${k}" class="${act===k?"on":""}">${t}</button>`).join("");
- $$("#nav button,#mnav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+const VIEWS=[["dash","لوحة التحكم","dash"],["tree","الفروع والمباني والمرافق","tree"],["ready","خرائط الإخلاء","edit"],
+ [null,"المعدات والأصول","maps","المرحلة 1"],[null,"الفحوصات والجولات","sel","المرحلة 2"],[null,"الملاحظات والصيانة","hist","المرحلة 2"],
+ [null,"المرجعيات الفنية","copy","المرحلة 2"],[null,"المقاولون والعقود","body","المرحلة 3"],[null,"التراخيص والوثائق","print","المرحلة 3"],
+ [null,"إدارة التغيير (MOC)","undo","المرحلة 3"],[null,"الطوارئ والتدريب","eye","المرحلة 3"],[null,"الأمن والحراسة","admin","المرحلة 3"],
+ [null,"التقارير والمؤشرات","fit","المرحلة 2"],["users","الإعدادات والصلاحيات","users","staff"],["help","دليل الاستخدام","help"]];
+const viewOk=v=>v[3]!=="staff"||S.staffAny;
+function renderNav(){document.body.classList.remove("nolog");const act=S.view==="setup"?"ready":S.view==="tpl"?"users":S.view;const vs=VIEWS.filter(viewOk);
+ $("#nav").innerHTML=vs.map(([k,t,i,ph])=>k?`<button data-v="${k}" class="${act===k?"on":""}">${ICO[i]||""}<span>${t}</span></button>`:`<button class="soon" disabled title="يُبنى في ${ph}">${ICO[i]||""}<span>${t}</span><em>${ph.replace("المرحلة ","م")}</em></button>`).join("");
+ $("#mnav").innerHTML=vs.filter(v=>v[0]).map(([k,t])=>`<button data-v="${k}" class="${act===k?"on":""}">${t}</button>`).join("");
+ $$("#nav button[data-v],#mnav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
  $("#mode").innerHTML=DB&&DB.kind==="local"?'<div class="mode local">وضع تجريبي محلي: البيانات محفوظة في هذا المتصفح فقط.</div>':'<div class="mode cloud">متصل بالقاعدة المركزية. الحفظ تلقائي ومشترك بين المستخدمين.</div>';
- $("#who").innerHTML=S.me?`<div><b>${esc(S.me.name||S.me.email)}</b><small>${ROLE[S.me.role]}</small></div><span class="sp"></span>${DB.kind==="local"?"":'<button id="logout">خروج</button>'}`:"";
+ $("#who").innerHTML=S.me?`<div><b>${esc(S.me.name||S.me.email)}</b><small>${esc(S.roleLabel)}</small></div><span class="sp"></span>${DB.kind==="local"?"":'<button id="logout">خروج</button>'}`:"";
  const lo=$("#logout");if(lo)lo.onclick=async()=>{if(ED&&ED.dirty)await ED.flush();await RemoteDB.sb.auth.signOut();location.reload()}}
-async function go(v,opts={}){if(ED&&v!=="setup"){await ED.flush();ED.destroy();ED=null}if((v==="tpl"||v==="users")&&!S.admin)v="dash";S.view=v;renderNav();const m=$("#main");m.className="";window.scrollTo(0,0);
+async function go(v,opts={}){if(ED&&v!=="setup"){await ED.flush();ED.destroy();ED=null}if((v==="tpl"&&!S.admin)||(v==="users"&&!S.staffAny))v="dash";S.view=v;renderNav();const m=$("#main");m.className="";window.scrollTo(0,0);
  if(v==="dash")return viewDash();if(v==="tree")return viewTree();if(v==="setup")return viewSetup(opts);if(v==="ready")return viewReady();if(v==="help")return viewHelp();
- if(v==="tpl"){if(!["tpl","backup"].includes(S.adminTab))S.adminTab="tpl";return viewAdmin()}if(v==="users"){if(!["users","log"].includes(S.adminTab))S.adminTab="users";return viewAdmin()}return viewDash()}
+ if(v==="tpl"){S.view="users";S.adminTab="tpl";return viewAdmin()}if(v==="users"){if(!adminTabs().some(x=>x[0]===S.adminTab))S.adminTab=adminTabs()[0][0];return viewAdmin()}return viewDash()}
 
 /* ======================= لوحة التحكم ======================= */
 async function viewDash(){await loadAll();const m=$("#main");let log=[];try{log=(await DB.list("sm_log")).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,12)}catch(e){}
@@ -390,22 +416,24 @@ function viewHelp(){$("#main").innerHTML=`<div class="ph"><div><h1 class="pg">د
 /* ======================= 1) الفروع والمباني ======================= */
 function statusChip(p){return p?`<span class="chip st-${p.status}">${STATUS[p.status]}${p.version>1?" — الإصدار "+p.version:""}</span>`:`<span class="chip st-none">لم يُبدأ</span>`}
 async function viewTree(){await loadAll();const m=$("#main");
- const adm=S.admin;let h=`<div class="row"><div><h1 class="pg">الفروع والمباني</h1><p class="pgs">جميع الفروع ومبانيها وأدوارها، وحالة خرائط كل دور.</p></div><span class="sp"></span>${adm?`<button class="btn pri" id="addBr">+ فرع جديد</button>`:""}</div>`;
+ const adm=S.admin;let h=`<div class="row"><div><h1 class="pg">الفروع والمباني والمرافق</h1><p class="pgs">الفروع ومبانيها وأدوارها والأقسام التابعة لها، وحالة خرائط كل دور.</p></div><span class="sp"></span>${adm?`<button class="btn pri" id="addBr">+ فرع جديد</button>`:""}</div>`;
  if(!S.branches.length)h+=`<div class="card empty"><b>لا توجد فروع بعد</b>${adm?"ابدأ بإضافة الفرع الأول، ثم مبانيه وأدواره.":"لم تُمنح صلاحية على أي فرع بعد. تواصل مع مدير النظام."}</div>`;
  for(const br of S.branches){const bls=S.buildings.filter(b=>b.branch_id===br.id);
-  h+=`<section class="br"><div class="br-h"><h2>${esc(br.name)}</h2>${br.code?`<span class="chip st-draft">${esc(br.code)}</span>`:""}<span class="sp"></span>${adm?`<button class="btn sm" data-addbl="${br.id}">+ مبنى</button><button class="btn sm" data-edbr="${br.id}">تعديل</button><button class="btn sm danger" data-delbr="${br.id}">حذف</button>`:""}</div>`;
+  const st=S.canBW(br.id,"structure");
+  h+=`<section class="br"><div class="br-h"><h2>${esc(br.name)}</h2>${br.code?`<span class="chip st-draft">${esc(br.code)}</span>`:""}<span class="sp"></span>${st?`<button class="btn sm" data-addbl="${br.id}">+ مبنى</button>`:""}${adm?`<button class="btn sm" data-edbr="${br.id}">تعديل</button><button class="btn sm danger" data-delbr="${br.id}">حذف</button>`:""}</div>`;
   if(!bls.length)h+=`<div class="card muted small">لا توجد مبانٍ في هذا الفرع.</div>`;
-  for(const bl of bls){const fls=S.floors.filter(f=>f.building_id===bl.id);
-   h+=`<div class="bld"><div class="bld-h"><b>${esc(bl.name)}</b>${bl.code?`<span class="chip st-draft">${esc(bl.code)}</span>`:""}<span class="muted small">${fls.length} أدوار</span><span class="sp"></span>${adm?`<button class="btn sm" data-addfl="${bl.id}">+ دور</button><button class="btn sm" data-edbl="${bl.id}">تعديل</button><button class="btn sm danger" data-delbl="${bl.id}">حذف</button>`:""}</div>`;
+  for(const bl of bls){const fls=S.floors.filter(f=>f.building_id===bl.id);const inS=S.canBld(bl.id,"read");
+   if(!inS){h+=`<div class="bld"><div class="bld-h"><b>${esc(bl.name)}</b>${bl.code?`<span class="chip st-draft">${esc(bl.code)}</span>`:""}<span class="sp"></span><span class="muted small">خارج نطاق قسمك</span></div></div>`;continue}
+   h+=`<div class="bld"><div class="bld-h"><b>${esc(bl.name)}</b>${bl.code?`<span class="chip st-draft">${esc(bl.code)}</span>`:""}<span class="muted small">${fls.length} أدوار</span>${S.sections.filter(s=>S.secBld.some(x=>x.section_id===s.id&&x.building_id===bl.id)).map(s=>`<span class="chip st-review">${esc(s.name)}</span>`).join("")}<span class="sp"></span>${st?`<button class="btn sm" data-addfl="${bl.id}">+ دور</button><button class="btn sm" data-edbl="${bl.id}">تعديل</button>`:""}${adm?`<button class="btn sm danger" data-delbl="${bl.id}">حذف</button>`:""}</div>`;
    for(const f of fls){const p=projOf(f.id);const d=p?p.data:{};
-    h+=`<div class="fl"><div><span class="nm">${esc(f.name)}</span>${f.code?` <span class="muted small">(${esc(f.code)})</span>`:""}</div><div class="hide-s">${statusChip(p)}</div><div class="hide-s muted small">${p?`${(d.points||[]).length} لوحة · ${(d.markers||[]).length} علامة`:"لا يوجد مخطط"}</div><div class="row" style="justify-content:flex-end"><button class="btn sm pri" data-open="${f.id}">${p?"فتح الخرائط":"إعداد الخرائط"}</button>${adm?`<button class="btn sm" data-edfl="${f.id}">تعديل</button><button class="btn sm danger" data-delfl="${f.id}" aria-label="حذف">${ICO.trash}</button>`:""}</div></div>`}
+    h+=`<div class="fl"><div><span class="nm">${esc(f.name)}</span>${f.code?` <span class="muted small">(${esc(f.code)})</span>`:""}</div><div class="hide-s">${statusChip(p)}</div><div class="hide-s muted small">${p?`${(d.points||[]).length} لوحة · ${(d.markers||[]).length} علامة`:"لا يوجد مخطط"}</div><div class="row" style="justify-content:flex-end">${p||S.canF(f.id,"edit")?`<button class="btn sm pri" data-open="${f.id}">${p?"فتح الخرائط":"إعداد الخرائط"}</button>`:""}${st?`<button class="btn sm" data-edfl="${f.id}">تعديل</button>`:""}${adm?`<button class="btn sm danger" data-delfl="${f.id}" aria-label="حذف">${ICO.trash}</button>`:""}</div></div>`}
    if(!fls.length)h+=`<div class="fl muted small"><div>لا توجد أدوار بعد.</div></div>`;
    h+=`</div>`}
   h+=`</section>`}
  m.innerHTML=h;
  const bind=(a,f)=>m.querySelectorAll(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a)));
- const nm=async(t,l,v="",code="")=>{return new Promise(res=>{const d=dialog({title:t,body:`<label class="f">${esc(l)}<input class="in" id="n1" value="${esc(v)}"></label><label class="f">رمز مختصر (يظهر في رقم اللوحة) <input class="in" id="n2" value="${esc(code)}" placeholder="مثال: M2"></label>`,onClose:()=>res(null)});setTimeout(()=>d.body.querySelector("#n1").focus(),30);
-  d.foot.innerHTML=`<button class="btn pri">حفظ</button><button class="btn">إلغاء</button>`;d.foot.children[1].onclick=()=>{d.el.remove();res(null)};d.foot.children[0].onclick=()=>{const n=d.body.querySelector("#n1").value.trim();if(!n)return;d.el.remove();res({name:n,code:d.body.querySelector("#n2").value.trim()})}})};
+ const nm=async(t,l,v="",code="")=>{return new Promise(res=>{const d=dialog({title:t,body:`<label class="f">${esc(l)}<input class="in" id="n1" value="${esc(v)}"></label><label class="f">رمز مختصر — حروف إنجليزية وأرقام (يظهر في رقم اللوحة وأكواد المعدات) <input class="in" id="n2" value="${esc(code)}" placeholder="مثال: J-MNR أو G" dir="ltr"></label>`,onClose:()=>res(null)});setTimeout(()=>d.body.querySelector("#n1").focus(),30);
+  d.foot.innerHTML=`<button class="btn pri">حفظ</button><button class="btn">إلغاء</button>`;d.foot.children[1].onclick=()=>{d.el.remove();res(null)};d.foot.children[0].onclick=()=>{const n=d.body.querySelector("#n1").value.trim();if(!n)return;const c=d.body.querySelector("#n2").value.trim().toUpperCase();if(c&&!/^[A-Z0-9-]{1,10}$/.test(c)){toast("الرمز: حروف إنجليزية وأرقاماً وشرطة فقط");return}d.el.remove();res({name:n,code:c})}})};
  const act=async fn=>{try{await fn();viewTree()}catch(e){toast(e.message)}};
  const ab=$("#addBr");if(ab)ab.onclick=async()=>{const r=await nm("فرع جديد","اسم الفرع");if(r)act(()=>DB.insert("sm_branches",{name:r.name,code:r.code,sort:S.branches.length}))};
  bind("data-addbl",async id=>{const r=await nm("مبنى جديد","اسم المبنى");if(r)act(()=>DB.insert("sm_buildings",{branch_id:id,name:r.name,code:r.code,sort:S.buildings.length}))});
@@ -413,7 +441,7 @@ async function viewTree(){await loadAll();const m=$("#main");
  bind("data-edbr",async id=>{const x=S.branches.find(b=>b.id===id);const r=await nm("تعديل الفرع","اسم الفرع",x.name,x.code);if(r)act(()=>DB.update("sm_branches",id,r))});
  bind("data-edbl",async id=>{const x=S.buildings.find(b=>b.id===id);const r=await nm("تعديل المبنى","اسم المبنى",x.name,x.code);if(r)act(()=>DB.update("sm_buildings",id,r))});
  bind("data-edfl",async id=>{const x=S.floors.find(b=>b.id===id);const r=await nm("تعديل الدور","اسم الدور",x.name,x.code);if(r)act(()=>DB.update("sm_floors",id,r))});
- const del=async(t,id,what)=>{if(await confirmBox("تأكيد الحذف",`سيُحذف ${what} وكل ما يتبعه من مخططات وخرائط نهائيًا. هل أنت متأكد؟`,"حذف نهائي",true))act(()=>DB.remove(t,id))};
+ const del=async(t,id,what)=>{if(await confirmBox("تأكيد الحذف",`سيُحذف ${what} وكل ما يتبعه من مخططات وخرائط نهائيًا. (إذا كان مرتبطاً بأقسام أو غرف أو معدات سيرفض النظام الحذف لحمايتها.) هل أنت متأكد؟`,"حذف نهائي",true))act(()=>DB.remove(t,id))};
  bind("data-delbr",id=>del("sm_branches",id,"الفرع «"+nameOf(S.branches,id)+"»"));
  bind("data-delbl",id=>del("sm_buildings",id,"المبنى «"+nameOf(S.buildings,id)+"»"));
  bind("data-delfl",id=>del("sm_floors",id,"الدور «"+nameOf(S.floors,id)+"»"));
@@ -428,7 +456,7 @@ async function viewSetup(opts={}){await loadAll();const m=$("#main");const sel=S
  m.innerHTML=`<h1 class="pg">إعداد الخرائط</h1><p class="pgs">خمس خطوات: اختر الموقع، ارفع المخطط، ضع رموز السلامة، حدّد مواقع اللوحات، ثم أصدر الخرائط.</p>${stepsHTML(0)}
  <div class="card" style="margin-top:16px;max-width:720px"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
  <label class="f">الفرع<select class="in" id="sBr">${opt(brs,sel.branch,"اختر الفرع")}</select></label>
- <label class="f">المبنى<select class="in" id="sBl">${opt(S.buildings.filter(b=>b.branch_id===sel.branch),sel.building,"اختر المبنى")}</select></label>
+ <label class="f">المبنى<select class="in" id="sBl">${opt(S.buildings.filter(b=>b.branch_id===sel.branch&&S.canBld(b.id,"read")),sel.building,"اختر المبنى")}</select></label>
  <label class="f">الدور<select class="in" id="sFl">${opt(S.floors.filter(f=>f.building_id===sel.building),null,"اختر الدور")}</select></label></div>
  ${!brs.length?`<div class="info" style="margin-top:14px">لا توجد فروع بعد. ${S.admin?"أضفها من «الفروع والمباني».":"تواصل مع مدير النظام لمنحك صلاحية."}</div>`:""}
  <div class="row" style="margin-top:16px"><button class="btn pri" id="sGo" disabled>متابعة</button></div></div>`;
@@ -440,7 +468,7 @@ async function viewSetup(opts={}){await loadAll();const m=$("#main");const sel=S
 
 /* ---------- رفع المخطط ---------- */
 async function viewUpload(fid,replace){const m=$("#main");const {floor,building,branch}=flInfo(fid);const p=projOf(fid);
- const canEdit=S.can(floor.branch_id,"edit");
+ const canEdit=S.canF(fid,"edit");
  m.innerHTML=`<div class="row"><div><h1 class="pg">${esc(branch.name)} ← ${esc(building.name)} ← ${esc(floor.name)}</h1><p class="pgs">${replace?"استبدال المخطط المعماري لهذا الدور":"ارفع المخطط المعماري لهذا الدور بصيغة PDF أو صورة (PNG/JPG)."}</p></div><span class="sp"></span><button class="btn" id="back">رجوع</button></div>${stepsHTML(1,[0])}
  <div style="margin-top:16px;max-width:820px">${canEdit?`<label class="drop" id="drop"><input type="file" id="file" accept=".pdf,image/png,image/jpeg,application/pdf" hidden>${ICO.upload}<div style="font-size:18px;font-weight:700;margin-top:8px">اسحب الملف هنا أو اضغط للاختيار</div><div class="muted small" style="margin-top:6px">PDF (بصفحة أو عدة صفحات) أو صورة PNG / JPG — يُحفظ الملف الأصلي كما هو دون تعديل</div></label><div id="upArea" style="margin-top:14px"></div>`:`<div class="card empty"><b>لم يُرفع مخطط لهذا الدور بعد</b>رفع المخططات من صلاحية مسؤول السلامة.</div>`}</div>`;
  $("#back").onclick=()=>{if(replace)return openEditor(fid);S.sel.floor=null;go("setup")};
@@ -504,7 +532,7 @@ class Editor{
   this.W=this.plan.width;this.H=this.plan.height;this.base=Math.max(this.W,this.H)*0.022;
   this.mode="select";this.sel=new Set();this.undo=[];this.redo=[];this.tab="items";this.hidden=new Set();this.view={k:1,x:0,y:0};this.saveState="ok";this.dirty=false;this.route=null;this.vsel=null;
   this.step=this.step??(this.data.points.length?3:2);this.checkLocal()}
- get ro(){return this.project.status!=="draft"||!S.can(this.project.branch_id,"edit")}
+ get ro(){return this.project.status!=="draft"||!S.canF(this.project.floor_id,"edit")}
  lsKey(){return "sm_pending_"+this.project.id}
  checkLocal(){try{const raw=localStorage.getItem(this.lsKey());if(!raw)return;const loc=JSON.parse(raw);if(new Date(loc.at)>new Date(this.project.updated_at||0)&&JSON.stringify(loc.data)!==JSON.stringify(this.data)&&!this.ro){this.pendingLocal=loc}else localStorage.removeItem(this.lsKey())}catch(e){}}
  mount(root){this.root=root;const p=this.project;
@@ -530,17 +558,17 @@ class Editor{
   const done=[0,1];if(this.data.markers.length)done.push(2);if(this.data.points.length)done.push(3);
   $("#stepsBox").innerHTML=stepsHTML(this.step,done);$("#stepsBox").querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>this.goStep(+b.dataset.step));
   const b=p.branch_id,wf=[];
-  if(p.status==="draft"&&S.can(b,"edit"))wf.push(`<button class="btn sm ok" data-w="submit">إرسال للمراجعة</button>`);
-  if(p.status==="review"&&S.can(b,"review"))wf.push(`<button class="btn sm ok" data-w="approve">اعتماد</button><button class="btn sm" data-w="return">إرجاع للتعديل</button>`);
-  if(p.status==="review"&&S.can(b,"edit"))wf.push(`<button class="btn sm" data-w="withdraw">سحب من المراجعة</button>`);
-  if(p.status==="approved"&&S.can(b,"edit"))wf.push(`<button class="btn sm pri" data-w="new_version">إنشاء نسخة جديدة للتعديل</button>`);
+  if(p.status==="draft"&&S.canF(p.floor_id,"edit"))wf.push(`<button class="btn sm ok" data-w="submit">إرسال للمراجعة</button>`);
+  if(p.status==="review"&&S.canF(p.floor_id,"review"))wf.push(`<button class="btn sm ok" data-w="approve">اعتماد</button><button class="btn sm" data-w="return">إرجاع للتعديل</button>`);
+  if(p.status==="review"&&S.canF(p.floor_id,"edit"))wf.push(`<button class="btn sm" data-w="withdraw">سحب من المراجعة</button>`);
+  if(p.status==="approved"&&S.canF(p.floor_id,"edit"))wf.push(`<button class="btn sm pri" data-w="new_version">إنشاء نسخة جديدة للتعديل</button>`);
   $("#wf").innerHTML=wf.join("");$("#wf").querySelectorAll("[data-w]").forEach(x=>x.onclick=()=>this.workflow(x.dataset.w));
   this.root.querySelector('[data-a="replace"]').classList.toggle("hidden",this.ro)}
  renderBanner(){const p=this.project,bn=$("#banner");bn.className="banner hidden";
   if(p.status==="approved"){bn.className="banner appr";bn.innerHTML=`✓ خرائط معتمدة — الإصدار ${p.version}، اعتُمدت ${fmtDate(p.approved_at)} بواسطة ${esc(p.approved_by||"")}. للتعديل أنشئ نسخة جديدة.`}
   else if(p.status==="review"){bn.className="banner rev";bn.innerHTML=`الخرائط قيد المراجعة — التعديل متوقف حتى الاعتماد أو الإرجاع.`}
   else if(p.return_note){bn.className="banner ret";bn.innerHTML=`أُعيدت للتعديل: ${esc(p.return_note)}`}
-  else if(!S.can(p.branch_id,"edit")){bn.className="banner rev";bn.innerHTML=`عرض فقط — لا تملك صلاحية التعديل في هذا الفرع.`}}
+  else if(!S.canF(p.floor_id,"edit")){bn.className="banner rev";bn.innerHTML=`عرض فقط — لا تملك صلاحية التعديل في هذا الفرع.`}}
  renderTools(){const ro=this.ro;const t=(id,label,icon,on,dis)=>`<button class="tool ${on?"on":""}" data-t="${id}" ${dis?"disabled":""} title="${esc(label)}">${icon}<span>${label}</span></button>`;
   let h=t("select","تحديد وتحريك",ICO.sel,this.mode==="select")+`<span class="tsep"></span>`;
   h+=t("place:here","أنت هنا",symSvg("here"),this.mode==="place:here",ro);
@@ -734,7 +762,7 @@ function checkProject(d,ids){const w=[];const pts=ids?d.points.filter(p=>ids.inc
 async function historyDialog(ed){const p=ed.project;const d=dialog({title:"السجل والإصدارات — "+ed.floor.name,body:`<div class="empty">جاري التحميل…</div>`,wide:true});
  const draw=async()=>{const [vers,log]=await Promise.all([DB.list("sm_versions",{project_id:p.id}),DB.list("sm_log",{project_id:p.id})]);
   vers.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));log.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  const canRev=S.can(p.branch_id,"review"),canEd=S.can(p.branch_id,"edit")&&p.status==="draft";
+  const canRev=S.canF(p.floor_id,"review"),canEd=S.canF(p.floor_id,"edit")&&p.status==="draft";
   d.body.innerHTML=`<div class="row"><div><b>الحالة الحالية:</b> ${statusChip(p)} · الإصدار ${p.version} · أعدّها ${esc(p.prepared_by||"—")} · آخر تعديل ${fmtDT(p.updated_at)} بواسطة ${esc(p.updated_by||"—")}</div><span class="sp"></span>${canEd?`<button class="btn sm pri" id="saveV">حفظ نسخة الآن</button>`:""}</div>
   <h4 style="margin:6px 0 0;color:var(--n)">الإصدارات المحفوظة</h4>${vers.length?`<table class="tb"><tr><th>الإصدار</th><th>الحالة</th><th>التاريخ</th><th>بواسطة</th><th>ملاحظة</th><th>المحتوى</th><th></th></tr>${vers.map(v=>`<tr style="${v.cancelled?"opacity:.55":""}"><td>${v.version}</td><td>${v.cancelled?'<span class="chip st-none">ملغى</span>':`<span class="chip st-${v.status}">${STATUS[v.status]}</span>`}</td><td>${fmtDT(v.created_at)}</td><td class="small">${esc(v.approved_by||v.created_by||"")}</td><td class="small">${esc(v.note||"")}</td><td class="small muted">${(v.data.points||[]).length} لوحة · ${(v.data.markers||[]).length} علامة · ${(v.data.routes||[]).length} مسار</td><td><div class="row">${canEd?`<button class="btn sm" data-rs="${v.id}">استعادة</button>`:""}${canRev?`<button class="btn sm" data-cv="${v.id}" data-c="${v.cancelled?0:1}">${v.cancelled?"إعادة تفعيل":"إلغاء الإصدار"}</button>`:""}</div></td></tr>`).join("")}</table>`:`<div class="muted small">لا توجد إصدارات محفوظة بعد. تُحفظ تلقائيًا عند الإرسال للمراجعة والاعتماد واستبدال المخطط.</div>`}
   <h4 style="margin:10px 0 0;color:var(--n)">سجل الإجراءات</h4>${log.length?`<table class="tb"><tr><th>الإجراء</th><th>التاريخ</th><th>بواسطة</th><th>ملاحظة</th></tr>${log.map(l=>`<tr><td>${esc(ACT[l.action]||l.action)}</td><td>${fmtDT(l.at)}</td><td class="small">${esc(l.by_email||"")}</td><td class="small">${esc(l.note||"")}</td></tr>`).join("")}</table>`:`<div class="muted small">لا توجد إجراءات بعد.</div>`}`;
@@ -873,7 +901,7 @@ async function viewReady(){await loadAll();const m=$("#main");const inst=await D
   $("#rt").innerHTML=f.length?`<table class="tb"><tr><th>رقم اللوحة</th><th>الموقع</th><th>الفرع / المبنى / الدور</th><th>الحالة</th><th>التركيب</th><th>المراجعة الدورية</th><th></th></tr>${f.map((r,i)=>`<tr><td><b>${esc(r.no)}</b></td><td>${esc(r.pt.name)}</td><td class="small">${esc(r.branch.name)} ← ${esc(r.building.name)} ← ${esc(r.floor.name)}</td><td>${statusChip(r.p)}</td>
    <td class="small">${r.ins&&r.ins.installed_on?`<span style="color:${r.outdated?"var(--bad)":"var(--ok)"};font-weight:700">${r.outdated?"⚠ إصدار قديم (إ"+r.ins.version+")":"✓ مركّبة"}</span><br><span class="muted">${fmtDate(r.ins.installed_on)}</span>`:`<span class="muted">لم تُركّب</span>`}</td>
    <td class="small">${r.due?`<span style="color:${r.overdue?"var(--bad)":"inherit"};font-weight:${r.overdue?700:400}">${r.overdue?"مستحقة منذ ":"حتى "}${fmtDate(r.due)}</span>`:`<span class="muted">بعد الاعتماد</span>`}</td>
-   <td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-pv="${i}">معاينة</button><button class="btn sm gold" data-ex="${i}">${ICO.print}طباعة</button>${S.can(r.p.branch_id,"edit")||S.can(r.p.branch_id,"review")?`<button class="btn sm" data-in="${i}">التركيب</button>`:""}<button class="btn sm" data-op="${i}">فتح</button></div></td></tr>`).join("")}</table><div class="muted small" style="margin-top:8px">${f.length} خريطة</div>`:`<div class="empty"><b>لا توجد خرائط مطابقة</b>${rows.length?"غيّر البحث أو الحالة.":"ابدأ من «إعداد الخرائط» بإضافة مواقع «أنت هنا» على مخطط الدور."}</div>`;
+   <td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-pv="${i}">معاينة</button><button class="btn sm gold" data-ex="${i}">${ICO.print}طباعة</button>${S.canF(r.p.floor_id,"edit")||S.canF(r.p.floor_id,"review")?`<button class="btn sm" data-in="${i}">التركيب</button>`:""}<button class="btn sm" data-op="${i}">فتح</button></div></td></tr>`).join("")}</table><div class="muted small" style="margin-top:8px">${f.length} خريطة</div>`:`<div class="empty"><b>لا توجد خرائط مطابقة</b>${rows.length?"غيّر البحث أو الحالة.":"ابدأ من «إعداد الخرائط» بإضافة مواقع «أنت هنا» على مخطط الدور."}</div>`;
   const ctxOf=async p=>{const plan=planOf(p);const {floor,building,branch}=flInfo(p.floor_id);const img=await blobImage(await DB.getFile(plan.image_path));return{fid:p.floor_id,project:p,data:p.data,plan,img,floor,building,branch}};
   $$("#rt [data-pv]").forEach(b=>b.onclick=async()=>{const r=f[+b.dataset.pv];try{previewPoint(await ctxOf(r.p),r.pt.id)}catch(e){toast(e.message)}});
   $$("#rt [data-ex]").forEach(b=>b.onclick=async()=>{const r=f[+b.dataset.ex];try{exportDialog(await ctxOf(r.p),[r.pt.id])}catch(e){toast(e.message)}});
@@ -897,23 +925,27 @@ function statusReport(rows,k){const w=window.open("","_blank");if(!w){toast("ا�
  w.document.close();const a=w.document.getElementById("csv");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}))}
 
 /* ======================= 4) الإدارة ======================= */
-async function viewAdmin(){if(!S.admin)return go("dash");await loadAll();const m=$("#main");const tab=S.adminTab||"users";
- const isU=S.view==="users";m.innerHTML=`<div class="ph"><div><h1 class="pg">${isU?"المستخدمون والصلاحيات":"القالب والإعدادات"}</h1><p class="pgs" style="margin:0">${isU?"من يدخل التطبيق، وصلاحياته وفروعه، وسجل العمليات.":"قالب الخريطة المطبوعة، والشعارات، والنسخ الاحتياطي."}</p></div></div><div class="row" style="margin-bottom:14px">${(isU?[["users","المستخدمون والصلاحيات"],["log","سجل النظام"]]:[["tpl","قالب الطباعة"],["backup","النسخ الاحتياطي"]]).map(([k,t])=>`<button class="btn ${tab===k?"pri":""}" data-at="${k}">${t}</button>`).join("")}</div><div id="ad"></div>`;
+function adminTabs(){const a=[];if(S.staffAny)a.push(["pos","المناصب والتعيينات"]);if(S.admin||S.branches.some(b=>S.canBW(b.id,"structure")))a.push(["sec","الأقسام والمراحل"]);
+ if(S.admin)a.push(["users","حسابات النظام"],["tpl","قالب الطباعة"],["backup","النسخ الاحتياطي"],["log","سجل النظام"]);return a.length?a:[["pos","المناصب والتعيينات"]]}
+async function viewAdmin(){if(!S.staffAny)return go("dash");await loadAll();const m=$("#main");const tabs=adminTabs();if(!tabs.some(x=>x[0]===S.adminTab))S.adminTab=tabs[0][0];const tab=S.adminTab;
+ m.innerHTML=`<div class="ph"><div><h1 class="pg">الإعدادات والصلاحيات</h1><p class="pgs" style="margin:0">المناصب في كل فرع، والأقسام ومبانيها${S.admin?"، وحسابات النظام وقالب الطباعة والنسخ الاحتياطي":""}.</p></div></div><div class="row" style="margin-bottom:14px;flex-wrap:wrap">${tabs.map(([k,t])=>`<button class="btn ${tab===k?"pri":""}" data-at="${k}">${t}</button>`).join("")}</div><div id="ad"></div>`;
  m.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{S.adminTab=b.dataset.at;viewAdmin()});const A=$("#ad");
+ if(tab==="pos")return tabPositions($("#ad"));
+ if(tab==="sec")return tabSections($("#ad"));
  if(tab==="users"){const mem=await DB.list("sm_members");S.members=mem;
   A.innerHTML=`<div class="card"><div class="row"><b>المستخدمون (${mem.length})</b><span class="sp"></span><button class="btn pri" id="addU">+ مستخدم</button></div>
-  <div class="info small" style="margin-top:10px">يدخل المستخدم بنفس بريد وكلمة مرور حسابه في منصة المنار. يرى كل مستخدم الفروع المسموح له بها فقط، والصلاحيات مفروضة من الخادم.</div>
-  <div style="overflow:auto;margin-top:10px"><table class="tb"><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الفروع</th><th>الحالة</th><th></th></tr>${mem.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td class="small">${esc(u.email)}</td><td>${ROLE[u.role]}</td><td class="small">${u.branch_ids&&u.branch_ids.length?u.branch_ids.map(id=>esc(nameOf(S.branches,id))).join("، "):"جميع الفروع"}</td><td>${u.active?'<span class="chip st-approved">فعّال</span>':'<span class="chip st-none">موقوف</span>'}</td><td><button class="btn sm" data-eu="${esc(u.email)}">تعديل</button></td></tr>`).join("")}</table></div></div>`;
-  const ed=u=>{const isNew=!u;u=u||{email:"",name:"",role:"editor",branch_ids:null,active:true};const d=dialog({title:isNew?"مستخدم جديد":"تعديل المستخدم",body:`<label class="f">البريد الإلكتروني (حساب الدخول)<input class="in" id="ue" value="${esc(u.email)}" ${isNew?"":"disabled"} dir="ltr"></label><label class="f">الاسم<input class="in" id="un" value="${esc(u.name)}"></label>
+  <div class="info small" style="margin-top:10px">حسابات النظام القديمة (مدير النظام، محرر، مراجع). الحسابات الجديدة تُضاف من «المناصب والتعيينات» حسب المنصب. يدخل المستخدم بنفس بريد وكلمة مرور حسابه في منصة المنار. يرى كل مستخدم الفروع المسموح له بها فقط، والصلاحيات مفروضة من الخادم.</div>
+  <div style="overflow:auto;margin-top:10px"><table class="tb"><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الفروع</th><th>الحالة</th><th></th></tr>${mem.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td class="small">${esc(u.email)}</td><td>${ROLE[u.role]}</td><td class="small">${u.role==="admin"||u.all_branches?"جميع الفروع":u.branch_ids&&u.branch_ids.length?u.branch_ids.map(id=>esc(nameOf(S.branches,id))).join("، "):'<span class="muted">لا فروع</span>'}</td><td>${u.active?'<span class="chip st-approved">فعّال</span>':'<span class="chip st-none">موقوف</span>'}</td><td><button class="btn sm" data-eu="${esc(u.email)}">تعديل</button></td></tr>`).join("")}</table></div></div>`;
+  const ed=u=>{const isNew=!u;u=u||{email:"",name:"",role:"editor",branch_ids:[],all_branches:false,active:true};const d=dialog({title:isNew?"مستخدم جديد":"تعديل المستخدم",body:`<label class="f">البريد الإلكتروني (حساب الدخول)<input class="in" id="ue" value="${esc(u.email)}" ${isNew?"":"disabled"} dir="ltr"></label><label class="f">الاسم<input class="in" id="un" value="${esc(u.name)}"></label>
    <label class="f">الدور<select class="in" id="ur">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}" ${u.role===k?"selected":""}>${v}</option>`).join("")}</select></label>
    <div class="small muted">مدير النظام: كل الصلاحيات. مسؤول السلامة: يرفع المخططات ويعد الخرائط. المراجع والمعتمد: يراجع ويعتمد أو يعيد للتعديل.</div>
-   <div><b class="small">الفروع المسموح بها</b><label class="chk"><input type="checkbox" id="uall" ${!u.branch_ids?"checked":""}>جميع الفروع (الحالية والمستقبلية)</label><div id="ubr" style="padding-inline-start:10px">${S.branches.map(b=>`<label class="chk"><input type="checkbox" data-ub="${b.id}" ${u.branch_ids&&u.branch_ids.includes(b.id)?"checked":""}>${esc(b.name)}</label>`).join("")}</div></div>
+   <div><b class="small">الفروع المسموح بها</b><label class="chk"><input type="checkbox" id="uall" ${u.all_branches?"checked":""}>جميع الفروع (الحالية والمستقبلية)</label><div id="ubr" style="padding-inline-start:10px">${S.branches.map(b=>`<label class="chk"><input type="checkbox" data-ub="${b.id}" ${u.branch_ids&&u.branch_ids.includes(b.id)?"checked":""}>${esc(b.name)}</label>`).join("")}</div></div>
    <label class="chk"><input type="checkbox" id="ua" ${u.active?"checked":""}>الحساب فعّال</label>`});
    const all=d.body.querySelector("#uall"),ubr=d.body.querySelector("#ubr");const sy=()=>ubr.style.opacity=all.checked?.4:1;all.onchange=sy;sy();
    d.foot.innerHTML=`<button class="btn pri">حفظ</button>${isNew?"":'<button class="btn danger" data-del>حذف المستخدم</button>'}<button class="btn" data-c>إلغاء</button>`;d.foot.querySelector("[data-c]").onclick=d.close;
    const dl=d.foot.querySelector("[data-del]");if(dl)dl.onclick=async()=>{if(u.email===S.me.email){toast("لا يمكنك حذف حسابك");return}if(!await confirmBox("حذف المستخدم",`حذف ${esc(u.email)}؟`,"حذف",true))return;try{await DB.remove("sm_members",u.email,"email");d.close();viewAdmin()}catch(e){toast(e.message)}};
    d.foot.children[0].onclick=async()=>{const email=d.body.querySelector("#ue").value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){toast("أدخل بريدًا صحيحًا");return}const ids=[...d.body.querySelectorAll("[data-ub]:checked")].map(i=>i.dataset.ub);
-    const row={email,name:d.body.querySelector("#un").value.trim(),role:d.body.querySelector("#ur").value,branch_ids:all.checked?null:ids,active:d.body.querySelector("#ua").checked,updated_at:new Date().toISOString()};
+    const row={email,name:d.body.querySelector("#un").value.trim(),role:d.body.querySelector("#ur").value,branch_ids:all.checked?null:ids,all_branches:all.checked,active:d.body.querySelector("#ua").checked,updated_at:new Date().toISOString()};
     if(!all.checked&&!ids.length&&row.role!=="admin"){toast("اختر فرعًا واحدًا على الأقل أو «جميع الفروع»");return}
     if(email===S.me.email&&row.role!=="admin"){toast("لا يمكنك إزالة صلاحية الإدارة عن حسابك");return}
     try{await DB.upsertMember(row);d.close();toast("تم الحفظ");viewAdmin()}catch(e){toast(e.message)}}};
@@ -941,8 +973,57 @@ async function viewAdmin(){if(!S.admin)return go("dash");await loadAll();const m
    await importTables(j.tables);st.innerHTML=`<div class="info">تم الاستيراد.</div>`;await loadAll()}catch(e){st.innerHTML=`<div class="err">${esc(e.message)}</div>`}}}
  if(tab==="log"){const log=(await DB.list("sm_log")).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,300);const pf=id=>{const p=S.projects.find(x=>x.id===id);if(!p)return"—";const i=flInfo(p.floor_id);return `${i.branch.name||""} ← ${i.building.name||""} ← ${i.floor.name||""}`};
   A.innerHTML=`<div class="card" style="overflow:auto">${log.length?`<table class="tb"><tr><th>التاريخ</th><th>الإجراء</th><th>الدور</th><th>بواسطة</th><th>ملاحظة</th></tr>${log.map(l=>`<tr><td class="small">${fmtDT(l.at)}</td><td>${esc(ACT[l.action]||l.action)}</td><td class="small">${esc(pf(l.project_id))}</td><td class="small">${esc(l.by_email||"")}</td><td class="small">${esc(l.note||"")}</td></tr>`).join("")}</table>`:`<div class="empty">لا توجد إجراءات بعد.</div>`}</div>`}}
+
+/* ======================= المناصب والأقسام ======================= */
+function brPicker(list,key){if(!list.length)return"";if(!list.some(b=>b.id===S[key]))S[key]=list[0].id;
+ return list.length>1?`<label class="f" style="max-width:340px">الفرع<select class="in" id="brp">${list.map(b=>`<option value="${b.id}" ${b.id===S[key]?"selected":""}>${esc(b.name)}</option>`).join("")}</select></label>`:`<div class="muted small" style="margin-bottom:6px">الفرع: <b>${esc(list[0].name)}</b></div>`}
+async function tabPositions(A){const brs=S.branches.filter(b=>S.isStaff(b.id));
+ if(!brs.length){A.innerHTML=`<div class="card empty">لا توجد فروع تملك فيها صلاحية التعيين.</div>`;return}
+ const pick=brPicker(brs,"posBr");const b=S.posBr;let rows=[];try{rows=(await DB.list("sm_assignments")).filter(a=>a.branch_id===b)}catch(e){toast(e.message)}
+ const secs=S.sections.filter(s=>s.branch_id===b);const allowed=S.positions.filter(p=>S.canAssign(b,p.code));
+ rows.sort((x,y)=>(S.pos(x.position).sort||9)-(S.pos(y.position).sort||9)||String(x.name).localeCompare(String(y.name),"ar"));
+ const yes=v=>v?'<span class="yes">✓</span>':'<span class="no">—</span>';
+ A.innerHTML=`<div class="card">${pick}<div class="row"><b>أصحاب المناصب (${rows.length})</b><span class="sp"></span>${allowed.length?`<button class="btn pri" id="addA">+ تعيين</button>`:""}</div>
+  <div class="info small" style="margin-top:10px">يدخل الشخص بنفس بريد وكلمة مرور حسابه في منصة المنار، ويرى ما يسمح به منصبه فقط. الصلاحيات مفروضة من الخادم.${!secs.length?" لتعيين مدير مرحلة أو منسق، أضف القسم أولاً من «الأقسام والمراحل».":""}</div>
+  <div style="overflow:auto;margin-top:10px">${rows.length?`<table class="tb"><tr><th>الاسم</th><th>البريد</th><th>المنصب</th><th>القسم / المرحلة</th><th>الحالة</th><th></th></tr>${rows.map(a=>`<tr><td><b>${esc(a.name||"—")}</b></td><td class="small" dir="ltr">${esc(a.email)}</td><td>${esc(S.pos(a.position).name||a.position)}</td><td class="small">${a.section_id?esc(nameOf(S.sections,a.section_id)):'<span class="muted">الفرع كله</span>'}</td><td>${a.active?'<span class="chip st-approved">فعّال</span>':'<span class="chip st-none">موقوف</span>'}</td><td>${S.canAssign(b,a.position)&&a.email!==S.me.email?`<button class="btn sm" data-ea="${a.id}">تعديل</button>`:""}</td></tr>`).join("")}</table>`:`<div class="empty">لا يوجد أحد معيّن في هذا الفرع بعد.</div>`}</div></div>
+  <div class="card" style="margin-top:14px;overflow:auto"><b>صلاحيات المناصب (موحّدة لكل الفروع)</b><table class="tb pm" style="margin-top:8px"><tr><th>المنصب</th><th>النطاق</th><th>يشاهد</th><th>يُعدّ الخرائط والمعدات</th><th>يعتمد الخرائط</th><th>يدير المباني والأقسام</th><th>يعيّن</th></tr>
+  ${S.positions.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td class="small">${p.scope==="branch"?"الفرع كله":"مباني قسمه"}</td><td>${yes(p.can_read)}</td><td>${yes(p.can_edit)}</td><td>${yes(p.can_review)}</td><td>${yes(p.can_structure)}</td><td class="small">${(p.can_assign||[]).map(c=>esc(S.pos(c).name||c)).join("، ")||'<span class="no">—</span>'}</td></tr>`).join("")}</table>
+  <div class="muted small" style="margin-top:6px">المدير العام للفرع يعيّنه مدير النظام.</div></div>`;
+ const bp=A.querySelector("#brp");if(bp)bp.onchange=()=>{S.posBr=bp.value;tabPositions(A)};
+ const ed=a=>{const isNew=!a;a=a||{email:"",name:"",position:allowed[0].code,section_id:null,active:true};const opts=isNew?allowed:S.positions.filter(p=>p.code===a.position||S.canAssign(b,p.code));
+  const d=dialog({title:isNew?"تعيين في منصب":"تعديل التعيين",body:`<label class="f">البريد الإلكتروني (حساب الدخول في منصة المنار)<input class="in" id="ae" value="${esc(a.email)}" ${isNew?"":"disabled"} dir="ltr"></label><label class="f">الاسم<input class="in" id="an" value="${esc(a.name)}"></label>
+   <label class="f">المنصب<select class="in" id="ap">${opts.map(p=>`<option value="${p.code}" ${p.code===a.position?"selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+   <label class="f" id="asw">القسم / المرحلة<select class="in" id="as">${secs.filter(s=>s.active!==false||s.id===a.section_id).map(s=>`<option value="${s.id}" ${s.id===a.section_id?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
+   <label class="chk"><input type="checkbox" id="aa" ${a.active?"checked":""}>التعيين فعّال</label>`});
+  const ap=d.body.querySelector("#ap"),asw=d.body.querySelector("#asw");const sy=()=>{asw.style.display=S.pos(ap.value).scope==="section"?"":"none"};ap.onchange=sy;sy();
+  d.foot.innerHTML=`<button class="btn pri">حفظ</button><button class="btn" data-c>إلغاء</button>`;d.foot.querySelector("[data-c]").onclick=d.close;
+  d.foot.children[0].onclick=async()=>{const email=d.body.querySelector("#ae").value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){toast("أدخل بريدًا صحيحًا");return}
+   const ps=S.pos(ap.value);const sid=ps.scope==="section"?d.body.querySelector("#as").value:null;if(ps.scope==="section"&&!sid){toast("أضف القسم أولاً من «الأقسام والمراحل»");return}
+   const row={email,name:d.body.querySelector("#an").value.trim(),branch_id:b,position:ap.value,section_id:sid,active:d.body.querySelector("#aa").checked};
+   try{if(isNew)await DB.insert("sm_assignments",row);else await DB.update("sm_assignments",a.id,{name:row.name,position:row.position,section_id:row.section_id,active:row.active});d.close();toast("تم الحفظ");tabPositions(A)}
+   catch(e){toast(/duplicate|unique/i.test(e.message)?"هذا الشخص معيّن في نفس المنصب مسبقًا":e.message)}}};
+ const ad=A.querySelector("#addA");if(ad)ad.onclick=()=>ed(null);A.querySelectorAll("[data-ea]").forEach(x=>x.onclick=()=>ed(rows.find(r=>r.id===x.dataset.ea)))}
+async function tabSections(A){const brs=S.branches.filter(b=>S.canBW(b.id,"structure"));
+ if(!brs.length){A.innerHTML=`<div class="card empty">لا توجد فروع تملك فيها صلاحية إدارة الأقسام.</div>`;return}
+ const pick=brPicker(brs,"secBr");const b=S.secBr;const secs=S.sections.filter(s=>s.branch_id===b);const bls=S.buildings.filter(x=>x.branch_id===b);
+ const blOf=sid=>S.secBld.filter(x=>x.section_id===sid).map(x=>nameOf(S.buildings,x.building_id));
+ A.innerHTML=`<div class="card">${pick}<div class="row"><b>الأقسام والمراحل (${secs.length})</b><span class="sp"></span><button class="btn pri" id="addS">+ قسم / مرحلة</button></div>
+  <div class="info small" style="margin-top:10px">القسم أو المرحلة (مثل: قسم البنين، المرحلة الابتدائية) يُربط بمبنى أو أكثر. مدير المرحلة ومنسق الأمن والسلامة يرون ويعملون على مباني قسمهم فقط.</div>
+  <div style="overflow:auto;margin-top:10px">${secs.length?`<table class="tb"><tr><th>القسم / المرحلة</th><th>الرمز</th><th>المباني</th><th>الحالة</th><th></th></tr>${secs.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td dir="ltr" class="small">${esc(s.code||"—")}</td><td class="small">${blOf(s.id).map(esc).join("، ")||'<span class="muted">لم يُربط بمبنى</span>'}</td><td>${s.active!==false?'<span class="chip st-approved">فعّال</span>':'<span class="chip st-none">موقوف</span>'}</td><td><button class="btn sm" data-es="${s.id}">تعديل</button></td></tr>`).join("")}</table>`:`<div class="empty">لا توجد أقسام بعد.</div>`}</div></div>`;
+ const bp=A.querySelector("#brp");if(bp)bp.onchange=()=>{S.secBr=bp.value;tabSections(A)};
+ const ed=s=>{const isNew=!s;s=s||{name:"",code:"",active:true};const cur=isNew?[]:S.secBld.filter(x=>x.section_id===s.id).map(x=>x.building_id);
+  const d=dialog({title:isNew?"قسم / مرحلة جديدة":"تعديل القسم",body:`<label class="f">الاسم<input class="in" id="sn" value="${esc(s.name)}" placeholder="مثال: قسم البنين"></label><label class="f">الرمز (يدوي — حروف إنجليزية وأرقام)<input class="in" id="sc" value="${esc(s.code||"")}" dir="ltr" placeholder="مثال: BOYS"></label>
+   <div><b class="small">المباني التابعة</b>${bls.length?bls.map(x=>`<label class="chk"><input type="checkbox" data-sb="${x.id}" ${cur.includes(x.id)?"checked":""}>${esc(x.name)}</label>`).join(""):'<div class="muted small">لا توجد مبانٍ في هذا الفرع. أضفها من «الفروع والمباني والمرافق».</div>'}</div>
+   <label class="chk"><input type="checkbox" id="sa" ${s.active!==false?"checked":""}>القسم فعّال</label>`});
+  d.foot.innerHTML=`<button class="btn pri">حفظ</button><button class="btn" data-c>إلغاء</button>`;d.foot.querySelector("[data-c]").onclick=d.close;
+  d.foot.children[0].onclick=async()=>{const name=d.body.querySelector("#sn").value.trim();const code=d.body.querySelector("#sc").value.trim().toUpperCase();if(!name){toast("أدخل اسم القسم");return}if(code&&!/^[A-Z0-9-]{1,10}$/.test(code)){toast("الرمز: حروف إنجليزية وأرقاماً فقط");return}
+   const want=[...d.body.querySelectorAll("[data-sb]:checked")].map(i=>i.dataset.sb);
+   try{let sid=s.id;if(isNew){const r=await DB.insert("sm_sections",{branch_id:b,name,code,active:d.body.querySelector("#sa").checked,sort:secs.length});sid=r.id}else await DB.update("sm_sections",sid,{name,code,active:d.body.querySelector("#sa").checked});
+    for(const x of want)if(!cur.includes(x))await DB.linkSB(sid,x);for(const x of cur)if(!want.includes(x))await DB.unlinkSB(sid,x);
+    d.close();toast("تم الحفظ");await loadAll();tabSections(A)}catch(e){toast(e.message)}}};
+ A.querySelector("#addS").onclick=()=>ed(null);A.querySelectorAll("[data-es]").forEach(x=>x.onclick=()=>ed(secs.find(s=>s.id===x.dataset.es)))}
 const blobB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(",")[1]);f.readAsDataURL(b)});
-async function importTables(T){const order=["sm_branches","sm_buildings","sm_floors","sm_plans","sm_projects","sm_versions","sm_settings","sm_members","sm_installs"];
+async function importTables(T){const order=["sm_branches","sm_buildings","sm_floors","sm_plans","sm_projects","sm_versions","sm_settings","sm_members","sm_installs","sm_sections"];
  if(DB.kind==="local"){for(const t of order){if(!T[t])continue;const cur=await DB.rows(t);const key=t==="sm_members"?"email":"id";const map=new Map(cur.map(x=>[x[key],x]));for(const r of T[t])map.set(r[key],r);await DB.save(t,[...map.values()])}return}
  for(const t of order){if(!T[t]||!T[t].length)continue;if(t==="sm_versions"||t==="sm_log")continue;
   if(t==="sm_projects"){for(const r of T[t]){const ex=S.projects.find(p=>p.id===r.id);const row={id:r.id,floor_id:r.floor_id,branch_id:r.branch_id,plan_id:r.plan_id,data:r.data};if(!ex){await DB.insert(t,row)}else if(ex.status==="draft")await DB.update(t,r.id,{plan_id:r.plan_id,data:r.data})}continue}
@@ -956,12 +1037,14 @@ function viewLogin(msg){document.body.classList.add("nolog");$("#nav").innerHTML
  <div class="muted small" style="text-align:center;margin-top:14px">للتجربة دون حساب: <a href="?local=1">الوضع التجريبي المحلي</a></div></div>`;
  $("#lf").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;const {error}=await RemoteDB.sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value});if(error){b.disabled=false;viewLogin("تعذر الدخول: تحقق من البريد وكلمة المرور.");return}boot()}}
 async function boot(){
- if(LOCAL||!window.supabase){DB=LocalDB;S.me=LocalDB.me;if(!(await LocalDB.rows("sm_members")).length)await LocalDB.save("sm_members",[LocalDB.me]);S.members=await LocalDB.rows("sm_members");if(!LOCAL)toast("تعذر الاتصال بالخادم — يعمل التطبيق في الوضع المحلي",5000);renderNav();return go(S.view)}
+ if(LOCAL||!window.supabase){DB=LocalDB;S.me=LocalDB.me;S.positions=POS_DEF;S.access=await LocalDB.myAccess();if(!(await LocalDB.rows("sm_members")).length)await LocalDB.save("sm_members",[LocalDB.me]);S.members=await LocalDB.rows("sm_members");if(!LOCAL)toast("تعذر الاتصال بالخادم — يعمل التطبيق في الوضع المحلي",5000);renderNav();return go(S.view)}
  DB=RemoteDB;if(!RemoteDB.sb)RemoteDB.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
  const {data:{session}}=await RemoteDB.sb.auth.getSession();if(!session)return viewLogin();
- try{const r=await RemoteDB.sb.rpc("sm_me");const me=r.data&&(Array.isArray(r.data)?r.data[0]:r.data);if(r.error)throw r.error;
-  if(!me||!me.email){document.body.classList.add("nolog");$("#main").innerHTML=`<div class="card login"><img src="logo-n.png" alt=""><h1 class="pg" style="text-align:center">لا تملك صلاحية بعد</h1><p class="pgs" style="text-align:center">حسابك (${esc(session.user.email)}) غير مضاف إلى نظام خرائط الإخلاء. تواصل مع مدير النظام لإضافتك وتحديد فروعك.</p><button class="btn" id="lo2" style="width:100%">تسجيل الخروج</button></div>`;$("#lo2").onclick=async()=>{await RemoteDB.sb.auth.signOut();location.reload()};return}
-  S.me=me;RemoteDB.me=me}catch(e){$("#main").innerHTML=`<div class="err" style="margin:20px">تعذر التحقق من الصلاحيات: ${esc(e.message||e)}<br>إذا كان هذا أول تشغيل، شغّل ملف الإعداد safety-setup.sql في Supabase.</div>`;return}
+ try{const r=await RemoteDB.sb.rpc("sm_me");if(r.error)throw r.error;let me=r.data&&(Array.isArray(r.data)?r.data[0]:r.data);if(me&&!me.email)me=null;
+  S.access=await RemoteDB.myAccess();try{const ps=await RemoteDB.list("sm_positions");S.positions=ps.length?ps.sort((a,b)=>a.sort-b.sort):POS_DEF}catch(e){S.positions=POS_DEF}
+  if(!me&&S.access.length){const nm=await RemoteDB.sb.from("sm_assignments").select("name").eq("email",session.user.email.toLowerCase()).limit(1);me={email:session.user.email.toLowerCase(),name:(nm.data&&nm.data[0]&&nm.data[0].name)||session.user.email,role:null,branch_ids:[],all_branches:false,active:true}}
+  if(!me){document.body.classList.add("nolog");$("#main").innerHTML=`<div class="card login"><img src="logo-n.png" alt=""><h1 class="pg" style="text-align:center">لا تملك صلاحية بعد</h1><p class="pgs" style="text-align:center">حسابك (${esc(session.user.email)}) غير مضاف إلى منصة الأمن والسلامة. تواصل مع المدير العام لفرعك أو مسؤول الأمن والسلامة لتعيينك.</p><button class="btn" id="lo2" style="width:100%">تسجيل الخروج</button></div>`;$("#lo2").onclick=async()=>{await RemoteDB.sb.auth.signOut();location.reload()};return}
+  S.me=me;RemoteDB.me=me}catch(e){$("#main").innerHTML=`<div class="err" style="margin:20px">تعذر التحقق من الصلاحيات: ${esc(e.message||e)}</div>`;return}
  try{S.members=S.admin?await DB.list("sm_members"):[S.me]}catch(e){S.members=[S.me]}
  renderNav();go(S.view)}
 window.addEventListener("online",()=>{if(ED&&ED.dirty)ED.flush()});
