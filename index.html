@@ -373,7 +373,7 @@ body.staff .main{grid-template-columns:minmax(0,1fr)}
 
 <div class="auth" id="auth" hidden>
   <form class="authcard" id="authform" novalidate>
-    <img data-logo hidden class="alogo" alt="شركة الأندلس التعليمية"><div class="brand"><h1>متابعات المنار اليومية</h1><p class="sub">الدعم اللوجستي ـ فرع المنار</p></div>
+    <img data-logo hidden class="alogo" alt="شركة الأندلس التعليمية"><div class="brand"><h1>متابعات المنار اليومية</h1><p class="sub">الخدمات المساندة ـ فرع المنار</p></div>
     <div id="a-tabs" role="group" aria-label="نوع الدخول"><button type="button" data-m="in" aria-pressed="true">تسجيل الدخول</button><button type="button" data-m="up" aria-pressed="false">حساب جديد</button></div>
     <p id="a-title">تسجيل الدخول</p>
     <p class="welcome" id="a-welcome" hidden></p>
@@ -392,7 +392,7 @@ body.staff .main{grid-template-columns:minmax(0,1fr)}
   <header>
     <div class="hbrand"><img data-logo hidden class="hlogo" alt="شركة الأندلس التعليمية"><div>
       <h1>متابعات المنار اليومية</h1>
-      <p class="sub" id="hsub">الدعم اللوجستي ـ فرع المنار</p>
+      <p class="sub" id="hsub">الخدمات المساندة ـ فرع المنار</p>
     </div></div>
     <div class="hright"><div class="today" id="today"></div><div class="hacct"><button type="button" class="acctbtn" id="acctBtn" aria-haspopup="true" aria-expanded="false"><span class="acav" aria-hidden="true">👤</span><span>الحساب</span><span aria-hidden="true">▾</span></button>
       <div class="acctmenu" id="acctMenu" hidden role="menu"><div class="acid ltr" id="me-email"></div>
@@ -451,7 +451,7 @@ body.staff .main{grid-template-columns:minmax(0,1fr)}
   <section class="panel" id="rtView" hidden></section>
   <section class="panel" id="evView" hidden></section>
   <section class="panel" id="sfView" hidden></section>
-  <footer class="sitefoot"><img data-schools hidden alt="مدارس الأندلس الأهلية · مدارس الأندلس العالمية · الأندلس الصغيرة"><span>شركة الأندلس التعليمية · الدعم اللوجستي - فرع المنار</span></footer>
+  <footer class="sitefoot"><img data-schools hidden alt="مدارس الأندلس الأهلية · مدارس الأندلس العالمية · الأندلس الصغيرة"><span>شركة الأندلس التعليمية · الخدمات المساندة - فرع المنار</span></footer>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -1678,7 +1678,7 @@ function evMsgKeeper(e,w,rows){return ["السلام عليكم ورحمة ال�
 function evMsgCoord(e){return ["السلام عليكم ورحمة الله وبركاته",`أ. ${e.coordName||""}`,"",`أُسند إليكم تنسيق وتجهيز مناسبة «${e.title}»:`,`• القسم: ${e.section||""}${e.place?"، "+e.place:""}`,`• الموعد: ${evWhen(e)}${e.readyBy?" — التجهيز قبل "+e.readyBy:""}`,`• صاحب الطلب: ${e.requesterName||""}${e.requesterPhone?" "+e.requesterPhone:""}`,...evLines(e),"","أُرسلت طلبات الإعارة للمستودعات باسمكم للاستلام.","",`*نرجو استلام الأصناف وتجهيز المكان قبل الموعد، وتحديث الحالة في المنصة: ${here()}#events*`,"",SIGN].join("\n")}
 function evMsgReq(e){return ["السلام عليكم ورحمة الله وبركاته",`أ. ${e.requesterName||""}`,"",`طلبكم لمناسبة «${e.title}» ${e.status==="ready"?"تم تجهيزه":e.status==="rejected"?"نعتذر عن تنفيذه":e.status==="postponed"?"مؤجل لموعد يُحدد لاحقاً":e.status==="cancelled"?"أُلغي":"تم اعتماده وإرساله للمستودعات"}.`,`• الموعد: ${evWhen(e)}`,e.coordName?`• المنسق: ${e.coordName}${(person(e.coordId)||{}).phone?" "+person(e.coordId).phone:""}`:"",e.adminNote?`• ملاحظة: ${e.adminNote}`:"","",`*للمتابعة: ${here()}#events*`,"",state.role==="admin"?SIGN:myName()].filter(x=>x!=="").join("\n")}
 function joinLink(){return here()+"?join=1"}
-function joinMsg(){return ["السلام عليكم ورحمة الله وبركاته","الزملاء رواد النشاط والإداريين","","لرفع طلبات المناسبات (طاولات، كراسي، مفارش، استيج، شاشات…) سجّلوا حساباً في منصة الدعم اللوجستي - فرع المنار من هذا الرابط:",joinLink(),"","سجّل بجوالك وكلمة مرور، ثم اختر صفتك (رائد نشاط أو إداري) وقسمك.","","*نرجو رفع الطلب قبل المناسبة بثلاثة أيام عمل على الأقل.*","",SIGN].join("\n")}
+function joinMsg(){return ["السلام عليكم ورحمة الله وبركاته","الزملاء رواد النشاط والإداريين","","لرفع طلبات المناسبات (طاولات، كراسي، مفارش، استيج، شاشات…) سجّلوا حساباً في منصة الخدمات المساندة - فرع المنار من هذا الرابط:",joinLink(),"","سجّل بجوالك وكلمة مرور، ثم اختر صفتك (رائد نشاط أو إداري) وقسمك.","","*نرجو رفع الطلب قبل المناسبة بثلاثة أيام عمل على الأقل.*","",SIGN].join("\n")}
 
 function renderEvents(){
   if(state.role!=="admin"&&!canTab("tasks")&&!canTab("send"))window.__hsub="ارفع طلبات مناسباتك وتابع تجهيزها";
@@ -1851,7 +1851,7 @@ function evCard(e){
   if(q("[data-dn2]"))q("[data-dn2]").onclick=()=>{state.confirm=null;render()};
   return el}
 /* التسجيل الذاتي: رائد نشاط أو إداري */
-function selfRegHTML(email){return `<div class="req" style="max-width:560px"><h3>أكمل تسجيلك</h3><div class="hint">حسابك (${esc(showId(email||""))}) غير مربوط بموظف. إذا كنت رائد نشاط أو إدارياً سجّل بياناتك هنا لترفع طلبات المناسبات، أو اطلب من م. محمد نور عمر رابط دعوة إذا كنت من فريق الدعم اللوجستي.</div>
+function selfRegHTML(email){return `<div class="req" style="max-width:560px"><h3>أكمل تسجيلك</h3><div class="hint">حسابك (${esc(showId(email||""))}) غير مربوط بموظف. إذا كنت رائد نشاط أو إدارياً سجّل بياناتك هنا لترفع طلبات المناسبات، أو اطلب من م. محمد نور عمر رابط دعوة إذا كنت من فريق الخدمات المساندة.</div>
   <form id="srform" class="fgrid" style="margin-top:8px"><label class="wide">الاسم الكامل<input id="sr-name" required></label><label>الجوال<input id="sr-phone" inputmode="tel" required placeholder="05xxxxxxxx" value="${esc(String(email||"").endsWith(PHONE_DOMAIN)?showId(email):"")}"></label>
    <label>الصفة<select id="sr-kind"><option value="activity">${EV_LEAD}</option><option value="admin">${EV_ADM}</option></select></label>
    <label>القسم<select id="sr-sec">${EV_SECS.map(s=>`<option>${s}</option>`).join("")}</select></label>
@@ -1964,7 +1964,7 @@ function shPrint(owner,keys){
    td.ph{text-align:right;font-weight:700;width:20%}td.ph .hint{font-weight:400;font-size:8.5pt;color:#444}td.tm{white-space:nowrap;width:12%}
    tr.shall td{background:#F6F6FB}.hint{font-size:8.5pt;color:#444;margin-top:3px}.lt{color:#999}
    .sig{display:flex;justify-content:space-between;margin-top:14px;font-size:10pt}.ft{margin-top:10px;font-size:8.5pt;color:#666;text-align:center}</style></head><body>
-   <div class="hd">${LOGO?`<img src="${LOGO}" style="height:50px" alt="شركة الأندلس التعليمية">`:`<div class="br"><b>الأندلس</b><span>شركة الأندلس التعليمية</span></div>`}<div class="t">فرع المنار — الدعم اللوجستي<br>${esc(p?p.name:"")}</div></div>
+   <div class="hd">${LOGO?`<img src="${LOGO}" style="height:50px" alt="شركة الأندلس التعليمية">`:`<div class="br"><b>الأندلس</b><span>شركة الأندلس التعليمية</span></div>`}<div class="t">فرع المنار — الخدمات المساندة<br>${esc(p?p.name:"")}</div></div>
    <h1>جدول مناوبة الحراس</h1>
    ${parts.join("")}
    <div class="sig"><span>مشرف الحراس: ${esc(p?p.name:"")} — التوقيع: ............</span><span>الاعتماد: م. محمد نور عمر — التوقيع: ............</span></div>
@@ -3633,7 +3633,7 @@ function printForm(l,kind,win){
    .sig{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}.sig div{border:1px solid #bbb;border-radius:6px;padding:10px;min-height:110px}
    .sig p{margin:4px 0}.line{border-bottom:1px dotted #666;display:inline-block;min-width:150px}
    .ft{margin-top:22px;font-size:9pt;color:#666;text-align:center}</style></head><body>
-   <div class="hd">${LOGO?`<img src="${LOGO}" alt="شركة الأندلس التعليمية">`:`<div class="br"><b>الأندلس</b><span>شركة الأندلس التعليمية</span></div>`}<div class="t">فرع المنار — الدعم اللوجستي<br>${esc(w.name||"")}${w.location?"<br>"+esc(w.location):""}</div></div>
+   <div class="hd">${LOGO?`<img src="${LOGO}" alt="شركة الأندلس التعليمية">`:`<div class="br"><b>الأندلس</b><span>شركة الأندلس التعليمية</span></div>`}<div class="t">فرع المنار — الخدمات المساندة<br>${esc(w.name||"")}${w.location?"<br>"+esc(w.location):""}</div></div>
    <h1>${esc(title)}</h1>
    <div class="info"><div>رقم النموذج: <b>${no}</b></div><div>التاريخ: <b>${d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{day:"numeric",month:"long",year:"numeric"})}</b> — ${d.toLocaleTimeString("ar-SA-u-nu-latn",{hour:"numeric",minute:"2-digit"})}</div>
     <div>المستودع: <b>${esc(w.name||"")}</b></div><div>${isIn?"المرجع":"نوع الطلب"}: <b>${isIn?esc(l.ref||"—"):(LTYPE[l.type]||"")}</b></div>
@@ -3802,7 +3802,7 @@ function openReport(keys,per,from,to){const U=unitDefs().filter(u=>keys.includes
    .ft{margin-top:16px;font-size:8.5pt;color:#777;text-align:center}.tb{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:8px;justify-content:center;border-bottom:1px solid #eee;margin-bottom:10px}.tb button{font:inherit;padding:6px 16px;border-radius:8px;border:1px solid #242482;background:#242482;color:#fff;cursor:pointer}.tb button+button{background:#fff;color:#242482}
    @media print{.tb{display:none}}</style></head><body>
    <div class="tb"><button onclick="print()">طباعة / حفظ PDF</button><button onclick="close()">إغلاق</button></div>
-   <div class="hd">${LOGO?`<img src="${LOGO}" alt="شركة الأندلس التعليمية">`:"<b>شركة الأندلس التعليمية</b>"}<div class="t">شركة الأندلس التعليمية<br>فرع المنار — الدعم اللوجستي</div></div>
+   <div class="hd">${LOGO?`<img src="${LOGO}" alt="شركة الأندلس التعليمية">`:"<b>شركة الأندلس التعليمية</b>"}<div class="t">شركة الأندلس التعليمية<br>فرع المنار — الخدمات المساندة</div></div>
    <h1>${esc(title)}</h1><div class="per">${esc(r.label)} · أُعدّ ${d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{day:"numeric",month:"long",year:"numeric"})}</div>
    ${sum}${rows.filter(([u,s])=>!multi||s.total>0).map(([u])=>repUnitHTML(u,r)).join("")}
    <div class="ft">الأرقام: الطلبات المرفوعة خلال الفترة + المفتوحة من قبلها · نسبة الإنجاز = المكتملة ÷ (الإجمالي بدون الملغاة والمتعذرة) · منصة متابعات المنار</div></body></html>`;
@@ -3889,7 +3889,7 @@ function setAuthMode(m){authMode=m;$("a-title").textContent=AUTH_TXT[m][0];$("a-
   $("a-email").required=m!=="newpass";$("a-pass").required=m!=="reset";
   document.querySelectorAll("#a-tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
   $("a-tabs").hidden=m==="newpass"||m==="invite";$("a-forgot").hidden=m!=="in";
-  $("a-hint").textContent=m==="up"?"اكتب جوالك (أو بريدك) وكلمة مرور من 8 أحرف أو أكثر. فريق الدعم اللوجستي يفعّل حسابه من رابط الدعوة.":m==="reset"?"اكتب بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.":m==="invite"?"اختر بريدك وكلمة مرور (8 أحرف أو أكثر). بهذي البيانات تدخل المنصة كل مرة.":"";
+  $("a-hint").textContent=m==="up"?"اكتب جوالك (أو بريدك) وكلمة مرور من 8 أحرف أو أكثر. فريق الخدمات المساندة يفعّل حسابه من رابط الدعوة.":m==="reset"?"اكتب بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.":m==="invite"?"اختر بريدك وكلمة مرور (8 أحرف أو أكثر). بهذي البيانات تدخل المنصة كل مرة.":"";
   authMsg("")}
 function authMsg(t,ok){const m=$("a-msg");m.textContent=t;m.className="amsg"+(ok?" ok":"")}
 function showAuth(){$("app").hidden=true;$("auth").hidden=false}
