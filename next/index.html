@@ -451,7 +451,7 @@ body.staff .main{grid-template-columns:minmax(0,1fr)}
   <section class="panel" id="rtView" hidden></section>
   <section class="panel" id="evView" hidden></section>
   <section class="panel" id="sfView" hidden></section>
-  <footer class="sitefoot"><img data-schools hidden alt="مدارس الأندلس الأهلية · مدارس الأندلس العالمية · الأندلس الصغيرة"><span>شركة الأندلس التعليمية · الخدمات المساندة - فرع المنار</span></footer>
+  <footer class="sitefoot"><img data-schools hidden alt="مدارس الأندلس الأهلية · مدارس الأندلس العالمية · الأندلس الصغيرة"><span>شركة الأندلس التعليمية · الخدمات المساندة - فرع المنار · الإصدار 43</span></footer>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -473,7 +473,7 @@ function daysLate(it){return Math.round((new Date(todayStr()+"T00:00:00")-new Da
 function isLate(it){return it.status!=="done" && it.due && it.due < todayStr()}
 function isToday(it){return it.status!=="done" && it.due===todayStr()}
 /* الإصدار 42: التحقق من وجود إصدار أحدث وتحديث الصفحة تلقائياً */
-const APP_VER="42";
+const APP_VER="43";
 async function checkUpdate(force){const now=Date.now();if(!force&&checkUpdate._t&&now-checkUpdate._t<180000)return;checkUpdate._t=now;
   try{const base=location.pathname.replace(/[^/]*$/,"");const t=await fetch(base+"index.html?u="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/const APP_VER="(\d+)"/);if(!m||Number(m[1])<=Number(APP_VER))return;
     const v=m[1];let tried="";try{tried=sessionStorage.getItem("manar-upd")||""}catch(e){}
@@ -1670,8 +1670,9 @@ function ridersView2(B){
 const EV_SECS=["قسم البنين","المنار 1 — قسم البنات","المنار 2 — قسم البنات","العالمي","الإدارة"];
 /* الإصدار 42: المرحلة، والبيانات الثابتة لكل مستخدم، وسياسات استخدام عُهد المناسبات */
 const EV_STAGES=["رياض الأطفال","الصفوف الأولية","المرحلة الابتدائية","المرحلة المتوسطة","المرحلة الثانوية","جميع المراحل","الإدارة"];
-function myProf(){let l={};try{l=JSON.parse(localStorage.getItem("manar-prof-"+(state.me||"x"))||"{}")}catch(e){}const m=person(state.me)||{};return{section:l.section||m.section||"",stage:l.stage||m.stage||"",place:l.place||""}}
-function saveProf(p){try{const k="manar-prof-"+(state.me||"x");const o=JSON.parse(localStorage.getItem(k)||"{}");localStorage.setItem(k,JSON.stringify({...o,...p}))}catch(e){}}
+function evMe(){return state.me||(state.role==="admin"?(state.people.find(p=>waNum(p.phone)===waNum(ADMIN_PHONE))||{}).id||null:null)}
+function myProf(){let l={};try{l=JSON.parse(localStorage.getItem("manar-prof-"+(evMe()||"x"))||"{}")}catch(e){}const m=person(evMe())||{};return{section:l.section||m.section||"",stage:l.stage||m.stage||"",place:l.place||""}}
+function saveProf(p){try{const k="manar-prof-"+(evMe()||"x");const o=JSON.parse(localStorage.getItem(k)||"{}");localStorage.setItem(k,JSON.stringify({...o,...p}))}catch(e){}}
 const EV_POL_VER=1;
 const EV_POLICY=[
  ["العهدة أمانة","الأصناف المسلّمة للمناسبة عهدة على الجهة الطالبة من لحظة الاستلام حتى الإرجاع."],
@@ -1681,7 +1682,7 @@ const EV_POLICY=[
  ["تكاليف التجهيز وإعادة الوضع","تكاليف تجهيز المقر وإعادته لوضعه السابق (مستلزمات، ديكورات، نقل، تنظيف إضافي) تكون من ميزانية البرنامج أو النشاط."],
  ["المحافظة على المقر","يُمنع الكتابة أو اللصق أو التثبيت على الجدران والأثاث، أو استخدام مواد تسبب ضرراً، ويُسلَّم المقر نظيفاً ومرتباً بعد المناسبة."],
  ["المواعيد والتعديل","يُرفع الطلب قبل المناسبة بثلاثة أيام عمل على الأقل، وأي تعديل أو إلغاء يتم من خلال المنصة."]];
-function evPolRead(){const me=state.me||"x";try{if(localStorage.getItem("manar-evpol-"+me)==String(EV_POL_VER))return true}catch(e){}return state.events.some(e=>e.requesterId===me&&e.policy&&Number(e.policy.v)>=EV_POL_VER)}
+function evPolRead(){const me=evMe()||"x";try{if(localStorage.getItem("manar-evpol-"+me)==String(EV_POL_VER))return true}catch(e){}return state.events.some(e=>e.requesterId===me&&e.policy&&Number(e.policy.v)>=EV_POL_VER)}
 function evPolDialog(onOk){const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:9998;background:rgba(10,10,40,.55);display:flex;align-items:center;justify-content:center;padding:14px";
   o.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="polh" style="background:var(--surface,#fff);color:inherit;border-radius:18px;max-width:560px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3)">
    <div style="padding:16px 18px 6px"><h3 id="polh" style="margin:0">سياسات استخدام عُهد المناسبات</h3><div class="hint">اقرأ السياسات كاملة حتى النهاية، ثم اضغط «قرأت وأوافق».</div></div>
@@ -1689,7 +1690,7 @@ function evPolDialog(onOk){const o=document.createElement("div");o.style.cssText
    <div style="padding:12px 18px;border-top:1px solid var(--line,#ddd);display:flex;gap:10px;align-items:center"><button type="button" class="btn" data-pok disabled>قرأت وأوافق</button><button type="button" class="linkbtn mute" data-px>إغلاق</button><span class="hint" data-phint>مرّر للأسفل لإكمال القراءة</span></div></div>`;
   document.body.appendChild(o);const sc=o.querySelector("[data-pscroll]"),ok=o.querySelector("[data-pok]");
   const chk=()=>{if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-8){ok.disabled=false;o.querySelector("[data-phint]").textContent=""}};sc.onscroll=chk;setTimeout(chk,60);
-  o.querySelector("[data-px]").onclick=()=>o.remove();ok.onclick=()=>{try{localStorage.setItem("manar-evpol-"+(state.me||"x"),String(EV_POL_VER))}catch(e){}o.remove();onOk&&onOk()}}
+  o.querySelector("[data-px]").onclick=()=>o.remove();ok.onclick=()=>{try{localStorage.setItem("manar-evpol-"+(evMe()||"x"),String(EV_POL_VER))}catch(e){}o.remove();onOk&&onOk()}}
 const EV_ST={new:"جديد",routed:"أُرسل للمستودعات",ready:"تم التجهيز",postponed:"مؤجلة",done:"انتهت المناسبة",cancelled:"ملغي",rejected:"معتذر عنه"};
 const EV_QUICK=["طاولات دائرية","طاولات مستطيلة","كراسي","مفارش","ديكورات مدخل","فازات","صحون تقديم","كاسات زجاجية"];
 const EV_GUESS=[["wh-tech",/شاش|بروجكتر|عرض|مايك|ميكروفون|سماع|صوت|لابتوب|كاميرا/],["wh-maint",/تمديد|كهرب|سلم|عدة|إضاءة|اضاءة|كشاف/],["wh-furn",/طاول|كرسي|كراسي|استيج|ستيج|منبر|بوديوم|سجاد|موكيت|كنب/],["wh-activity",/مفرش|مفارش|فاز|ديكور|زين|بالون|ستاند|علم|أعلام|ورد/],["wh-comms",/رول|بنر|لوحة|درع|شهاد/],["wh-clean",/ماء|موية|مناديل|أكواب|اكواب|صحن|صحون|كاس|زجاج|ضياف|قهوة/]];
@@ -1736,7 +1737,7 @@ function renderEvents(){
    <div class="filters">${scopes.map(([k,l])=>`<button type="button" class="chip" data-es="${k}" aria-pressed="${state.evScope===k}">${l}</button>`).join("")}</div>
    ${ocardsHTML("ev",[["open","المفتوحة",evBase.filter(evOpen).length,""],...(route?[["new","الجديدة",evBase.filter(e=>e.status==="new").length,""]]:[]),["late","المتأخرة",evBase.filter(evLate).length,"o-late"],["today","مناسبات اليوم",evBase.filter(evToday).length,"o-today"],["fin","المكتملة",evBase.filter(e=>e.status==="done").length,"o-done"]],st)}
    ${admin?`<details class="newreq"><summary>رابط تسجيل رواد النشاط والإداريين</summary><div class="acts" style="margin-top:8px"><span class="addr ltr" style="overflow-wrap:anywhere">${esc(joinLink())}</span><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(joinMsg())}">مشاركة عبر واتساب</a><button class="linkbtn" type="button" data-jcopy>نسخ الرابط</button></div><div class="hint">من يسجّل من الرابط يدخل على «طلبات المناسبات» فقط، ويظهر اسمه في الإعدادات وتقدر تعدّل صلاحيته.</div></details>`:""}
-   ${me?evFormHTML():""}
+   ${me||evMe()?evFormHTML():""}
    <div class="list" id="evList"></div>`;
   v.querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{state.evScope=b.dataset.es;render()});
   v.querySelectorAll("[data-oc]").forEach(b=>b.onclick=()=>{const k=b.dataset.oc.split(":")[1];state.evStatus=st===k?"open":k;render()});
@@ -1789,7 +1790,7 @@ function wireEvForm(v){const f=v.querySelector("#evform");if(!f)return;const d=s
     const m=person(state.me)||{};const now=Date.now();
     saveProf({section:d.section,stage:(d.stage||"").trim()});
     const doc={title:d.title.trim(),section:d.section,stage:(d.stage||"").trim(),policy:{v:EV_POL_VER,at:now,by:myName()},place:(d.place||"").trim(),date:d.date,from:d.from||"",to:d.to||"",readyBy:(d.readyBy||"").trim(),guests:Number(d.guests)||null,note:(d.note||"").trim(),lines,
-      requesterId:state.me,requesterName:myName(),requesterRole:titleOf(m),requesterPhone:m.phone||"",status:"new",createdAt:now,updatedAt:now};
+      requesterId:evMe(),requesterName:(person(evMe())||{}).name||myName(),requesterRole:titleOf(person(evMe())||m),requesterPhone:(person(evMe())||m).phone||"",status:"new",createdAt:now,updatedAt:now};
     const ref=db.collection("events").doc();
     try{await ref.set(doc);state.evDraft=null;state.evOpen=false;state.evNotify=ref.id;state.evStatus="open";if(!evCanRoute())state.evScope="mine";toast("أُرسل الطلب");render()}catch(err){toast("تعذر إرسال الطلب")}};
 }
