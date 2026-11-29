@@ -451,7 +451,7 @@ body.staff .main{grid-template-columns:minmax(0,1fr)}
   <section class="panel" id="rtView" hidden></section>
   <section class="panel" id="evView" hidden></section>
   <section class="panel" id="sfView" hidden></section>
-  <footer class="sitefoot"><img data-schools hidden alt="مدارس الأندلس الأهلية · مدارس الأندلس العالمية · الأندلس الصغيرة"><span>شركة الأندلس التعليمية · الخدمات المساندة - فرع المنار</span></footer>
+  <footer class="sitefoot"><img data-schools hidden alt="مدارس الأندلس الأهلية · مدارس الأندلس العالمية · الأندلس الصغيرة"><span>شركة الأندلس التعليمية · الخدمات المساندة - فرع المنار · الإصدار 43</span></footer>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -472,6 +472,19 @@ function fmtDay(t){return new Date(t).toLocaleDateString("ar-SA-u-ca-gregory-nu-
 function daysLate(it){return Math.round((new Date(todayStr()+"T00:00:00")-new Date(it.due+"T00:00:00"))/864e5)}
 function isLate(it){return it.status!=="done" && it.due && it.due < todayStr()}
 function isToday(it){return it.status!=="done" && it.due===todayStr()}
+/* الإصدار 42: التحقق من وجود إصدار أحدث وتحديث الصفحة تلقائياً */
+const APP_VER="43";
+async function checkUpdate(force){const now=Date.now();if(!force&&checkUpdate._t&&now-checkUpdate._t<180000)return;checkUpdate._t=now;
+  try{const base=location.pathname.replace(/[^/]*$/,"");const t=await fetch(base+"index.html?u="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/const APP_VER="(\d+)"/);if(!m||Number(m[1])<=Number(APP_VER))return;
+    const v=m[1];let tried="";try{tried=sessionStorage.getItem("manar-upd")||""}catch(e){}
+    const busy=()=>state.evOpen||state.newPurOpen||state.newTrOpen||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    const go=()=>{try{sessionStorage.setItem("manar-upd",v)}catch(e){}location.replace(base+"?v="+v+location.hash)};
+    if(tried!==v&&!busy()){go();return}
+    let b=document.getElementById("updbar");if(!b){b=document.createElement("div");b.id="updbar";b.setAttribute("role","status");b.style.cssText="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#212178;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-size:.95rem";document.body.appendChild(b)}
+    b.innerHTML=`<span>يوجد تحديث جديد للمنصة</span><button type="button" class="btn sm" style="background:#BC9C42;border-color:#BC9C42">تحديث الآن</button>`;b.querySelector("button").onclick=go}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
+setInterval(()=>{if(document.visibilityState==="visible")checkUpdate()},300000);
+setTimeout(()=>checkUpdate(true),4000);
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2600)}
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function num(n){return n.toLocaleString("ar-SA-u-nu-latn")}
@@ -1310,7 +1323,7 @@ function renderPurchases(){
       v.querySelector("#purList").appendChild(purCard(x));v.querySelector("[data-back]").onclick=()=>{state.purDetail=null;render()};return}
     state.purDetail=null}
   let base=isBuyer()?offHide(state.purchases):state.purchases.slice();
-  if(state.purScope==="mine")base=base.filter(x=>(x.requesterId||null)===(state.me||null));
+  if(state.purScope==="mine")base=base.filter(x=>(x.requesterId||null)===(state.me||null));else if(myScope()&&state.role!=="admin"&&!isBuyer())base=base.filter(x=>scopeHit(x)||x.requesterId===state.me);
   const officer=state.role==="admin"||isBuyer();
   let list=base;
   if(state.purCat)list=list.filter(x=>(x.category||"")===state.purCat);
@@ -1655,6 +1668,29 @@ function ridersView2(B){
 
 /* ================= الإصدار 10: طلبات المناسبات والتسجيل الذاتي ================= */
 const EV_SECS=["قسم البنين","المنار 1 — قسم البنات","المنار 2 — قسم البنات","العالمي","الإدارة"];
+/* الإصدار 42: المرحلة، والبيانات الثابتة لكل مستخدم، وسياسات استخدام عُهد المناسبات */
+const EV_STAGES=["رياض الأطفال","الصفوف الأولية","المرحلة الابتدائية","المرحلة المتوسطة","المرحلة الثانوية","جميع المراحل","الإدارة"];
+function evMe(){return state.me||(state.role==="admin"?(state.people.find(p=>waNum(p.phone)===waNum(ADMIN_PHONE))||{}).id||null:null)}
+function myProf(){let l={};try{l=JSON.parse(localStorage.getItem("manar-prof-"+(evMe()||"x"))||"{}")}catch(e){}const m=person(evMe())||{};return{section:l.section||m.section||"",stage:l.stage||m.stage||"",place:l.place||""}}
+function saveProf(p){try{const k="manar-prof-"+(evMe()||"x");const o=JSON.parse(localStorage.getItem(k)||"{}");localStorage.setItem(k,JSON.stringify({...o,...p}))}catch(e){}}
+const EV_POL_VER=1;
+const EV_POLICY=[
+ ["العهدة أمانة","الأصناف المسلّمة للمناسبة عهدة على الجهة الطالبة من لحظة الاستلام حتى الإرجاع."],
+ ["الاستخدام للغرض المطلوب","تُستخدم الأصناف للمناسبة المطلوبة فقط، ولا تُنقل لمكان أو جهة أخرى دون تنسيق مسبق."],
+ ["الإرجاع بحالة سليمة","تُرجع الأصناف كاملة ونظيفة وبحالتها التي استُلمت بها خلال يوم العمل التالي لانتهاء المناسبة."],
+ ["تحمّل التلفيات","تتحمل الجهة الطالبة تكلفة أي تلف أو فقد أو سوء استخدام للأصناف أو للمقر."],
+ ["تكاليف التجهيز وإعادة الوضع","تكاليف تجهيز المقر وإعادته لوضعه السابق (مستلزمات، ديكورات، نقل، تنظيف إضافي) تكون من ميزانية البرنامج أو النشاط."],
+ ["المحافظة على المقر","يُمنع الكتابة أو اللصق أو التثبيت على الجدران والأثاث، أو استخدام مواد تسبب ضرراً، ويُسلَّم المقر نظيفاً ومرتباً بعد المناسبة."],
+ ["المواعيد والتعديل","يُرفع الطلب قبل المناسبة بثلاثة أيام عمل على الأقل، وأي تعديل أو إلغاء يتم من خلال المنصة."]];
+function evPolRead(){const me=evMe()||"x";try{if(localStorage.getItem("manar-evpol-"+me)==String(EV_POL_VER))return true}catch(e){}return state.events.some(e=>e.requesterId===me&&e.policy&&Number(e.policy.v)>=EV_POL_VER)}
+function evPolDialog(onOk){const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:9998;background:rgba(10,10,40,.55);display:flex;align-items:center;justify-content:center;padding:14px";
+  o.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="polh" style="background:var(--surface,#fff);color:inherit;border-radius:18px;max-width:560px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+   <div style="padding:16px 18px 6px"><h3 id="polh" style="margin:0">سياسات استخدام عُهد المناسبات</h3><div class="hint">اقرأ السياسات كاملة حتى النهاية، ثم اضغط «قرأت وأوافق».</div></div>
+   <div data-pscroll style="overflow:auto;padding:4px 18px 10px;line-height:1.8">${EV_POLICY.map(([t,d],i)=>`<p style="margin:10px 0"><b>${i+1}. ${t}:</b> ${d}</p>`).join("")}<p class="hint" style="margin-top:12px">بالموافقة تتعهد الجهة الطالبة بالالتزام بهذه السياسات، وتُسجَّل الموافقة مع الطلب.</p></div>
+   <div style="padding:12px 18px;border-top:1px solid var(--line,#ddd);display:flex;gap:10px;align-items:center"><button type="button" class="btn" data-pok disabled>قرأت وأوافق</button><button type="button" class="linkbtn mute" data-px>إغلاق</button><span class="hint" data-phint>مرّر للأسفل لإكمال القراءة</span></div></div>`;
+  document.body.appendChild(o);const sc=o.querySelector("[data-pscroll]"),ok=o.querySelector("[data-pok]");
+  const chk=()=>{if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-8){ok.disabled=false;o.querySelector("[data-phint]").textContent=""}};sc.onscroll=chk;setTimeout(chk,60);
+  o.querySelector("[data-px]").onclick=()=>o.remove();ok.onclick=()=>{try{localStorage.setItem("manar-evpol-"+(evMe()||"x"),String(EV_POL_VER))}catch(e){}o.remove();onOk&&onOk()}}
 const EV_ST={new:"جديد",routed:"أُرسل للمستودعات",ready:"تم التجهيز",postponed:"مؤجلة",done:"انتهت المناسبة",cancelled:"ملغي",rejected:"معتذر عنه"};
 const EV_QUICK=["طاولات دائرية","طاولات مستطيلة","كراسي","مفارش","ديكورات مدخل","فازات","صحون تقديم","كاسات زجاجية"];
 const EV_GUESS=[["wh-tech",/شاش|بروجكتر|عرض|مايك|ميكروفون|سماع|صوت|لابتوب|كاميرا/],["wh-maint",/تمديد|كهرب|سلم|عدة|إضاءة|اضاءة|كشاف/],["wh-furn",/طاول|كرسي|كراسي|استيج|ستيج|منبر|بوديوم|سجاد|موكيت|كنب/],["wh-activity",/مفرش|مفارش|فاز|ديكور|زين|بالون|ستاند|علم|أعلام|ورد/],["wh-comms",/رول|بنر|لوحة|درع|شهاد/],["wh-clean",/ماء|موية|مناديل|أكواب|اكواب|صحن|صحون|كاس|زجاج|ضياف|قهوة/]];
@@ -1662,9 +1698,14 @@ const EV_LEAD="رائد نشاط",EV_ADM="إداري";
 function evOpen(e){return !["done","cancelled","rejected"].includes(e.status)}
 /* الإصدار 24: الاطلاع على كل طلبات المناسبات لأشخاص محددين فقط (evAll) */
 function evSeeAll(){if(state.role==="admin")return true;const m=person(state.me);return !!(m&&m.evAll)}
-function evVisible(list){if(evSeeAll())return list;const me=state.me||"__";return list.filter(e=>e.requesterId===me||e.coordId===me)}
+function evVisible(list){if(evSeeAll())return list;const me=state.me||"__";const ss=evSecs();return list.filter(e=>e.requesterId===me||e.coordId===me||ss.includes(e.section))}
 function evCanRoute(){return state.role==="admin"||((state.role==="supervisor"||state.role==="manager")&&evSeeAll())}
-function evCoords(){return state.people.filter(p=>!p.selfReg&&((p.groups||[]).includes("g-facilities")||["supervisor","manager"].includes(accessOf(p))))}
+function evCoords(){return state.people.filter(p=>!p.selfReg&&(p.evPrep||(p.groups||[]).includes("g-facilities")||["supervisor","manager"].includes(accessOf(p))))}
+/* الإصدار 42: مشرفة العاملات تستلم طلبات مناسبات قسمها لتجهيز المقر، والاطلاع حسب نطاق القسم */
+function evPreps(e){return state.people.filter(p=>p.evPrep&&p.evPrep===e.section)}
+const SCOPE_EV={"g-boys":["قسم البنين"],"g-girls":["المنار 1 — قسم البنات","العالمي"],"g-girls-ahli":["المنار 1 — قسم البنات"],"g-girls-intl":["العالمي"],"g-kg":["المنار 2 — قسم البنات"]};
+function evSecs(){const m=person(state.me)||{};const out=[];const sc=myScope();if(sc&&sc!=="all")out.push(...(SCOPE_EV[sc]||[]));if(m.evPrep)out.push(m.evPrep);return [...new Set(out)]}
+function scopeHit(x){const sc=myScope();if(!sc||sc==="all")return true;const ids=groupIds(sc);if(x.groupId&&ids.includes(x.groupId))return true;const rp=person(x.requesterId);return !!(rp&&(inGroup(rp,sc)||rp.homeGroup===sc))}
 function evGuess(name){const n=String(name||"").trim();if(!n)return{wh:"",item:""};
   const it=state.stockItems.find(i=>i.name===n)||state.stockItems.find(i=>i.name&&(i.name.includes(n)||n.includes(i.name)));
   if(it)return{wh:it.warehouseId,item:it.id};
@@ -1685,18 +1726,18 @@ function renderEvents(){
   const v=$("evView");if(state.view!=="events"){v.innerHTML="";return}
   const me=state.me||null,admin=state.role==="admin",route=evCanRoute();
   let list=route?offHide(state.events):state.events.slice();
-  if(state.evScope==="mine")list=list.filter(e=>e.requesterId===me);else if(state.evScope==="coord")list=list.filter(e=>e.coordId===me);
+  if(state.evScope==="mine")list=list.filter(e=>e.requesterId===me);else if(state.evScope==="coord")list=list.filter(e=>e.coordId===me);else if(state.evScope==="sec"){const ss=evSecs();list=list.filter(e=>ss.includes(e.section))}
   const st=state.evStatus;
   const evBase=list;const evToday=e=>evOpen(e)&&e.date===todayStr();
   if(st==="open")list=list.filter(evOpen);else if(st==="new")list=list.filter(e=>e.status==="new");else if(st==="postponed")list=list.filter(e=>e.status==="postponed");else if(st==="done")list=list.filter(e=>!evOpen(e));else if(st==="late")list=list.filter(evLate);else if(st==="today")list=list.filter(evToday);else if(st==="fin")list=list.filter(e=>e.status==="done");
   list.sort((a,b)=>(evOpen(b)-evOpen(a))||(String(a.date).localeCompare(String(b.date))));
-  const scopes=evSeeAll()?[["all","كل الطلبات"],["coord","المسندة إليّ"],["mine","طلباتي"]]:state.events.some(e=>e.coordId===me)?[["coord","المسندة إليّ"],["mine","طلباتي"]]:[["mine","طلباتي"]];
+  const scopes=evSeeAll()?[["all","كل الطلبات"],["coord","المسندة إليّ"],["mine","طلباتي"]]:[...(evSecs().length?[["sec",(person(me)||{}).evPrep&&!myScope()?"تجهيز مقر قسمي":"طلبات قسمي"]]:[]),...(state.events.some(e=>e.coordId===me)?[["coord","المسندة إليّ"]]:[]),["mine","طلباتي"]];
   if(!scopes.some(s=>s[0]===state.evScope))state.evScope=scopes[0][0];
   v.innerHTML=`<div class="phead"><div><h2>طلبات المناسبات</h2><div class="prole">${route?"طلبات الطاولات والكراسي والمفارش والاستيج والشاشات: اعتمدها، وحدد المنسق، ووزعها على المستودعات":"اطلب تجهيز مناسبتك (طاولات، كراسي، مفارش، استيج، شاشات…) وتابع حالة الطلب"}</div></div></div>
    <div class="filters">${scopes.map(([k,l])=>`<button type="button" class="chip" data-es="${k}" aria-pressed="${state.evScope===k}">${l}</button>`).join("")}</div>
    ${ocardsHTML("ev",[["open","المفتوحة",evBase.filter(evOpen).length,""],...(route?[["new","الجديدة",evBase.filter(e=>e.status==="new").length,""]]:[]),["late","المتأخرة",evBase.filter(evLate).length,"o-late"],["today","مناسبات اليوم",evBase.filter(evToday).length,"o-today"],["fin","المكتملة",evBase.filter(e=>e.status==="done").length,"o-done"]],st)}
    ${admin?`<details class="newreq"><summary>رابط تسجيل رواد النشاط والإداريين</summary><div class="acts" style="margin-top:8px"><span class="addr ltr" style="overflow-wrap:anywhere">${esc(joinLink())}</span><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(joinMsg())}">مشاركة عبر واتساب</a><button class="linkbtn" type="button" data-jcopy>نسخ الرابط</button></div><div class="hint">من يسجّل من الرابط يدخل على «طلبات المناسبات» فقط، ويظهر اسمه في الإعدادات وتقدر تعدّل صلاحيته.</div></details>`:""}
-   ${me?evFormHTML():""}
+   ${me||evMe()?evFormHTML():""}
    <div class="list" id="evList"></div>`;
   v.querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{state.evScope=b.dataset.es;render()});
   v.querySelectorAll("[data-oc]").forEach(b=>b.onclick=()=>{const k=b.dataset.oc.split(":")[1];state.evStatus=st===k?"open":k;render()});
@@ -1707,13 +1748,15 @@ function renderEvents(){
   if(!list.length){L.innerHTML=`<div class="empty"><strong>لا توجد طلبات مناسبات هنا</strong>${me?"ارفع طلباً جديداً من «طلب مناسبة جديد» بالأعلى.":""}</div>`;return}
   for(const e of list)L.appendChild(evCard(e));
 }
-function evFormHTML(){const m=person(state.me)||{};const d=state.evDraft=state.evDraft||{section:m.section||"",lines:[{name:"",qty:"",note:""}]};if(!d.section&&m.section)d.section=m.section;
+function evFormHTML(){const pf=myProf();const d=state.evDraft=state.evDraft||{section:pf.section,stage:pf.stage,place:pf.place,lines:[{name:"",qty:"",note:""}]};if(!d.section&&pf.section)d.section=pf.section;if(!d.stage&&pf.stage)d.stage=pf.stage;
   const names=[...new Set(EV_QUICK.concat(state.stockItems.map(i=>i.name).filter(Boolean)))];
   return `<details class="newreq" ${state.evOpen?"open":""}><summary>+ طلب مناسبة جديد</summary>
    <form id="evform" class="fgrid" style="margin-top:10px">
     <label class="wide">اسم المناسبة<input data-e="title" required value="${esc(d.title||"")}" placeholder="مثال: حفل اليوم الوطني"></label>
     <label>القسم<select data-e="section" required><option value="">— اختر —</option>${EV_SECS.map(s=>`<option ${d.section===s?"selected":""}>${s}</option>`).join("")}</select></label>
+    <label>المرحلة<input data-e="stage" list="ev-stages" value="${esc(d.stage||"")}" placeholder="مثال: المرحلة الابتدائية"><datalist id="ev-stages">${EV_STAGES.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
     <label>المكان<input data-e="place" value="${esc(d.place||"")}" placeholder="مثال: المسرح، الساحة الخارجية"></label>
+    ${pf.section||pf.stage?`<div class="full hint">القسم والمرحلة تُعبأ تلقائياً من بياناتك المحفوظة، وتقدر تغيّرها لهذا الطلب.</div>`:""}
     <label>تاريخ المناسبة<input data-e="date" type="date" required value="${esc(d.date||"")}" min="${todayStr()}"></label>
     <label>من الساعة<input data-e="from" type="time" value="${esc(d.from||"")}"></label>
     <label>إلى الساعة<input data-e="to" type="time" value="${esc(d.to||"")}"></label>
@@ -1725,6 +1768,9 @@ function evFormHTML(){const m=person(state.me)||{};const d=state.evDraft=state.e
      <div class="prows">${d.lines.map((r,i)=>`<div class="evrow"><input data-el="${i}" data-f="name" list="ev-names" value="${esc(r.name)}" placeholder="الصنف" aria-label="الصنف"><input data-el="${i}" data-f="qty" type="number" min="1" value="${esc(r.qty)}" placeholder="العدد" aria-label="العدد"><input data-el="${i}" data-f="note" value="${esc(r.note||"")}" placeholder="ملاحظة (اللون، المقاس…)" aria-label="ملاحظة"><button type="button" class="linkbtn mute" data-erm="${i}" aria-label="حذف السطر">×</button></div>`).join("")}</div>
      <button type="button" class="linkbtn" data-eadd>+ سطر</button></div>
     <label class="full">ملاحظات<textarea data-e="note" placeholder="أي تفاصيل للتجهيز: توزيع الطاولات، الخلفية، الصوت…">${esc(d.note||"")}</textarea></label>
+    <div class="full" style="background:var(--soft,#f4f5fa);border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px">
+     <label style="display:flex;gap:10px;align-items:flex-start;font-weight:600"><input type="checkbox" data-epol ${d.pol?"checked":""} style="width:22px;height:22px;flex:none;margin-top:2px"> <span>أتعهد بالمحافظة على العهدة وإرجاعها بحالة سليمة، وأوافق على <button type="button" class="linkbtn" data-epolr style="padding:0">سياسات استخدام عُهد المناسبات</button></span></label>
+     ${evPolRead()?"":`<div class="hint" style="margin-top:4px">أول مرة: لازم تقرأ السياسات كاملة قبل الموافقة.</div>`}</div>
     <div class="full"><button class="btn" type="submit">إرسال الطلب</button></div>
    </form></details>`}
 function wireEvForm(v){const f=v.querySelector("#evform");if(!f)return;const d=state.evDraft;
@@ -1733,20 +1779,24 @@ function wireEvForm(v){const f=v.querySelector("#evform");if(!f)return;const d=s
   f.querySelectorAll("input,select,textarea").forEach(x=>x.addEventListener("input",sync));
   f.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>{sync();const q=b.dataset.eq;if(d.lines.some(r=>r.name===q)){toast("موجود في الطلب");return}const emp=d.lines.find(r=>!r.name.trim());if(emp)emp.name=q;else d.lines.push({name:q,qty:"",note:""});render();setTimeout(()=>{const i=d.lines.findIndex(r=>r.name===q);const x=document.querySelector(`#evform [data-el="${i}"][data-f="qty"]`);if(x)x.focus()},50)});
   f.querySelector("[data-eadd]").onclick=()=>{sync();d.lines.push({name:"",qty:"",note:""});render()};
+  const pc=f.querySelector("[data-epol]");pc.onchange=()=>{if(pc.checked&&!evPolRead()){pc.checked=false;evPolDialog(()=>{d.pol=true;pc.checked=true;sync();render()});return}d.pol=pc.checked};
+  f.querySelector("[data-epolr]").onclick=e=>{e.preventDefault();evPolDialog(()=>{d.pol=true;pc.checked=true;sync();render()})};
   f.querySelectorAll("[data-erm]").forEach(b=>b.onclick=()=>{sync();d.lines.splice(+b.dataset.erm,1);if(!d.lines.length)d.lines.push({name:"",qty:"",note:""});render()});
   f.onsubmit=async e=>{e.preventDefault();sync();
     const lines=d.lines.map(r=>({name:r.name.trim(),qty:Number(r.qty)||0,note:(r.note||"").trim()})).filter(r=>r.name);
     if(!d.title||!d.title.trim()){toast("اكتب اسم المناسبة");return}if(!d.section){toast("اختر القسم");return}if(!d.date){toast("حدد تاريخ المناسبة");return}
     if(!lines.length){toast("أضف صنفاً واحداً على الأقل");return}if(lines.some(r=>r.qty<1)){toast("اكتب العدد لكل صنف");return}
+    if(!d.pol||!evPolRead()){toast("وافق على سياسات استخدام عُهد المناسبات أولاً");return}
     const m=person(state.me)||{};const now=Date.now();
-    const doc={title:d.title.trim(),section:d.section,place:(d.place||"").trim(),date:d.date,from:d.from||"",to:d.to||"",readyBy:(d.readyBy||"").trim(),guests:Number(d.guests)||null,note:(d.note||"").trim(),lines,
-      requesterId:state.me,requesterName:myName(),requesterRole:titleOf(m),requesterPhone:m.phone||"",status:"new",createdAt:now,updatedAt:now};
+    saveProf({section:d.section,stage:(d.stage||"").trim()});
+    const doc={title:d.title.trim(),section:d.section,stage:(d.stage||"").trim(),policy:{v:EV_POL_VER,at:now,by:myName()},place:(d.place||"").trim(),date:d.date,from:d.from||"",to:d.to||"",readyBy:(d.readyBy||"").trim(),guests:Number(d.guests)||null,note:(d.note||"").trim(),lines,
+      requesterId:evMe(),requesterName:(person(evMe())||{}).name||myName(),requesterRole:titleOf(person(evMe())||m),requesterPhone:(person(evMe())||m).phone||"",status:"new",createdAt:now,updatedAt:now};
     const ref=db.collection("events").doc();
     try{await ref.set(doc);state.evDraft=null;state.evOpen=false;state.evNotify=ref.id;state.evStatus="open";if(!evCanRoute())state.evScope="mine";toast("أُرسل الطلب");render()}catch(err){toast("تعذر إرسال الطلب")}};
 }
 function evCard(e){
   const el=document.createElement("article");el.dataset.id=e.id;const open=evOpen(e);const me=state.me||null,admin=state.role==="admin",route=evCanRoute();
-  const isReq=e.requesterId===me,isCoord=e.coordId===me;const loans=evLoans(e);
+  const isReq=e.requesterId===me,isCoord=e.coordId===me,isPrep=evPreps(e).some(p=>p.id===me);const loans=evLoans(e);
   const late=open&&e.status!=="postponed"&&e.date&&e.date<todayStr();
   el.className="item "+(late?"s-late":"")+(!open?" s-done":"");const pend=refPending(e)&&!admin;const canPost=(admin||isCoord||isReq)&&["new","routed","ready","postponed"].includes(e.status);const lastCh=(e.dateLog||[]).slice(-1)[0];
   const lst={requested:"بانتظار أمين المستودع",approved:"معتمد",issued:"سُلّمت",returned:"أُرجعت",cancelled:"ملغي",rejected:"معتذر عنه"};
@@ -1761,8 +1811,8 @@ function evCard(e){
     return ph&&(admin||isCoord)?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(evMsgKeeper(e,w,rows))}">تنبيه أمين ${esc(w.name)}</a>`:(!w.keeperId&&admin?`<span class="hint">${esc(w.name)} بدون أمين — عيّنه من «المستودعات»</span>`:"")}).join(""):"";
   const cp=person(e.coordId);
   el.innerHTML=`<div class="row1"><div class="ttl">${esc(e.title)}</div><span class="pill ${refPending(e)?"p-late":e.status==="new"?"p-req":e.status==="postponed"?"p-late":open?"p-who":"p-done"}">${esc(refPending(e)?UNI.ref:isReq&&!route?uniLabel("event",e):EV_ST[e.status]||"")}</span>${e.status!=="postponed"&&lastCh?`<span class="pill p-req">تغيّر الموعد</span>`:""}</div>
-   <div class="dates"><div><span>الموعد</span><b class="${late?"l":""}">${e.status==="postponed"?"يُحدد لاحقاً":esc(evWhen(e))}</b>${lastCh&&lastCh.from?`<span class="hint" style="display:block">كان: ${esc(lastCh.from)}</span>`:""}</div><div><span>القسم والمكان</span><b>${esc(e.section||"")}${e.place?" — "+esc(e.place):""}</b></div><div><span>صاحب الطلب</span><b>${esc(e.requesterName||"")}</b>${e.requesterRole?` <span class="hint">${esc(e.requesterRole)}</span>`:""}</div></div>
-   <div class="meta">${e.readyBy?`<span>التجهيز قبل: ${esc(e.readyBy)}</span>`:""}${e.guests?`<span>الحضور: ${num(e.guests)}</span>`:""}${e.coordName?`<span>المنسق: <b>${esc(e.coordName)}</b></span>`:""}</div>
+   <div class="dates"><div><span>الموعد</span><b class="${late?"l":""}">${e.status==="postponed"?"يُحدد لاحقاً":esc(evWhen(e))}</b>${lastCh&&lastCh.from?`<span class="hint" style="display:block">كان: ${esc(lastCh.from)}</span>`:""}</div><div><span>القسم والمكان</span><b>${esc(e.section||"")}${e.stage?" · "+esc(e.stage):""}${e.place?" — "+esc(e.place):""}</b></div><div><span>صاحب الطلب</span><b>${esc(e.requesterName||"")}</b>${e.requesterRole?` <span class="hint">${esc(e.requesterRole)}</span>`:""}</div></div>
+   <div class="meta">${e.readyBy?`<span>التجهيز قبل: ${esc(e.readyBy)}</span>`:""}${e.guests?`<span>الحضور: ${num(e.guests)}</span>`:""}${e.coordName?`<span>المنسق: <b>${esc(e.coordName)}</b></span>`:""}${evPreps(e).length?`<span>تجهيز المقر: <b>${esc(evPreps(e).map(p=>p.name).join("، "))}</b> ${e.venueReady?"✓ جاهز":"— بانتظار التجهيز"}${e.venueRestored?" · أُعيد الوضع ✓":""}</span>`:""}${e.policy?`<span>وافق على سياسات العهدة ✓</span>`:""}</div>
    ${refBanner("event",e)}${e.cancelReason&&e.status==="cancelled"?`<div class="note">سبب الإلغاء: ${esc(e.cancelReason)}</div>`:""}
    ${e.note?`<div class="note">${esc(e.note)}</div>`:""}
    ${linesTbl}
@@ -1779,6 +1829,8 @@ function evCard(e){
       <div class="full acts"><button class="btn" type="button" data-dgo>اعتماد وإرسال للمستودعات</button><button class="linkbtn mute" type="button" data-dx>إلغاء</button></div></div>`:""}
    <div class="acts">
     ${route&&!pend&&e.status==="new"&&!dist?`<button class="btn sm" type="button" data-dist>اعتماد وتوزيع على المستودعات</button><button class="linkbtn mute" type="button" data-rej>اعتذار</button>`:""}
+    ${(admin||isPrep)&&open&&!e.venueReady&&evPreps(e).length&&e.status!=="postponed"?`<button class="btn sm" type="button" data-vready>تم تجهيز المقر</button>`:""}
+    ${(admin||isPrep)&&e.venueReady&&!e.venueRestored&&["ready","done"].includes(e.status)?`<button class="linkbtn" type="button" data-vrest>تمت إعادة المقر لوضعه</button>`:""}
     ${(admin||isCoord)&&e.status==="routed"?`<button class="btn sm" type="button" data-ready>تم التجهيز</button>`:""}
     ${(admin||isCoord)&&["routed","ready"].includes(e.status)?`<button class="linkbtn" type="button" data-done>انتهت المناسبة</button>`:""}
     ${!open&&e.status==="done"&&loans.some(loanOpenQ)&&loans.filter(loanOpenQ).every(l=>isKeeper(l.warehouseId))?`<button class="btn sm" type="button" data-evlc>إغلاق الإعارات (رجعت الأصناف)</button>`:""}
@@ -1794,7 +1846,7 @@ function evCard(e){
    ${state.confirm==="ev:"+e.id?`<div class="confirm">حذف طلب المناسبة؟ تبقى طلبات الإعارة في المستودعات. <button class="btn danger sm" type="button" data-dy>حذف</button><button class="linkbtn mute" type="button" data-dn2>إلغاء</button></div>`:""}`;
   const q=s=>el.querySelector(s);evThreadWire(el,e);
   const upd=async(p,msg)=>{try{await db.doc("events/"+e.id).update({...p,updatedAt:Date.now(),statusBy:myName()});toast(msg||"حُفظ")}catch(err){toast("ليست لديك صلاحية أو تعذر الحفظ")}render()};
-  if(q("[data-dist]"))q("[data-dist]").onclick=()=>{state.evDist[e.id]={coord:admin?(e.coordId||""):me,note:"",lines:(e.lines||[]).map(r=>{const g=evGuess(r.name);return{wh:r.warehouseId||g.wh,item:r.itemId||g.item}})};render()};
+  if(q("[data-dist]"))q("[data-dist]").onclick=()=>{state.evDist[e.id]={coord:admin?(e.coordId||(evPreps(e)[0]||{}).id||""):me,note:"",lines:(e.lines||[]).map(r=>{const g=evGuess(r.name);return{wh:r.warehouseId||g.wh,item:r.itemId||g.item}})};render()};
   if(dist){
     el.querySelectorAll("[data-dw]").forEach(s=>s.onchange=()=>{const g=dist.lines[+s.dataset.dw];g.wh=s.value;const it=state.stockItems.find(x=>x.warehouseId===g.wh&&x.name===e.lines[+s.dataset.dw].name);g.item=it?it.id:"";render()});
     el.querySelectorAll("[data-di]").forEach(s=>s.onchange=()=>{dist.lines[+s.dataset.di].item=s.value});
@@ -1816,6 +1868,9 @@ function evCard(e){
   wireRef(el,"event",e);
   if(q("[data-rej]"))q("[data-rej]").onclick=async()=>{const n=await askReason(REQ_TXT.rejected,"اكتب سبب التعذر");if(n===null)return;await upd({status:"rejected",adminNote:n,statusReason:n},"سُجّل التعذر");try{await addComment("event",e.id,"تعذر تنفيذ الطلب — "+n,"status")}catch(x){}};
   if(q("[data-ready]"))q("[data-ready]").onclick=()=>upd({status:"ready",readyAt:Date.now()},"سُجّل التجهيز");
+  const venue=async(k,msg)=>{try{const {data,error}=await sb.rpc("ev_venue",{p_id:e.id,p_kind:k});if(error||!data)throw error||1;toast(msg);db.refreshAll&&db.refreshAll()}catch(err){if(admin)return upd({[k]:{at:Date.now(),by:myName()}},msg);toast("ليست لديك صلاحية أو تعذر الحفظ")}render()};
+  if(q("[data-vready]"))q("[data-vready]").onclick=()=>venue("venueReady","سُجّل تجهيز المقر");
+  if(q("[data-vrest]"))q("[data-vrest]").onclick=()=>venue("venueRestored","سُجّلت إعادة المقر لوضعه");
   if(q("[data-done]"))q("[data-done]").onclick=async()=>{const open=loans.filter(loanOpenQ);
     if(open.length&&open.every(l=>isKeeper(l.warehouseId))){if(confirm("انتهت المناسبة. هل رجعت الأصناف المُعارة سليمة؟ ("+open.map(l=>l.warehouseName).join("، ")+")\n\nموافق = إغلاق طلبات الإعارة «تم الإرجاع»\nإلغاء = تسجيل انتهاء المناسبة فقط، وتغلق كل إعارة من بطاقتها مع ملاحظة"))
       {try{for(const l of open)await loanClose(l,"سليم","")}catch(err){toast("تعذر إغلاق بعض الإعارات")}}}
@@ -2371,6 +2426,7 @@ function remindList(){
   if(canTab("requests"))for(const r of state.requests){if(!reqOpen(r)||!r.dueAt)continue;if(!admin&&r.toId!==me)continue;const p=person(r.toId);push("request",r.id,r.title,r.dueAt,r.toName||(p&&p.name)||"",(p&&p.phone)||"","requests")}
   if(canTab("purchases")&&(admin||isBuyer()))for(const x of state.purchases){if(!purOpen(x))continue;const b=state.buyers[0]||{};push("purchase",x.id,x.title,purDueOf(x),b.name||"مسؤول المشتريات",b.phone||"","purchases")}
   if(canTab("transport")&&canTrans())for(const x of state.transReqs){if(!["new","approved"].includes(x.status))continue;const t=atTime(x.date,x.timeOut||"07:00");const b=state.transContacts[0]||{};push("trans",x.id,"نقل: "+x.title,t,b.name||"مسؤول الحركة والنقل",b.phone||"","transport")}
+  {const mp=(person(me)||{}).evPrep;if(mp||admin)for(const e of state.events){if(!evOpen(e)||e.status==="postponed"||e.venueReady||!e.date)continue;const ps=evPreps(e);if(!ps.length||(!admin&&e.section!==mp))continue;const due=new Date(e.date+"T00:00:00").getTime()-12*36e5;push("event",e.id,"تجهيز مقر: "+e.title,due,ps.map(p=>p.name).join("، "),(ps[0]||{}).phone||"","events")}}
   if(canTab("routine")){const today=todayStr();const owners=admin?[...new Set(state.routine.filter(x=>x.kind==="duty"&&!x.paused).map(x=>x.ownerId))]:[me];
     for(const o of owners){if(!o)continue;const p=person(o)||{};const by={};for(const r of rRows(o,today)){if(r.duty.mode==="guard3")continue;(by[r.duty.id]=by[r.duty.id]||{d:r.duty,rows:[]}).rows.push(r)}
       for(const {d,rows} of Object.values(by)){const left=rows.filter(r=>!(r.log&&(r.log.status==="done"||r.log.status==="miss"||(d.mode==="weekly5"&&r.log.status==="done")))).length;if(!left)continue;
@@ -2561,7 +2617,7 @@ function defaultTabs0(p){
 /* الإصدار 30: من له أعمال دورية أو بوفيه يظهر له تبويبه حتى لو حُددت أقسامه يدوياً */
 function tabsOwn(p,t){t=t.slice();if(state.routine.some(x=>x.ownerId===p.id&&x.kind!=="site")&&!t.includes("routine"))t.push("routine");if(state.buffets.some(b=>b.keeperId===p.id)&&!t.includes("buffets"))t.push("buffets");return t}
 function tabsFor(p){if(!p)return[];if(Array.isArray(p.tabs)&&!(p.selfReg&&p.tabs.join()==="events"))return tabsOwn(p,p.tabs);const r=roleOf(p.roleId);if(r&&Array.isArray(r.tabs))return r.tabs;return defaultTabs(p)}
-function myTabs(){if(state.role==="admin")return TAB_DEFS.map(x=>x[0]).concat("settings");if(myScope())return ["send"].concat(TAB_DEFS.map(x=>x[0]).filter(x=>x!=="tasks"));return ["send"].concat(tabsFor(person(state.me)).filter(x=>x!=="send"&&x!=="tasks"))}
+function myTabs(){if(state.role==="admin")return TAB_DEFS.map(x=>x[0]).concat("settings");if(myScope()){const own=tabsFor(person(state.me));return ["send"].concat(TAB_DEFS.map(x=>x[0]).filter(x=>x!=="tasks"||own.includes("tasks")))}const mm=person(state.me)||{};const tt=["send"].concat(tabsFor(mm).filter(x=>x!=="send"&&x!=="tasks"));if(mm.evPrep&&!tt.includes("events"))tt.push("events");return tt}
 function canTab(k){return myTabs().includes(k)}
 
 /* ---------- الإعدادات (للمدير فقط) ---------- */
@@ -2640,12 +2696,13 @@ function accessView(B){
   if(q)list=list.filter(p=>(p.name+" "+titleOf(p)).includes(q));
   B.innerHTML=`<div class="hint">الأقسام اللي ما تتأشر لشخص ما تظهر له في المنصة. وكل شخص يشوف داخل القسم بيانات فريقه فقط حسب صلاحيته: المدير يشوف كل الفرق المسجّل فيها (مثلاً مدير مجمع البنين يُسجَّل في «مجمع قسم البنين» ويُعطى صلاحية «مدير» وقسم «لوحة البيانات»، فيشوف أرقام مجمعه فقط).</div>
    <div class="filters"><select id="setGroup" style="width:auto" aria-label="الفريق">${groupFilterOpts(gsel)}</select><input type="search" id="setQ" placeholder="ابحث بالاسم أو المسمى" aria-label="بحث" value="${esc(q)}" style="max-width:260px"></div>
-   <div class="ptab"><table class="acc"><thead><tr><th>الاسم</th><th>الصلاحية</th><th>يطّلع على</th><th>يتبع قسم</th>${TAB_DEFS.map(([k,l])=>`<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>
+   <div class="ptab"><table class="acc"><thead><tr><th>الاسم</th><th>الصلاحية</th><th>يطّلع على</th><th>يتبع قسم</th><th>تجهيز مقر المناسبات</th>${TAB_DEFS.map(([k,l])=>`<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>
    ${list.map(p=>{const t=tabsFor(p);const custom=Array.isArray(p.tabs);
      return `<tr data-pid="${esc(p.id)}"><td><b>${esc(p.name)}</b><span class="hint" style="display:block">${esc(titleOf(p))}${p._linked?"":" · لم يفعّل حسابه"}</span></td>
        <td><select data-acc aria-label="صلاحية ${esc(p.name)}">${Object.entries(ACC_TXT).map(([k,l])=>`<option value="${k}" ${(p.accessOverride||"")===k?"selected":""}>${l}${k===""?" ("+(ACC_TXT[accessOf(p)]||accessOf(p))+")":""}</option>`).join("")}</select></td>
        <td><select data-vs aria-label="نطاق اطلاع ${esc(p.name)}">${VSCOPES.map(([k,l])=>`<option value="${k}" ${(p.viewScope||"")===k?"selected":""}>${l}</option>`).join("")}</select></td>
        <td><select data-hg aria-label="القسم الذي يتبعه ${esc(p.name)}"><option value="">—</option>${VSCOPES.slice(2).map(([k,l])=>`<option value="${k}" ${(p.homeGroup||"")===k?"selected":""}>${l}</option>`).join("")}</select></td>
+       <td><select data-evp aria-label="تجهيز مقر مناسبات ${esc(p.name)}"><option value="">—</option>${EV_SECS.map(x=>`<option ${(p.evPrep||"")===x?"selected":""}>${x}</option>`).join("")}</select></td>
        ${TAB_DEFS.map(([k,l])=>`<td class="ck"><input type="checkbox" data-tab="${k}" ${t.includes(k)?"checked":""} aria-label="${l} — ${esc(p.name)}"></td>`).join("")}
        <td>${custom?`<button class="linkbtn mute" type="button" data-reset>افتراضي</button>`:`<span class="hint">افتراضي</span>`}</td></tr>`}).join("")||`<tr><td colspan="16" class="hint">لا توجد نتائج.</td></tr>`}</tbody></table></div>
    <div class="hint">«إرسال طلب» يظهر للجميع. «افتراضي» يعني تظهر للشخص فقط الأقسام اللي هو مسؤول عنها: مسؤول المشتريات ← المشتريات، مسؤول النقل ومشرف الباص ← الحركة والنقل، أمين المستودع ← مستودعه، أمين البوفيه ← البوفيه، ومن له مهام أو أعمال دورية ← مهامه. الباقون (مثل رواد النشاط) يشوفون «إرسال طلب» وطلباتهم فقط.<br>«يطّلع على»: المدير العام ← كل الفرع، ومديرو الأقسام ← قسمهم؛ تظهر لهم كل الأقسام ولوحة البيانات ببيانات نطاقهم فقط (اطلاع). «يتبع قسم»: لموظفي المرافق المرتبطين بقسم (مثل مشرفة العاملات) حتى تظهر طلباتهم لمدير ذلك القسم.</div>`;
@@ -2653,6 +2710,7 @@ function accessView(B){
   const qs=B.querySelector("#setQ");qs.oninput=()=>{state.setQ=qs.value;clearTimeout(accessView._t);accessView._t=setTimeout(()=>{render();const n=$("setQ");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},350)};
   B.querySelectorAll("tr[data-pid]").forEach(tr=>{const id=tr.dataset.pid;const p=person(id);
     tr.querySelector("[data-vs]").onchange=async e=>{try{await db.doc("people/"+id).update({viewScope:e.target.value,updatedAt:Date.now()});toast(e.target.value?p.name+" يطّلع على: "+scopeName(e.target.value):"أُلغي نطاق اطلاع "+p.name)}catch(err){toast("تعذر الحفظ")}};
+    tr.querySelector("[data-evp]").onchange=async e=>{try{await db.doc("people/"+id).update({evPrep:e.target.value,updatedAt:Date.now()});toast(e.target.value?p.name+" تستلم طلبات مناسبات: "+e.target.value:"أُلغي تجهيز المقر لـ "+p.name)}catch(err){toast("تعذر الحفظ")}};
     tr.querySelector("[data-hg]").onchange=async e=>{try{await db.doc("people/"+id).update({homeGroup:e.target.value,updatedAt:Date.now()});toast("حُفظ القسم التابع له "+p.name)}catch(err){toast("تعذر الحفظ")}};
     tr.querySelector("[data-acc]").onchange=async e=>{try{await db.doc("people/"+id).update({accessOverride:e.target.value,updatedAt:Date.now()});toast("حُفظت صلاحية "+p.name)}catch(err){toast("تعذر الحفظ")}};
     tr.querySelectorAll("[data-tab]").forEach(c=>c.onchange=async()=>{const t=[...tr.querySelectorAll("[data-tab]")].filter(x=>x.checked).map(x=>x.dataset.tab);
@@ -2853,7 +2911,7 @@ function trLate(x){return trOpen(x)&&!!x.date&&trWhen(x)<Date.now()}
 function trToday(x){return trOpen(x)&&x.date===todayStr()}
 function trRequestsView(B){
   let list=canTrans()?offHide(state.transReqs):state.transReqs.slice();
-  if(state.trScope==="mine")list=list.filter(x=>(x.requesterId||null)===(state.me||null));
+  if(state.trScope==="mine")list=list.filter(x=>(x.requesterId||null)===(state.me||null));else if(myScope()&&!canTrans())list=list.filter(x=>scopeHit(x)||x.requesterId===state.me);
   const base=list;const TF={open:trOpen,done:x=>!trOpen(x),late:trLate,today:trToday,fin:x=>x.status==="done"};
   if(TF[state.trStatus])list=list.filter(TF[state.trStatus]);
   list.sort((a,b)=>(trOpen(b)-trOpen(a))||((a.date||"")+(a.timeOut||"")).localeCompare((b.date||"")+(b.timeOut||"")));
