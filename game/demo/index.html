@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مهمة الأندلس · تجربة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ليلة افتتاح، حماس هادئ، تعليمات واضحة جداً
+   IDEA: بطاقة دعوة لحفل في قاعة مطفأة تضيء مع كل مساندة
+   PICTURE: خريطة القاعة بثماني مناطق تتوهج ذهبياً
+   COLOUR/TYPE: كحلي الأندلس، ذهبي، أزرق؛ Lalezar للعناوين وTajawal للنص
+   LAYOUT: عمود واحد للجوال: الحالة، الخطوة التالية، مهمتك، بطاقتك، النداءات */
+:root{color-scheme:dark;--bg:#0d0d33;--nv:#212178;--gd:#BC9C42;--gd2:#f2cf6b;--bl:#0099DD;--ok:#2fbf71;--bad:#e24b4b;--ink:#f4f5ff;--mut:#a9addb;--card:rgba(255,255,255,.06);--ln:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}body{background:radial-gradient(ellipse at 50% -10%,#2a2a7a,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 90px}
+h1,.dsp{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:52px;padding:10px 16px;color:#fff;font-weight:800;font-size:18px;width:100%}
+button:focus-visible{outline:3px solid var(--gd2);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.b-gold{background:linear-gradient(180deg,#d8b85a,var(--gd));color:#1b1b3f}.b-blue{background:linear-gradient(180deg,#26b2f0,var(--bl))}.b-ok{background:linear-gradient(180deg,#43d688,#21a55d)}.b-ghost{background:var(--card);border:1px solid var(--ln);font-size:15px;min-height:44px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:14px 16px;margin-top:12px}
+.lbl{font-size:13px;color:var(--mut);font-weight:700}
+.hide{display:none!important}
+/* start */
+.hero{text-align:center;padding:18px 0 6px}.hero .k{color:var(--bl);font-weight:800}.hero h1{font-size:44px;color:var(--gd2);text-shadow:0 0 28px rgba(242,207,107,.35)}
+.steps{display:grid;gap:10px;margin-top:14px}.st{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:12px}
+.st b.n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gd);color:#1b1b3f;font-size:22px;font-family:Lalezar}
+.st p{margin:0;font-size:15px;color:var(--mut)}.st strong{display:block;font-size:17px;color:var(--ink)}
+input{font:inherit;font-size:17px;width:100%;min-height:52px;border-radius:14px;background:#15154a;color:#fff;border:1px solid var(--ln);padding:0 12px;margin:8px 0 12px}select{font:inherit;font-size:17px;width:100%;min-height:52px;border-radius:14px;background:#15154a;color:#fff;border:1px solid var(--ln);padding:0 12px;margin:8px 0 12px}
+/* top bar */
+.top{position:sticky;top:0;z-index:10;background:rgba(13,13,51,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);padding:10px 14px}
+.top .row{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.clock{font-family:Tajawal;font-weight:800;font-size:28px;color:var(--gd2);direction:ltr}.clock.red{color:#ff6b6b}
+.en{flex:1}.en .bar{height:9px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}.en .bar i{display:block;height:100%;width:0;background:linear-gradient(270deg,var(--gd2),var(--ok));transition:width .6s}
+/* hall map */
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
+.z{border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;font-weight:700;background:#1a1a40;border:1px solid #2a2a5e;color:#6d71a8;transition:.6s}
+.z small{display:block;font-weight:500;font-size:11px}
+.z.half{border-color:var(--gd);color:#e8d6a0}.z.on{background:linear-gradient(180deg,#f6dc8a,#BC9C42);color:#1b1b3f;border-color:#ffe9a8;box-shadow:0 0 18px rgba(242,207,107,.55)}
+.z.off{animation:flk .4s steps(2) infinite}@keyframes flk{50%{opacity:.4}}
+/* coach */
+.coach{border-radius:18px;padding:12px 14px;margin-top:12px;background:linear-gradient(135deg,#1b6fd6,#0099DD);display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,153,221,.25)}
+.coach .ar{font-family:Lalezar;font-size:28px;line-height:1}.coach p{margin:0;font-weight:700;font-size:16px}
+.coach.gold{background:linear-gradient(135deg,#d8b85a,#a8862f);color:#1b1b3f}.coach.green{background:linear-gradient(135deg,#2fbf71,#1a8a4f)}
+/* mission & card */
+.mis h2{margin:2px 0 6px;font-size:22px;font-family:Lalezar;font-weight:400}.need{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;margin:6px 0 12px;font-weight:700}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:800}
+.mycard{background:linear-gradient(135deg,#2a2a8a,#212178);border:1.5px solid var(--gd);position:relative;overflow:hidden}
+.mycard .key{font-family:Lalezar;font-size:24px;color:var(--gd2)}
+.mycard.ask{animation:glow 1s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 0 3px var(--gd2),0 0 30px rgba(242,207,107,.6)}}
+/* requests */
+.req{display:grid;grid-template-columns:8px 1fr;gap:10px;align-items:stretch;padding:10px 0;border-top:1px solid var(--ln)}.req:first-of-type{border-top:0}
+.req i{border-radius:4px}.req p{margin:0;font-size:15px}.req .sub{font-size:13px;color:var(--mut)}
+.req.mine{background:rgba(47,191,113,.12);border:1.5px solid var(--ok);border-radius:14px;padding:12px;margin:6px 0}
+.req.done p{color:var(--mut);text-decoration:line-through}
+.feed{font-size:13.5px;color:var(--mut);margin:0;padding:0;list-style:none}.feed li{padding:4px 0;border-top:1px dashed var(--ln)}.feed li:first-child{border:0}
+/* crisis */
+.crisis{background:linear-gradient(135deg,#c0202c,#7a0f17);border:0;animation:pul 1s ease-in-out infinite alternate}@keyframes pul{to{box-shadow:0 0 30px rgba(255,60,60,.6)}}
+.crisis h2{margin:0;font-family:Lalezar;font-weight:400;font-size:26px}.dots{display:flex;gap:8px;margin:8px 0 12px}.dots b{width:30px;height:30px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-size:15px}.dots b.y{background:#fff;color:#c0202c}
+/* toast & end */
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#fff;color:#1b1b3f;font-weight:800;border-radius:16px;padding:12px 18px;z-index:50;transition:.35s;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}#toast.s{transform:translateX(-50%)}
+.end{text-align:center;padding-top:30px}.end .med{font-size:90px;line-height:1}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.stats div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 4px}.stats b{display:block;font-family:Lalezar;font-size:28px;color:var(--gd2)}
+.note{font-size:12.5px;color:var(--mut);text-align:center;margin-top:14px}
+
+.clue{font-size:15px;font-weight:700;margin:2px 0}
+.rq{padding:12px 0;border-top:1px solid var(--ln)}.rq:first-child{border-top:0}.rq .who{font-size:13px;font-weight:800}.rq{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.rq .act button{min-height:44px;font-size:14px;border-radius:12px;width:auto;padding:6px 12px;white-space:nowrap}
+.rq.done .clue{color:var(--mut);text-decoration:line-through}.rq .tag{font-size:12.5px;color:var(--mut)}
+.lost{border:1.5px dashed var(--gd);background:rgba(188,156,66,.08)}
+.ov{position:fixed;inset:0;background:rgba(5,5,20,.75);z-index:40;display:grid;place-items:end center;padding:12px}
+.sheet{width:100%;max-width:520px;background:#16164a;border:1px solid var(--ln);border-radius:22px;padding:16px;max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-family:Lalezar;font-weight:400;font-size:24px;color:var(--gd2)}
+.zpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.zpick button{min-height:48px;font-size:15px;background:#22225e;border:1px solid var(--ln)}
+.zpick button.no{background:#4a1b22;opacity:.6}
+.row2{display:flex;gap:8px}.row2 button{flex:1}
+.lb{margin:6px 0 0;padding:0;list-style:none;counter-reset:l}.lb li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--ln);font-size:14.5px}.lb li:first-child{border:0}.lb li::before{counter-increment:l;content:counter(l);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2a2a6a;font-weight:800;font-size:13px}.lb li:nth-child(1)::before{background:var(--gd2);color:#1b1b3f}.lb li:nth-child(2)::before{background:#c9cfe0;color:#1b1b3f}.lb li:nth-child(3)::before{background:#c98a4b;color:#1b1b3f}.lb li.me{color:var(--gd2);font-weight:800}.lb small{display:block;color:var(--mut);font-size:12px;font-weight:500}.lb b{font-family:Lalezar;font-size:20px;color:var(--gd2)}
+.imp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.imp div{background:rgba(0,0,0,.2);border-radius:12px;padding:8px;text-align:center;font-size:13px}.imp b{display:block;font-family:Lalezar;font-size:24px;color:var(--gd2)}
+.rsc{background:linear-gradient(135deg,#5a2d82,#2a1550);border:1.5px solid #b48be0}
+.badge{display:inline-block;background:var(--gd);color:#1b1b3f;border-radius:20px;padding:3px 12px;font-weight:800;margin:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="sStart" class="wrap">
+ <div class="hero"><div class="k">مهمة الأندلس · نسخة تجريبية</div><h1>ليلة الافتتاح الكبرى</h1>
+ <p style="color:var(--mut);margin:8px 0 0">القاعة مطفأة والأبواب تُفتح بعد دقائق. لكل واحد مشكلة… وحلّها في بطاقة زميل. وبعض البطاقات ضاعت!</p></div>
+ <div class="steps">
+  <div class="st"><b class="n">١</b><div><strong>اطلب المساعدة</strong><p>اقرأ مشكلتك واضغط «اطلب المساعدة»؛ يصل وصفها للجميع.</p></div></div>
+  <div class="st"><b class="n">٢</b><div><strong>فكّر: هل بطاقتك هي الحل؟</strong><p>اقرأ نداءات زملائك. إن رأيت أن بطاقتك تحل مشكلة أحدهم اضغط «عندي الحل». الإجابة الخاطئة تُنقص طاقة الفريق.</p></div></div>
+  <div class="st"><b class="n">٣</b><div><strong>بادر: ابحث عن البطاقات المفقودة</strong><p>بعض البطاقات بلا صاحب. اقرأ الدليل وخمّن مكانها في القاعة.</p></div></div>
+  <div class="st"><b class="n">٤</b><div><strong>لا تتأخر!</strong><p>إذا تأخر زميل عن تقديم بطاقته، يحق لمن قدّم بطاقته أن يفتح بطاقة متأخرة مرة واحدة… وتُسجّل نقطة سلبية على المتأخر.</p></div></div>
+ </div>
+ <div class="card"><div class="lbl">اسمك</div><input id="nm" maxlength="30" placeholder="مثال: محمد نور" autocomplete="name"><div class="lbl">وظيفتك</div><input id="job" maxlength="40" placeholder="مثال: مسؤول الخدمات المساندة">
+ <button class="b-gold" id="go">ادخل المهمة</button>
+ <p class="note" style="margin-top:10px">يُحدَّد دورك في اللعبة تلقائياً من وظيفتك، ويُحسب عدد اللاعبين من المسجّلين. في هذه التجربة ينضم معك زملاء افتراضيون (أسماء افتراضية)، وأنت المنظّم الذي يطلق الأزمات.</p></div>
+</div>
+<div id="sLobby" class="wrap hide"><div class="hero"><div class="k">قاعة الانتظار</div><h1 style="font-size:36px">أهلاً <span id="lbName"></span></h1><p id="lbRole" style="margin:8px 0 0"></p></div>
+ <div class="card"><div class="lbl" style="display:flex;justify-content:space-between"><span>المسجّلون</span><b id="lbCnt" style="color:var(--gd2)">1</b></div><ul class="feed" id="lbList"></ul></div>
+ <button class="b-gold" id="startB" style="margin-top:12px" disabled>▶️ ابدأ الجولة</button><p class="note">في الجولة الحقيقية يبدأها المنظّم من لوحته. هنا أنت المنظّم.</p></div>
+<div id="sPlay" class="hide">
+ <div class="top"><div class="row"><div><div class="lbl">الأبواب تُفتح بعد</div><div class="clock" id="clk">05:00</div></div>
+  <div class="en"><div class="lbl" style="display:flex;justify-content:space-between"><span>طاقة الفريق</span><b id="pts" style="color:var(--gd2)">0</b></div><div class="bar"><i id="bar"></i></div></div></div>
+  <div class="row" style="display:block"><div class="map" id="map"></div></div></div>
+ <div class="wrap">
+  <div id="coach" class="coach"></div>
+  <div id="crisis"></div>
+  <div class="card mis" id="mis"></div>
+  <div class="card mycard" id="mycard"></div>
+  <div class="card"><div class="lbl" style="margin-bottom:2px">نداءات الفريق</div><div id="reqs"></div></div>
+  <button class="b-ghost" id="srchB" style="margin-top:12px;border:1.5px dashed var(--gd);color:var(--gd2);font-size:17px;min-height:52px">🔍 مبادرة: ابحث عن بطاقة مفقودة</button>
+  <div id="rescue"></div>
+  <div class="card"><div class="lbl">🏆 الأكثر تعاوناً الآن</div><ol class="lb" id="lb"></ol></div>
+  <div class="card"><div class="lbl">آخر الأحداث</div><ul class="feed" id="feed"></ul></div>
+ </div>
+</div>
+<div id="sEnd" class="wrap hide"><div class="end"><div class="med" id="med"></div><h1 id="endT" style="font-size:38px;color:var(--gd2);margin-top:6px"></h1><p id="endS" style="color:var(--mut);margin:6px 0 0"></p>
+ <div class="stats"><div><b id="eZ">0</b>مناطق مضاءة</div><div><b id="eH">0</b>مساندات</div><div><b id="eP">0</b>طاقة الفريق</div></div>
+ <div class="card" style="text-align:right"><div class="lbl">أثر التعاون وسرعة الإنجاز</div><div class="imp" id="imp"></div></div>
+ <div class="card" style="text-align:right"><div class="lbl">🏆 لوحة الأكثر تعاوناً</div><ol class="lb" id="lbE"></ol></div>
+ <div id="eMe" class="card" style="text-align:center"></div>
+ <div class="card" style="text-align:right"><div class="lbl">رسالة الجولة</div><p id="endMsg" style="margin:6px 0 0;font-size:17px;font-weight:700"></p></div>
+ <button class="b-gold" style="margin-top:14px" onclick="location.reload()">العب مرة أخرى</button></div></div>
+<button id="orgB" class="hide" style="position:fixed;left:12px;bottom:14px;width:auto;z-index:30;min-height:48px;padding:8px 16px;background:#2a1550;border:1.5px solid #b48be0;font-size:15px;border-radius:24px">🎛️ المنظّم</button>
+<div id="toast"></div>
+<script>
+{
+const Z=[['scr','الشاشات'],['lit','الإضاءة'],['gate','البوابة'],['hos','الضيافة'],['tab','الطاولات'],['vip','كبار الزوار'],['med','الركن الإعلامي'],['stg','المسرح']];
+const ZN=Object.fromEntries(Z);
+// البطاقات: المفتاح ← [الاسم، مكان الاختباء، دليل البحث]
+const C={a:['رمز تشغيل الشاشات','vip','شوهد آخر مرة في الصالة ذات الأرائك الفاخرة'],b:['ملف العرض الافتتاحي','med','تُرك بجوار الكاميرا حيث تُجرى المقابلات'],c:['مفتاح غرفة الكهرباء','gate','سقط من سلسلة مفاتيح عند المدخل الرئيسي'],
+d:['جهاز التحكم بالكشافات','stg','تُرك خلف الستارة الحمراء'],e:['جدول وصول الوفد','hos','وُضع تحت صينية القهوة بالخطأ'],f:['قائمة أسماء المدعوين','med','شوهدت قرب منصة التصوير'],
+g:['اعتماد صرف الضيافة','tab','نُسي فوق إحدى الطاولات المستديرة'],h:['طلبية القهوة والتمور','scr','عُلّقت خلف الشاشة الكبيرة'],i:['مفاتيح مخزن الطاولات','lit','وُضعت فوق لوحة الإضاءة'],
+j:['مخطط توزيع الطاولات','stg','على المنصة بجوار الميكروفون'],k:['تصاريح مواقف كبار الزوار','gate','في صندوق الاستقبال عند البوابة'],l:['طلبية الزهور','hos','بين أكواب الضيافة'],
+m:['كلمة الافتتاح المعتمدة','vip','في ملف جلدي على أريكة الضيوف'],n:['بطاقات التصريح الإعلامي','tab','داخل ظرف على طاولة المعلمين'],o:['الميكروفونات اللاسلكية','med','في حقيبة بجوار حامل الكاميرا'],
+p:['قائمة الطلاب المكرّمين','scr','مطبوعة بجوار جهاز العرض'],q:['شهادات التكريم','hos','وُضعت في صندوق مع أكواب القهوة'],
+x1:['مظلات وسجاد للممر','lit','في المخزن الصغير بجوار لوحة الكهرباء'],x2:['قائمة مرافقي الوفد','vip','في درج مكتب الاستقبال الفاخر'],x3:['مولّد كهرباء احتياطي','gate','خلف البوابة الجانبية'],x4:['نسخة احتياطية من العرض على ذاكرة USB','tab','في جيب ملف موضوع على طاولة المعلمين'],x5:['قائمة المتطوعين الاحتياط','vip','في درج الطاولة الصغيرة بصالة الضيوف'],x6:['مفتاح مستودع الكراسي الإضافية','stg','معلّق خلف المنصة']};
+// المقعد: القسم، اللون، المنطقة، المهمة، المشكلة (ما يُرسل للجميع)، يحتاج، يحمل
+const R=[
+['القيادة','#212178','stg','اعتماد فقرات المسرح','الكلمة جاهزة… لكن الصوت لا يصل للقاعة','o','m'],
+['الإشراف التعليمي','#0E7C86','tab','توزيع المعلمين على الطاولات','كل معلم يسأل: أين طاولتي؟','j','p'],
+['الموارد البشرية','#C0392B','tab','ترتيب الطاولات','الطاولات في المخزن… والمخزن مقفل','i','j'],
+['القبول والتسجيل ١','#2E86C1','stg','ترتيب صعود المكرّمين','من سيصعد للتكريم؟ وبأي ترتيب؟','p','x2'],
+['الحركة والنقل','#1E7B4F','gate','تنظيم وصول الحافلات','الحافلات في الطريق… ولا نعرف متى يصل الوفد','e','k'],
+['الخدمات المساندة ١','#3B3BA8','lit','تشغيل إضاءة القاعة','لوحة الكهرباء خلف باب مقفل','c','i'],
+['المشتريات','#E07A2E','hos','تجهيز الضيافة','المورد جاهز… لكنه ينتظر موافقة الصرف','g','h'],
+['التواصل المؤسسي','#BC9C42','med','نشر الخبر الصحفي','الصحفيون يطلبون النص الرسمي لكلمة الافتتاح','m','b'],
+['خدمة العملاء','#D35482','gate','استقبال المدعوين','كيف نتحقق من أسماء الضيوف عند البوابة؟','f','e'],
+['السكرتارية','#6C7A89','vip','تنسيق استقبال كبار الزوار','صالة كبار الزوار تبدو باهتة بلا لمسة ترحيب','l','a'],
+['المالية ١','#7A4FB5','hos','مطابقة فاتورة الضيافة','الفاتورة وصلت… ولا نعرف ما الذي طُلب بالضبط','h','l'],
+['تقنيات التعلم','#16A085','scr','تجهيز العرض الافتتاحي','الشاشة جاهزة… لكن لا شيء يُعرض عليها','b','o'],
+['الدعم الفني ١','#0099DD','scr','تشغيل الشاشات','الشاشات تطلب رمزاً سرياً للتشغيل','a','x3'],
+['الدعم الفني ٢','#1b7fc4','lit','تشغيل الكشافات','الكشافات لا تستجيب… وجهاز التحكم غير موجود','d','c'],
+['المالية ٢','#5e3a91','vip','تجهيز صالة كبار الزوار','سيارات كبار الزوار لا تجد مكاناً للوقوف','k','g'],
+['الخدمات المساندة ٢','#2c2c8a','med','تنظيم دخول الإعلاميين','الإعلاميون عند الباب… من يُسمح له بالدخول؟','n','x1'],
+['القبول والتسجيل ٢','#1f6fa3','stg','تجهيز فقرة التكريم','المكرّمون جاهزون… وأيديهم فارغة','q','n']];
+const CRS=[{need:'x2',z:'gate',t:'⚠️ الوفد وصل مبكراً!',d:'ومعه مرافقون لا نعرف أسماءهم'},{need:'x1',z:'gate',t:'🌧️ المطر يغلق الممر الخارجي',d:'الضيوف سيبتلّون في الطريق إلى البوابة'},{need:'x3',z:'lit',t:'⚡ انقطاع الكهرباء عن نصف القاعة',d:'الإضاءة انطفأت فجأة في الجهة اليمنى'},{need:'x4',z:'scr',t:'💻 العرض الافتتاحي تعطّل',d:'الملف لا يفتح قبل البداية بدقائق'},{need:'x6',z:'tab',t:'🪑 الحضور أكثر من المتوقع',d:'خمسون ضيفاً إضافياً بلا مقاعد'},{need:'x5',z:'stg',t:'🤒 اعتذر منظّمان فجأة',d:'فقرة المسرح بلا من يديرها'}];
+const NAMES=['أ. عبدالله','أ. نوف','أ. فهد','أ. سارة','أ. خالد','أ. ريم','أ. سلطان','أ. هيفاء','أ. ماجد','أ. أمل','أ. تركي','أ. منيرة','أ. بندر','أ. لمياء','أ. سعود','أ. عبير','أ. ناصر'];
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const TOTAL=300,CR_LEN=90,LATE=30;let usedCr=new Set(),launched=0;
+let N=17,S=[],me=0,myName='',myJob='',t=0,timer=null,pts=0,helps=0,asked=new Set(),done=new Set(),reqs=[],feed=[],cr=null,crIdx=-1,crOK=0,ended=false,plan=[],tried={},cool={},rescueUsed=false,ST={},resp=[],firstLit=null,lastDone=0;
+// تحديد المقعد من الوظيفة
+const KW=[[/قائد|مدير الفرع|المدير العام|قيادة|نائب/,[0]],[/إشراف|اشراف|مشرف تعليمي|موجه/,[1]],[/موارد|شؤون الموظفين/,[2]],[/قبول|تسجيل/,[3,16]],[/نقل|حركة|مواصلات/,[4]],[/مساند|لوجست/,[5,15]],[/مشتريات/,[6]],[/تواصل|إعلام|اعلام|علاقات/,[7]],[/عملاء|استقبال/,[8]],[/سكرتار|مكتب/,[9]],[/مالي|محاسب/,[10,14]],[/تقنيات التعلم|تعلم/,[11]],[/دعم فني|الدعم الفني|تقني|شبكات|حاسب/,[12,13]]];
+const ORDER=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
+function seatFor(job,taken){for(const [re,seats] of KW)if(re.test(job)){const f=seats.find(x=>!taken.has(x));if(f!==undefined)return f}return ORDER.find(x=>!taken.has(x))}
+try{$('#nm').value=localStorage.getItem('g-nm')||'';$('#job').value=localStorage.getItem('g-job')||''}catch(e){}
+let AC;const beep=(f,d=.15,tp='sine',g=.15)=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),v=AC.createGain();o.type=tp;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
+const SFX={ask:()=>{beep(660,.12);setTimeout(()=>beep(880,.18),110)},win:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.12),i*90))},bad:()=>{beep(180,.35,'square',.08)},alarm:()=>{[880,660,880,660].forEach((f,i)=>setTimeout(()=>beep(f,.2,'sawtooth',.06),i*220))},tick:()=>beep(1200,.05,'square',.04)};
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('s');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('s'),2800)}
+function log(m){feed.unshift(m);feed=feed.slice(0,6)}
+const nm=i=>i===me?myName:ST[i].name;
+const holderOf=k=>{const h=S.find(i=>R[i][6]===k);return h===undefined?-1:h}; // seat index or -1
+const lostSet=()=>Object.keys(C).filter(k=>holderOf(k)<0);
+function zoneState(z){const own=S.filter(i=>R[i][2]===z);const d=own.filter(i=>done.has(i)).length;let s=!own.length||d===own.length?'on':d?'half':'';if(cr&&cr.active&&z===cr.z)s='off';return [s,d,own.length]}
+const litCount=()=>Z.filter(([z])=>zoneState(z)[0]==='on').length;
+function score(i,v,k){ST[i].score+=v;if(k)ST[i][k]=(ST[i][k]||0)+1}
+// how: give | find | rescue
+function solve(q,by,how){if(done.has(q.i))return;done.add(q.i);helps++;lastDone=t;const r=t-q.at;resp.push({r,by,how});
+ const sp=Math.max(0,10-Math.floor(r/3)); // مكافأة السرعة
+ if(how==='give'){score(by,10+sp,'give');pts+=10+sp}
+ if(how==='find'){score(by,20,'find');pts+=20}
+ if(how==='rescue'){score(by,15,'rescue');pts+=15;const h=holderOf(R[q.i][5]);if(h>=0){score(h,-10,'late')}}
+ const z=R[q.i][2],[s]=zoneState(z);
+ log(how==='find'?`🔍 ${nm(by)} وجد «${C[R[q.i][5]][0]}» المفقودة`:how==='rescue'?`🎲 ${nm(by)} فتح بطاقة متأخرة وساند ${R[q.i][0]} · تأخر ${nm(holderOf(R[q.i][5]))}`:`✅ ${nm(by)} ساند ${R[q.i][0]} خلال ${Math.round(r)} ث`);
+ if(s==='on'){pts+=30;if(!firstLit)firstLit=t;log(`✨ أضاءت منطقة ${ZN[z]}`)}
+ if(by===me){SFX.win();toast(how==='find'?'مبادرة رائعة! وجدتها +20 🔍':how==='rescue'?'أنقذت الموقف! +15 🎲':`إجابة صحيحة! +${10+sp} ${sp>=7?'⚡ سريع':''}`)}
+ else if(how==='rescue'&&holderOf(R[q.i][5])===me){SFX.bad();toast('تأخرت… زميلك فتح بطاقتك −10 ⏰')}
+ else if(q.i===me){SFX.win();toast('وصل الحل لمشكلتك ✨')}
+ render()}
+function ask(i){if(asked.has(i)||done.has(i))return;asked.add(i);const q={i,at:t};reqs.push(q);log(`📣 ${R[i][0]}: ${R[i][4]}`);
+ if(i===me){SFX.ask();toast('انطلق نداؤك للفريق 📣')}else SFX.tick();
+ const h=holderOf(R[i][5]);
+ if(h<0)plan.push({at:t+rnd(40,70),fn:()=>{if(!done.has(i))solve(q,pick(S.filter(x=>x!==me)),'find')}});
+ else if(h!==me)plan.push({at:t+(ST[h].slow?rnd(LATE+8,LATE+40):rnd(8,26)),fn:()=>solve(q,h,'give')});
+ else plan.push({at:t+LATE+rnd(15,25),fn:()=>{if(!done.has(i)){const rs=S.filter(x=>x!==me);solve(q,pick(rs),'rescue')}}})}
+function offer(q){if(done.has(q.i))return;if(R[me][6]===R[q.i][5])solve(q,me,'give');else{tried[q.i]=1;score(me,-3,'wrong');pts=Math.max(0,pts-5);SFX.bad();toast('ليست بطاقتك هي الحل… −5 طاقة');log(`❌ محاولة غير موفقة لمشكلة ${R[q.i][0]}`);render()}}
+function sheet(html,wire){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sheet">${html}</div>`;document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};wire(o);return o}
+function confirmOffer(q){sheet(`<h3>هل بطاقتك هي الحل؟</h3><p style="margin:0 0 6px"><b>${esc(R[q.i][0])}</b>: ${esc(R[q.i][4])}</p><p class="lbl" style="margin:0 0 12px">بطاقتك: 🔑 ${esc(C[R[me][6]][0])}</p><div class="row2"><button class="b-ok" id="y">نعم، أرسلها</button><button class="b-ghost" id="n">أراجع</button></div>`,o=>{o.querySelector('#y').onclick=()=>{o.remove();offer(q)};o.querySelector('#n').onclick=()=>o.remove()})}
+function searchDlg(){const lost=reqs.filter(q=>!done.has(q.i)&&holderOf(R[q.i][5])<0);const crLost=cr&&cr.active&&!cr.card&&holderOf(cr.need)<0;
+ const items=lost.map(q=>({k:R[q.i][5],q})).concat(crLost?[{k:cr.need,q:null}]:[]);
+ if(!items.length){toast('لا توجد بطاقات مفقودة مطلوبة الآن… راقب النداءات');return}
+ sheet(`<h3>🔍 البطاقات المفقودة</h3><p class="lbl" style="margin:0 0 8px">مشكلات لا يحمل أحد بطاقة حلّها. اختر واحدة واقرأ الدليل.</p>${items.map((it,n)=>`<div class="card lost" style="margin-top:8px"><div class="clue">${esc(it.q?R[it.q.i][4]:cr.d)}</div><div class="tag">${esc(it.q?R[it.q.i][0]:'أزمة')}</div><button class="b-gold" style="margin-top:8px;min-height:44px;font-size:15px" data-it="${n}">ابحث عن حلّها</button></div>`).join('')}`,o=>{o.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.it];o.remove();hunt(it)})})}
+function hunt(it){const c=C[it.k],key=it.k;
+ sheet(`<h3>اقرأ الدليل</h3><p style="margin:0">المفقودة: <b>${esc(c[0])}</b></p><p class="clue" style="color:var(--gd2)">«${esc(c[2])}»</p><p class="lbl" style="margin:6px 0 0">أين تبحث في القاعة؟</p><div class="zpick">${Z.map(([z,n])=>`<button data-z="${z}" class="${(cool[key]||[]).includes(z)?'no':''}">${n}</button>`).join('')}</div><button class="b-ghost" id="cl">إغلاق</button>`,o=>{
+  o.querySelector('#cl').onclick=()=>o.remove();
+  o.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{if(b.classList.contains('no'))return;const z=b.dataset.z;
+   if(z===c[1]){o.remove();if(it.q)solve(it.q,me,'find');else crFound(me,true)}else{(cool[key]=cool[key]||[]).push(z);b.classList.add('no');SFX.bad();pts=Math.max(0,pts-2);toast(`ليست في ${ZN[z]}… أعد قراءة الدليل`)}})})}
+// فتح بطاقة متأخرة: مرة واحدة، بعد أن تقدّم بطاقتك أو تبادر
+const lateReqs=()=>reqs.filter(q=>!done.has(q.i)&&q.i!==me&&t-q.at>=LATE&&holderOf(R[q.i][5])>=0&&holderOf(R[q.i][5])!==me);
+const canRescue=()=>!rescueUsed&&((ST[me].give||0)+(ST[me].find||0)>0)&&lateReqs().length>0;
+function rescueDlg(){const L=lateReqs();if(!L.length)return;
+ sheet(`<h3>🎲 افتح بطاقة متأخرة</h3><p style="margin:0">${L.length} ${L.length>1?'نداءات تنتظر':'نداء ينتظر'} أكثر من ${LATE} ثانية وأصحاب بطاقاتها لم يتحركوا.</p><p class="lbl" style="margin:6px 0 12px">تستطيع فتح بطاقة واحدة منها عشوائياً — مرة واحدة فقط في الجولة. وتُسجّل نقطة سلبية على المتأخر.</p><div class="row2"><button class="b-gold" id="y">افتح بطاقة عشوائية</button><button class="b-ghost" id="n">لاحقاً</button></div>`,o=>{
+  o.querySelector('#n').onclick=()=>o.remove();o.querySelector('#y').onclick=()=>{o.remove();rescueUsed=true;const q=pick(L);const k=R[q.i][5];
+   sheet(`<h3>فُتحت البطاقة!</h3><div class="card mycard" style="margin:8px 0"><div class="lbl">بطاقة ${esc(nm(holderOf(k)))} · ${esc(R[holderOf(k)][0])}</div><div class="key">🔑 ${esc(C[k][0])}</div></div><p style="margin:0">وتحل مشكلة <b>${esc(R[q.i][0])}</b>: ${esc(R[q.i][4])}</p><button class="b-ok" style="margin-top:12px" id="g">أرسلها الآن</button>`,o2=>{o2.querySelector('#g').onclick=()=>{o2.remove();solve(q,me,'rescue')}})}})}
+function startCr(n){if(cr&&cr.active||usedCr.has(n))return;usedCr.add(n);launched++;const d=CRS[n];cr={at:t,need:d.need,z:d.z,t:d.t,d:d.d,in:[],card:false,active:true};SFX.alarm();log(`${d.t} ${d.d}`);
+ const h=holderOf(d.need);const bots=S.filter(x=>x!==me).sort(()=>Math.random()-.5);
+ if(h>=0&&h!==me)plan.push({at:t+rnd(15,28),fn:()=>crFound(h)});
+ if(h<0)plan.push({at:t+rnd(45,65),fn:()=>crFound(bots[2],true)});
+ if(h===me)plan.push({at:t+LATE+20,fn:()=>{if(cr&&cr.active&&!cr.card){score(me,-10,'late');crFound(bots[2],false,true)}}});
+ plan.push({at:t+rnd(5,10),fn:()=>crJoin(bots[0])},{at:t+rnd(12,20),fn:()=>crJoin(bots[1])})}
+function crFound(by,find,rescue){if(!cr||!cr.active||cr.card)return;cr.card=true;score(by,find?20:15,find?'find':rescue?'rescue':'give');pts+=find?20:15;
+ if(by===me){SFX.win();toast(find?'وجدتها! +20 🔍':'أصبت! بطاقتك حلّت الأزمة 💪')}
+ log(find?`🔍 ${nm(by)} وجد «${C[cr.need][0]}»`:rescue?`🎲 ${nm(by)} فتح بطاقتك المتأخرة للأزمة`:`🛡️ ${nm(by)} قدّم «${C[cr.need][0]}»`);crCheck()}
+function crJoin(i){if(!cr||!cr.active||cr.in.includes(i))return;cr.in.push(i);score(i,5,'join');if(i===me){SFX.ask();toast('انضممت لفريق الأزمة 💪 +5')}crCheck()}
+function crCheck(){if(cr.card&&cr.in.length>=2){cr.active=false;crOK++;pts+=40;log('🛡️ تجاوز الفريق الأزمة +40');SFX.win();toast('تجاوز الفريق الأزمة! +40')}render()}
+function crOffer(){if(R[me][6]===cr.need)crFound(me);else{score(me,-3,'wrong');pts=Math.max(0,pts-5);SFX.bad();cr.triedMe=1;toast('ليست بطاقتك هي الحل… −5 طاقة');render()}}
+const board=()=>S.map(i=>({i,...ST[i]})).sort((a,b)=>b.score-a.score);
+function lbHTML(n){return board().slice(0,n).map(p=>`<li class="${p.i===me?'me':''}"><span>${esc(nm(p.i))}<small>${esc(R[p.i][0])} · ${p.give||0} دعم${p.find?` · ${p.find} مبادرة`:''}${p.late?` · ${p.late} تأخر`:''}</small></span><b>${p.score}</b></li>`).join('')}
+function coach(){const c=$('#coach');let cls='coach',ar='←',m='';
+ if(cr&&cr.active&&!cr.in.includes(me)){cls+=' gold';ar='!';m='أزمة! انضم للفريق، وفكّر: هل تحل بطاقتك المشكلة؟'}
+ else if(!asked.has(me)&&!done.has(me)){m='ابدأ: اقرأ مشكلتك واضغط «اطلب المساعدة»'}
+ else if(canRescue()){cls+=' gold';ar='🎲';m='زميل تأخر عن تقديم بطاقته… يمكنك فتح بطاقة متأخرة مرة واحدة'}
+ else if(reqs.some(q=>!done.has(q.i)&&holderOf(R[q.i][5])<0&&t-q.at>15)){cls+=' gold';ar='🔍';m='بعض المشكلات بلا صاحب بطاقة… بادر وابحث عن البطاقة المفقودة'}
+else if(done.size===S.length&&!(cr&&cr.active)){cls+=' green';ar='✓';m='كل مشكلات القاعة حُلّت! بانتظار أزمة من المنظّم أو إنهاء الجولة'}
+ else m='اقرأ نداءات زملائك: هل بطاقتك تحل مشكلة أحدهم؟ الأسرع يكسب نقاطاً أكثر';
+ c.className=cls;c.innerHTML=`<span class="ar">${ar}</span><p>${esc(m)}</p>`}
+function render(){const r=R[me];
+ $('#map').innerHTML=Z.map(([z,n])=>{const [s,d,a]=zoneState(z);return `<div class="z ${s}">${n}<small>${s==='off'?'أزمة!':d+'/'+a}</small></div>`}).join('');
+ $('#pts').textContent=pts;$('#bar').style.width=Math.min(100,pts/(N*45+120)*100)+'%';
+ const md=done.has(me),ma=asked.has(me);
+ $('#mis').innerHTML=`<div class="lbl">${esc(myName)} · ${esc(myJob)}</div><div class="lbl">مشكلتك · منطقة ${ZN[r[2]]} · ${esc(r[3])}</div><h2>${esc(r[4])}</h2>`+(md?`<button class="b-ok" disabled>✓ حُلّت مشكلتك</button>`:ma?`<button class="b-blue" disabled>⏳ نداؤك عند الفريق…</button>`:`<button class="b-blue" id="askB">📣 اطلب المساعدة</button>`);
+ $('#mycard').innerHTML=`<div class="lbl">بطاقتك السرية · معك</div><div class="key">🔑 ${esc(C[r[6]][0])}</div><p style="margin:4px 0 0;color:var(--mut);font-size:14px">لا أحد يعرف ما في بطاقتك. اقرأ النداءات وقرّر بسرعة؛ التأخر يُحسب عليك.</p>`;
+ const others=[...reqs].reverse().filter(q=>q.i!==me);
+ $('#reqs').innerHTML=reqs.length?(others.map(q=>{const d=done.has(q.i),tr=tried[q.i],w=Math.round(t-q.at);return `<div class="rq ${d?'done':''}"><div><div class="who" style="color:${R[q.i][1]}">${esc(R[q.i][0])} · ${ZN[R[q.i][2]]}${d?'':` · <span style="color:${w>=LATE?'#ff8a8a':'var(--mut)'}">⏱ ${w} ث</span>`}</div><div class="clue">${esc(R[q.i][4])}</div></div>${d?'<div class="tag">✓ حُلّت</div>':tr?'<div class="tag">جرّبت</div>':`<div class="act"><button class="b-ok" data-off="${q.i}">🙋 عندي الحل</button></div>`}</div>`}).join('')||'<p class="tag" style="margin:0">نداؤك وصل… وتنتظر نداءات زملائك.</p>'):`<p style="margin:0;color:var(--mut)">لا نداءات بعد.</p>`;
+ $('#rescue').innerHTML=canRescue()?`<button class="b-ghost rsc" id="rscB" style="margin-top:12px;font-size:17px;min-height:52px;color:#fff">🎲 افتح بطاقة متأخرة (مرة واحدة)</button>`:rescueUsed?'':'';
+ $('#lb').innerHTML=lbHTML(5);
+ $('#feed').innerHTML=feed.map(f=>`<li>${esc(f)}</li>`).join('');
+ const ce=$('#crisis');
+ if(cr&&cr.active){const left=Math.max(0,Math.ceil(cr.at+CR_LEN-t)),inn=cr.in.includes(me);
+  ce.innerHTML=`<div class="card crisis"><h2>${esc(cr.t)}</h2><p style="margin:2px 0 0">${esc(cr.d)} · بقي ${left} ثانية</p><p class="lbl" style="color:#ffd0d0;margin:6px 0 0">منطقة ${ZN[cr.z]} انطفأت · تُحل ببطاقة الحل + زميلين ينضمان</p><div class="dots"><b class="${cr.card?'y':''}">🔑</b>${[0,1].map(k=>`<b class="${k<cr.in.length?'y':''}">${k<cr.in.length?'✓':''}</b>`).join('')}</div><div class="row2">${inn?'<button class="b-ghost" disabled>أنت معهم ✓</button>':'<button style="background:#fff;color:#c0202c" id="joinB">💪 أنا معكم</button>'}${cr.card||cr.triedMe?'':'<button class="b-ok" id="crB">🔑 بطاقتي هي الحل</button>'}</div></div>`}
+ else ce.innerHTML='';
+ coach();
+ const a=$('#askB');if(a)a.onclick=()=>{ask(me);render()};
+ document.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>confirmOffer(reqs.find(q=>q.i==b.dataset.off)));
+ const j=$('#joinB');if(j)j.onclick=()=>crJoin(me);const cb=$('#crB');if(cb)cb.onclick=crOffer;const rb=$('#rscB');if(rb)rb.onclick=rescueDlg}
+function tick(){if(ended)return;t+=.25;const left=Math.max(0,TOTAL-t);$('#clk').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(Math.floor(left%60)).padStart(2,'0');$('#clk').classList.toggle('red',left<30);
+ const due=plan.filter(p=>t>=p.at);plan=plan.filter(p=>t<p.at);due.forEach(p=>p.fn());
+ if(cr&&cr.active&&t>=cr.at+CR_LEN){cr.active=false;log('⌛ انتهى وقت الأزمة');toast('انتهى وقت الأزمة');render()}
+ if(Math.abs(t%1)<.01&&!document.querySelector('.ov'))render();
+ if(t>=TOTAL)end()}
+const MSG={
+ gold:['قاعةٌ مضاءة بالكامل، وأبوابٌ فُتحت في موعدها… هكذا يبدو الفريق حين يتحرك قلباً واحداً.','لم يملك أحدٌ كل المفاتيح، لكنكم وصلتم إليها جميعاً. هذا هو التعاون حين يصبح عادة.','سرعتكم في المساندة صنعت الفرق: كل ثانية وفّرتموها كانت ضوءاً إضافياً في القاعة.'],
+ silver:['اقتربتم كثيراً! قاعةٌ شبه مضاءة… والقليل من المبادرة كان سيكمل الصورة.','أداءٌ جميل، وما تأخر لم يكن نقص قدرة بل ثوانٍ في الاستجابة. في الجولة القادمة: الأسرع يربح للجميع.','الفريق أمسك بأغلب المفاتيح… ابحثوا في الجولة القادمة عن البطاقات المفقودة مبكراً.'],
+ bronze:['بدأت الأضواء تشتعل… لكن الأبواب فُتحت والقاعة لم تكتمل. التعاون يحتاج سرعة في طلب المساعدة وفي تلبيتها.','كل مشكلة بقيت مطفأة كان حلّها مع زميل لم يُسأل، أو بطاقة لم يُبحث عنها. جرّبوا مرة أخرى بروح المبادرة.','البداية هنا: اطلب دون تردد، ولبِّ دون تأخر، وابحث عمّا لا يملكه أحد.']};
+function end(){ended=true;clearInterval(timer);$('#orgB').classList.add('hide');document.querySelectorAll('.ov').forEach(o=>o.remove());const lz=litCount(),p=lz/8,lv=p>=.85?'gold':p>=.6?'silver':'bronze';
+ $('#med').textContent={gold:'🥇',silver:'🥈',bronze:'🥉'}[lv];$('#endT').textContent={gold:'ميدالية الفريق الذهبية',silver:'ميدالية فضية',bronze:'ميدالية برونزية'}[lv];
+ $('#endS').textContent=(t<TOTAL?`فُتحت الأبواب قبل الموعد بـ ${Math.round(TOTAL-t)} ثانية`:'انتهى الوقت وفُتحت الأبواب')+(launched?` · أزمات تجاوزها الفريق: ${crOK} من ${launched}`:'');
+ $('#eZ').textContent=lz+'/8';$('#eH').textContent=helps;$('#eP').textContent=pts;
+ const gv=resp.filter(x=>x.how==='give'),avg=gv.length?Math.round(gv.reduce((a,x)=>a+x.r,0)/gv.length):0,fast=gv.length?gv.reduce((a,x)=>x.r<a.r?x:a):null;
+ const fin=S.reduce((a,i)=>a+(ST[i].find||0),0),lt=S.reduce((a,i)=>a+(ST[i].late||0),0),rs=S.reduce((a,i)=>a+(ST[i].rescue||0),0);
+ $('#imp').innerHTML=[[`${avg} ث`,'متوسط زمن المساندة'],[fast?`${Math.round(fast.r)} ث`:'—',fast?`أسرع مساندة: ${nm(fast.by)}`:'أسرع مساندة'],[`${fin}`,'بطاقات مفقودة وجدتها المبادرة'],[`${rs} / ${lt}`,'إنقاذ / تأخر'],[firstLit?`${Math.round(firstLit)} ث`:'—','أول منطقة أضاءت بعد'],[`${Math.round((done.size/S.length)*100)}%`,'مشكلات حُلّت']].map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
+ $('#lbE').innerHTML=lbHTML(S.length);
+ const rank=board().findIndex(x=>x.i===me)+1,m=ST[me],bd=[];
+ if(rank===1)bd.push('🏆 الأكثر تعاوناً');if(m.find)bd.push('🔍 وسام المبادرة');if(m.rescue)bd.push('🎲 منقذ الموقف');if(fast&&fast.by===me)bd.push('⚡ أسرع مساندة');if(m.give&&!m.wrong&&!m.late)bd.push('🧠 العقل المدبّر');if(m.join)bd.push('🌉 جسر الأزمات');
+ $('#eMe').innerHTML=`<div class="lbl">${esc(myName)} · ترتيبك ${rank} من ${S.length} · ${m.score} نقطة${m.late?` · تأخر ${m.late}`:''}</div>${bd.length?bd.map(b=>`<span class="badge">${b}</span>`).join(''):'<p style="margin:4px 0 0;color:var(--mut)">في الجولة القادمة: بادر أسرع، وابحث عن البطاقات المفقودة!</p>'}`;
+ $('#endMsg').textContent=pick(MSG[lv]);
+ $('#sPlay').classList.add('hide');$('#sEnd').classList.remove('hide');SFX.win();scrollTo(0,0)}
+function orgDlg(){sheet(`<h3>🎛️ لوحة المنظّم</h3><p class="lbl" style="margin:0 0 8px">أطلق أزمة في الوقت الذي تختاره. أزمة واحدة في كل مرة، ومدتها ${CR_LEN} ثانية.</p>${CRS.map((c,n)=>`<div class="card" style="margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center"><div><b>${esc(c.t)}</b><div class="tag">${esc(c.d)} · ${ZN[c.z]}${holderOf(c.need)<0?' · بطاقتها مفقودة':''}</div></div>${usedCr.has(n)?'<span class="tag">أُطلقت</span>':`<button class="b-ok" style="width:auto;min-height:44px;font-size:14px" data-cr="${n}" ${cr&&cr.active?'disabled':''}>أطلق</button>`}</div>`).join('')}<button class="b-ghost" id="endB" style="margin-top:12px">⏹️ أنهِ الجولة الآن</button>`,o=>{o.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{o.remove();startCr(+b.dataset.cr);render()});o.querySelector('#endB').onclick=()=>{o.remove();end()}})}
+$('#orgB').onclick=orgDlg;
+$('#srchB').onclick=searchDlg;window.__ff=n=>{for(let k=0;k<n*4;k++)tick()};
+$('#go').onclick=()=>{myName=$('#nm').value.trim();myJob=$('#job').value.trim();if(!myName||!myJob){toast('اكتب اسمك ووظيفتك للدخول');return}
+ try{localStorage.setItem('g-nm',myName);localStorage.setItem('g-job',myJob)}catch(e){}
+ const taken=new Set();me=seatFor(myJob,taken);taken.add(me);S=[me];ST[me]={name:myName,score:0};
+ $('#sStart').classList.add('hide');$('#sLobby').classList.remove('hide');$('#lbName').textContent=myName;
+ $('#lbRole').innerHTML=`دورك في اللعبة: <b style="color:var(--gd2)">${esc(R[me][0])}</b>`;
+ const others=ORDER.filter(x=>x!==me).sort(()=>Math.random()-.5),want=11+Math.floor(Math.random()*6);
+ const drawL=()=>{$('#lbCnt').textContent=S.length;$('#lbList').innerHTML=S.map(i=>`<li>${i===me?'⭐ ':''}${esc(nm(i))} · ${esc(i===me?myJob:R[i][0].replace(/ [١٢]$/,''))}</li>`).join('');$('#startB').disabled=S.length<4};
+ drawL();let k=0;const jt=setInterval(()=>{if(k>=want){clearInterval(jt);return}const i=others[k++];S.push(i);ST[i]={name:NAMES[i],score:0,slow:Math.random()<.3};beep(880,.06);drawL()},450);
+ $('#startB').onclick=()=>{clearInterval(jt);N=S.length;$('#sLobby').classList.add('hide');$('#sPlay').classList.remove('hide');$('#orgB').classList.remove('hide');beep(523,.15);
+  S.forEach(i=>{if(i!==me)plan.push({at:rnd(6,90),fn:()=>ask(i)})});
+  log(`${S.length} لاعباً · القاعة مطفأة… ${lostSet().length} بطاقات مفقودة لا يحملها أحد`);render();timer=setInterval(tick,250);scrollTo(0,0)}};
+}
+</script></body></html>
