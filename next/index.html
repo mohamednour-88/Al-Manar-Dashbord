@@ -276,6 +276,13 @@ body.staff aside{display:none}
 .rtdet{padding:8px 12px;background:var(--sunk);border-bottom:1px solid var(--line)}.rtown{grid-template-columns:minmax(0,1.6fr) 90px 130px minmax(0,1fr) 24px 0}
 .teamq{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}.qrbox{width:168px;min-height:168px;display:grid;place-items:center;background:#fff;border-radius:10px;padding:4px}@media (max-width:520px){.teamq{grid-template-columns:1fr}}
 .ocall{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-2px 0 8px;font-size:.85rem}
+.evcalbox{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}.evcalbox>summary{cursor:pointer;font-weight:600}
+.evcal{max-width:520px;margin:6px auto 0}.evch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.evgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.evw{font-size:11px;color:var(--mute,#62667d);text-align:center}.evd{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.evd.ev0{border:0;background:none;cursor:default}.evd.evp{opacity:.55}.evd.evt{outline:2px solid #0099DD;outline-offset:-2px}.evd.ev1{background:#E5F3FB}.evd.evm{background:#FBEFD9;border-color:#BC9C42;font-weight:700}.evd.evs{background:#212178;color:#fff;border-color:#212178}
+.evd i{position:absolute;top:2px;inset-inline-start:3px;font-style:normal;font-size:10px;font-weight:700;color:#212178;background:#fff;border-radius:8px;padding:0 4px;line-height:15px;border:1px solid var(--line)}.evd.evm i{color:#8a6d1c;border-color:#BC9C42}
+.evleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mute,#62667d);margin-top:6px}.evleg i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;border:1px solid var(--line)}.evleg .lg1{background:#E5F3FB}.evleg .lgm{background:#FBEFD9;border-color:#BC9C42}.evleg .lgs{background:#212178}
+.evdayhd{margin-top:8px}.evbusy{background:#FBF6EA;border:1px solid #E6D3A3;border-radius:10px;padding:8px 10px;font-size:13px}
 .ocards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px;margin:8px 0}.ocards .stat{border-inline-start:4px solid var(--line)}.ocards .o-late{border-inline-start-color:var(--late)}.ocards .o-late b{color:var(--late)}.ocards .o-today{border-inline-start-color:var(--accent)}.ocards .o-done{border-inline-start-color:var(--ok)}
 .sumgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.sumcard{display:grid;gap:8px;text-align:start;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,var(--mc) 30%,var(--line));border-inline-start:5px solid var(--mc);border-radius:var(--r);padding:10px 12px;background:color-mix(in srgb,var(--mc) 8%,var(--surface))}.sumcard>b{color:color-mix(in srgb,var(--mc) 75%,var(--fg))}.sumcard .rate{font-size:.82rem;color:var(--muted)}
 @media (max-width:760px){.prow3{grid-template-columns:minmax(0,1fr) 80px 100px auto}.prow3 [data-f="spec"],.prow3 [data-f="note"]{grid-column:1/-2}.crow{grid-template-columns:minmax(0,1fr) auto}.crow .hm,.crow.hm{display:none}.ocards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.sumgrid{grid-template-columns:minmax(0,1fr)}}
@@ -475,7 +482,7 @@ function daysLate(it){return Math.round((new Date(todayStr()+"T00:00:00")-new Da
 function isLate(it){return it.status!=="done" && it.due && it.due < todayStr()}
 function isToday(it){return it.status!=="done" && it.due===todayStr()}
 /* الإصدار 42: التحقق من وجود إصدار أحدث وتحديث الصفحة تلقائياً */
-const APP_VER="44";
+const APP_VER="45";
 async function checkUpdate(force){const now=Date.now();if(!force&&checkUpdate._t&&now-checkUpdate._t<180000)return;checkUpdate._t=now;
   try{const base=location.pathname.replace(/[^/]*$/,"");const t=await fetch(base+"index.html?u="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/const APP_VER="(\d+)"/);if(!m||Number(m[1])<=Number(APP_VER))return;
     const v=m[1];let tried="";try{tried=sessionStorage.getItem("manar-upd")||""}catch(e){}
@@ -1718,7 +1725,11 @@ function evGuess(name){const n=String(name||"").trim();if(!n)return{wh:"",item:"
   if(it)return{wh:it.warehouseId,item:it.id};
   for(const [w,re] of EV_GUESS)if(re.test(n)&&whOf(w))return{wh:w,item:""};return{wh:"",item:""}}
 function evLoans(e){return state.loans.filter(l=>l.eventId===e.id)}
-function evWhen(e){return `${fmtDate(e.date)}${e.from?" · "+e.from:""}${e.to?" – "+e.to:""}`}
+function evEnd(e){return e.endDate&&e.date&&e.endDate>e.date?e.endDate:e.date}
+function evKey(x){return (x.date||"")+(x.endDate&&x.date&&x.endDate>x.date?"~"+x.endDate:"")}
+function evDays(e){if(!e.date)return 1;return Math.round((new Date(evEnd(e)+"T12:00:00")-new Date(e.date+"T12:00:00"))/864e5)+1}
+function evOn(e,day){return !!e.date&&e.date<=day&&evEnd(e)>=day}
+function evWhen(e){if(evEnd(e)!==e.date)return `من ${fmtDate(e.date)}${e.from?" "+e.from:""} إلى ${fmtDate(evEnd(e))}${e.to?" "+e.to:""} (${num(evDays(e))} أيام)`;return `${fmtDate(e.date)}${e.from?" · "+e.from:""}${e.to?" – "+e.to:""}`}
 function evLines(e){return (e.lines||[]).map(r=>`• ${r.name} × ${r.qty}${r.note?" ("+r.note+")":""}`)}
 function nextDay(d){const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+1);return dateOf(x.getTime())}
 function evMsgAdmin(e){return ["السلام عليكم ورحمة الله وبركاته","م. محمد نور عمر","",`رفعت طلب مناسبة على المنصة: «${e.title}»`,`• القسم: ${e.section||""}${e.place?"، "+e.place:""}`,`• الموعد: ${evWhen(e)}${e.readyBy?" — التجهيز قبل "+e.readyBy:""}`,...evLines(e),"",`*نرجو اعتماد الطلب وتوزيعه على المستودعات: ${here()}#events*`,"",e.requesterName||myName()].join("\n")}
@@ -1735,18 +1746,22 @@ function renderEvents(){
   let list=route?offHide(state.events):state.events.slice();
   if(state.evScope==="mine")list=list.filter(e=>e.requesterId===me);else if(state.evScope==="coord")list=list.filter(e=>e.coordId===me);else if(state.evScope==="sec"){const ss=evSecs();list=list.filter(e=>ss.includes(e.section))}
   const st=state.evStatus;
-  const evBase=list;const evToday=e=>evOpen(e)&&e.date===todayStr();
+  const evBase=list;const evToday=e=>evOpen(e)&&e.status!=="postponed"&&evOn(e,todayStr());
   if(st==="open")list=list.filter(evOpen);else if(st==="new")list=list.filter(e=>e.status==="new");else if(st==="postponed")list=list.filter(e=>e.status==="postponed");else if(st==="done")list=list.filter(e=>!evOpen(e));else if(st==="late")list=list.filter(evLate);else if(st==="today")list=list.filter(evToday);else if(st==="fin")list=list.filter(e=>e.status==="done");
+  if(state.evDay)list=evBase.filter(e=>e.status!=="cancelled"&&e.status!=="rejected"&&e.status!=="postponed"&&evOn(e,state.evDay));
   list.sort((a,b)=>(evOpen(b)-evOpen(a))||(String(a.date).localeCompare(String(b.date))));
   const scopes=evSeeAll()?[["all","كل الطلبات"],["coord","المسندة إليّ"],["mine","طلباتي"]]:[...(evSecs().length?[["sec",(person(me)||{}).evPrep&&!myScope()?"تجهيز مقر قسمي":"طلبات قسمي"]]:[]),...(state.events.some(e=>e.coordId===me)?[["coord","المسندة إليّ"]]:[]),["mine","طلباتي"]];
   if(!scopes.some(s=>s[0]===state.evScope))state.evScope=scopes[0][0];
   v.innerHTML=`<div class="phead"><div><h2>طلبات المناسبات</h2><div class="prole">${route?"اعتمد طلبات المناسبات، وحدد المنسق، فتصل طلبات كل مسار لمسؤوله حسب القسم":"اطلب تجهيز مناسبتك من ٤ مسارات (التقنية، الأثاث، التجهيزات والديكور، الضيافة) وترى المتاح يوم المناسبة"}</div></div></div>
-   <div class="filters">${scopes.map(([k,l])=>`<button type="button" class="chip" data-es="${k}" aria-pressed="${state.evScope===k}">${l}</button>`).join("")}</div>
+   <div class="filters">${scopes.map(([k,l])=>`<button type="button" class="chip" data-es="${k}" aria-pressed="${state.evScope===k}">${l}</button>`).join("")}<button type="button" class="chip" data-evcal aria-pressed="${!!state.evCalOn}">📅 التقويم</button></div>
+   ${state.evCalOn?`<div class="evcalbox">${evCalHTML(state.evCalM||todayStr().slice(0,7),evCountLocal(evBase),state.evDay,"l")}${state.evDay?`<div class="evdayhd"><b>مناسبات ${esc(fmtDate(state.evDay))}</b> — ${num(list.length)} ${list.length===1?"مناسبة":"مناسبات"} <button type="button" class="linkbtn" data-evdx>عرض الكل</button></div>`:`<div class="hint">اضغط على أي يوم لعرض مناسباته. الرقم على اليوم = عدد المناسبات فيه.</div>`}</div>`:""}
    ${ocardsHTML("ev",[["open","المفتوحة",evBase.filter(evOpen).length,""],...(route?[["new","الجديدة",evBase.filter(e=>e.status==="new").length,""]]:[]),["late","المتأخرة",evBase.filter(evLate).length,"o-late"],["today","مناسبات اليوم",evBase.filter(evToday).length,"o-today"],["fin","المكتملة",evBase.filter(e=>e.status==="done").length,"o-done"]],st)}
    ${admin?`<details class="newreq"><summary>رابط تسجيل رواد النشاط والإداريين</summary><div class="acts" style="margin-top:8px"><span class="addr ltr" style="overflow-wrap:anywhere">${esc(joinLink())}</span><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(joinMsg())}">مشاركة عبر واتساب</a><button class="linkbtn" type="button" data-jcopy>نسخ الرابط</button></div><div class="hint">من يسجّل من الرابط يدخل على «طلبات المناسبات» فقط، ويظهر اسمه في الإعدادات وتقدر تعدّل صلاحيته.</div></details>`:""}
    ${me||evMe()?evFormHTML():""}
    <div class="list" id="evList"></div>`;
   v.querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{state.evScope=b.dataset.es;render()});
+  {const cb=v.querySelector("[data-evcal]");if(cb)cb.onclick=()=>{state.evCalOn=!state.evCalOn;if(!state.evCalOn)state.evDay=null;render()};const dx=v.querySelector("[data-evdx]");if(dx)dx.onclick=()=>{state.evDay=null;render()};
+   const cal=v.querySelector('.evcal[data-mode="l"]');if(cal)wireEvCal(cal,day=>{state.evDay=state.evDay===day?null:day;render()},m=>{state.evCalM=m;render()})}
   v.querySelectorAll("[data-oc]").forEach(b=>b.onclick=()=>{const k=b.dataset.oc.split(":")[1];state.evStatus=st===k?"open":k;render()});
   v.querySelectorAll("[data-ocall]").forEach(b=>b.onclick=()=>{state.evStatus=st==="any"?"open":"any";render()});
   const jc=v.querySelector("[data-jcopy]");if(jc)jc.onclick=()=>{try{navigator.clipboard.writeText(joinLink());toast("نُسخ الرابط")}catch(e){}};
@@ -1764,9 +1779,13 @@ function evFormHTML(){const pf=myProf();const d=state.evDraft=state.evDraft||{se
     <label>المرحلة<input data-e="stage" list="ev-stages" value="${esc(d.stage||"")}" placeholder="مثال: المرحلة الابتدائية"><datalist id="ev-stages">${EV_STAGES.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
     <label>المكان<input data-e="place" value="${esc(d.place||"")}" placeholder="مثال: المسرح، الساحة الخارجية"></label>
     ${pf.section||pf.stage?`<div class="full hint">القسم والمرحلة تُعبأ تلقائياً من بياناتك المحفوظة، وتقدر تغيّرها لهذا الطلب.</div>`:""}
-    <label>تاريخ المناسبة<input data-e="date" type="date" required value="${esc(d.date||"")}" min="${todayStr()}"></label>
-    <label>من الساعة<input data-e="from" type="time" value="${esc(d.from||"")}"></label>
-    <label>إلى الساعة<input data-e="to" type="time" value="${esc(d.to||"")}"></label>
+    <label>تاريخ البداية<input data-e="date" type="date" required value="${esc(d.date||"")}" min="${todayStr()}"></label>
+    <label>تاريخ النهاية<input data-e="endDate" type="date" value="${esc(d.endDate||d.date||"")}" min="${esc(d.date||todayStr())}"></label>
+    <label>من الساعة (يوم البداية)<input data-e="from" type="time" value="${esc(d.from||"")}"></label>
+    <label>إلى الساعة (يوم النهاية)<input data-e="to" type="time" value="${esc(d.to||"")}"></label>
+    <div class="full hint">مناسبة يوم واحد: اترك تاريخ النهاية نفس تاريخ البداية. لفترة أطول (يومين أو أكثر) اختر تاريخ النهاية.</div>
+    <details class="full evcalbox" ${state.evFormCal?"open":""} data-efc><summary>📅 الأيام المشغولة بمناسبات — اضغط يوماً لاختياره بداية للمناسبة</summary>${evCalHTML(state.evFormM||(d.date||todayStr()).slice(0,7),evFormCounts(),d.date,"f",d.endDate)}</details>
+    ${evBusyNote(d)}
     <label>يكون جاهز قبل<input data-e="readyBy" value="${esc(d.readyBy||"")}" placeholder="مثال: 7:00 ص يوم المناسبة"></label>
     <label>عدد الحضور (تقريباً)<input data-e="guests" type="number" min="0" value="${esc(d.guests||"")}"></label>
     ${eqPickHTML(d)}
@@ -1778,11 +1797,11 @@ function evFormHTML(){const pf=myProf();const d=state.evDraft=state.evDraft||{se
    </form></details>`}
 function eqPickHTML(d){d.pick=d.pick||{};d.extra=d.extra||{};const bld=d.section?secBld(d.section):"";
   if(!d.section||!d.date)return `<div class="full eqbox"><b>التجهيزات المطلوبة</b><div class="hint">اختر القسم وتاريخ المناسبة أولاً، لتظهر أصناف كل مسار والكمية المتاحة في ذلك اليوم.</div></div>`;
-  const loading=!state.eqRes||state.eqRes.date!==d.date;
-  return `<div class="full"><div class="hint" style="margin-bottom:6px">التجهيزات المطلوبة من مخزون <b>${esc(bld)}</b> ليوم ${esc(fmtDate(d.date))}${loading?" — جارٍ حساب المتاح…":""}</div>${EQ_TRACKS.map(([k,l,ic,ex])=>{const wid=eqWhId(k,bld);
+  const K=evKey(d);const loading=!state.eqRes||state.eqRes.date!==K;
+  return `<div class="full"><div class="hint" style="margin-bottom:6px">التجهيزات المطلوبة من مخزون <b>${esc(bld)}</b> ${evEnd(d)!==d.date?`للفترة من ${esc(fmtDate(d.date))} إلى ${esc(fmtDate(evEnd(d)))} (المتاح = الأقل خلال الفترة)`:`ليوم ${esc(fmtDate(d.date))}`}${loading?" — جارٍ حساب المتاح…":""}</div>${EQ_TRACKS.map(([k,l,ic,ex])=>{const wid=eqWhId(k,bld);
     const items=state.stockItems.filter(i=>i.warehouseId===wid).sort((a,b)=>(a.name||"").localeCompare(b.name||""));const n=items.filter(i=>(+d.pick[i.id]||0)>0).length+(String(d.extra[k]||"").trim()?1:0);
     return `<details class="eqtrack" ${state.eqOpen&&state.eqOpen[k]?"open":""} data-eqk="${k}"><summary><span class="eqic">${ic}</span> <b>${esc(l)}</b>${n?` <span class="tb">${num(n)}</span>`:""}<span class="hint" style="display:block">${esc(ex)}</span></summary>
-     ${items.length?`<div class="ptab"><table><thead><tr><th>الصنف</th><th>المتاح يوم المناسبة</th><th>الكمية</th></tr></thead><tbody>${items.map(i=>{const av=loading?(+i.qty||0):eqAvail(i,d.date);const full=!loading&&av<=0;const q=+d.pick[i.id]||0;
+     ${items.length?`<div class="ptab"><table><thead><tr><th>الصنف</th><th>المتاح يوم المناسبة</th><th>الكمية</th></tr></thead><tbody>${items.map(i=>{const av=loading?(+i.qty||0):eqAvail(i,K);const full=!loading&&av<=0;const q=+d.pick[i.id]||0;
        return `<tr class="${full?"eq-full":""}"><td>${esc(i.name)}${i.unit?` <span class="hint">(${esc(i.unit)})</span>`:""}</td><td>${full?`<b class="eq-red">محجوز بالكامل</b>`:`${num(av)} <span class="hint">من ${num(+i.qty||0)}</span>`}</td><td><input type="number" min="0" data-eqp="${esc(i.id)}" value="${q||""}" style="width:80px" aria-label="الكمية من ${esc(i.name)}">${q>av&&!loading?`<div class="eq-red">يتجاوز المتاح بـ ${num(q-av)} — يُراجَع ويُبلغك المسؤول</div>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<div class="hint">لا توجد أصناف مسجلة في هذا المسار بعد.</div>`}
      <label class="full" style="margin-top:6px">أصناف أخرى غير موجودة (اختياري) — كل صنف في سطر: الاسم، العدد<textarea data-eqx="${k}" rows="2">${esc(d.extra[k]||"")}</textarea></label></details>`}).join("")}</div>`}
 function eqLinesFrom(d){const bld=secBld(d.section);const out=[];
@@ -1790,11 +1809,14 @@ function eqLinesFrom(d){const bld=secBld(d.section);const out=[];
   for(const [k,txt] of Object.entries(d.extra||{}))String(txt||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(ln=>{const m=ln.split(/[،,]/);out.push({track:k,warehouseId:eqWhId(k,bld),itemId:"",name:(m[0]||"").trim(),qty:Number((m[1]||"").trim())||1,note:"صنف غير مسجل"})});
   return out}
 function wireEvForm(v){const f=v.querySelector("#evform");if(!f)return;const d=state.evDraft;
-  if(d.date&&(!state.eqRes||state.eqRes.date!==d.date))eqLoadRes(d.date).then(()=>{if(state.view==="events")render()});
+  if(d.date&&(!state.eqRes||state.eqRes.date!==evKey(d)))eqLoadRes(evKey(d)).then(()=>{if(state.view==="events")render()});
   f.querySelectorAll("details.eqtrack").forEach(x=>x.ontoggle=()=>{state.eqOpen=state.eqOpen||{};state.eqOpen[x.dataset.eqk]=x.open});
   f.querySelectorAll("[data-eqp]").forEach(i=>i.addEventListener("change",()=>{const n=Math.max(0,Number(i.value)||0);if(n)d.pick[i.dataset.eqp]=n;else delete d.pick[i.dataset.eqp];render()}));
   f.querySelectorAll("[data-eqx]").forEach(t=>t.addEventListener("input",()=>{d.extra[t.dataset.eqx]=t.value}));
-  f.querySelectorAll('[data-e="section"],[data-e="date"]').forEach(x=>x.addEventListener("change",()=>{d[x.dataset.e]=x.value;if(x.dataset.e==="section")d.pick={};render()}));
+  f.querySelectorAll('[data-e="section"],[data-e="date"],[data-e="endDate"]').forEach(x=>x.addEventListener("change",()=>{d[x.dataset.e]=x.value;if(x.dataset.e==="section")d.pick={};if(d.date&&(!d.endDate||d.endDate<d.date))d.endDate=d.date;render()}));
+  {const fc=f.querySelector("[data-efc]");if(fc)fc.ontoggle=()=>{state.evFormCal=fc.open};const cal=f.querySelector('.evcal[data-mode="f"]');
+   if(cal)wireEvCal(cal,day=>{if(day<todayStr()){toast("لا يمكن اختيار يوم مضى");return}f.querySelectorAll("[data-e]").forEach(i=>d[i.dataset.e]=i.value);const len=d.date&&d.endDate&&d.endDate>d.date?evDays(d)-1:0;d.date=day;const x=new Date(day+"T12:00:00");x.setDate(x.getDate()+len);d.endDate=dateOf(x.getTime());render()},m=>{state.evFormM=m;evLoadDays(m).then(()=>{if(state.view==="events")render()});render()});
+   evLoadDays(state.evFormM||(d.date||todayStr()).slice(0,7)).then(ch=>{if(ch&&state.view==="events")render()})}
   const det=f.closest("details");det.ontoggle=()=>{state.evOpen=det.open};
   const sync=()=>{f.querySelectorAll("[data-e]").forEach(i=>d[i.dataset.e]=i.value);f.querySelectorAll("[data-el]").forEach(i=>{d.lines[+i.dataset.el][i.dataset.f]=i.value})};
   f.querySelectorAll("input,select,textarea").forEach(x=>x.addEventListener("input",sync));
@@ -1804,15 +1826,16 @@ function wireEvForm(v){const f=v.querySelector("#evform");if(!f)return;const d=s
   f.querySelector("[data-epolr]").onclick=e=>{e.preventDefault();evPolDialog(()=>{d.pol=true;pc.checked=true;sync();render()})};
   f.querySelectorAll("[data-erm]").forEach(b=>b.onclick=()=>{sync();d.lines.splice(+b.dataset.erm,1);if(!d.lines.length)d.lines.push({name:"",qty:"",note:""});render()});
   f.onsubmit=async e=>{e.preventDefault();sync();
-    const lines=eqLinesFrom(d);await eqLoadRes(d.date);
-    lines.forEach(r=>{const it=r.itemId&&state.stockItems.find(x=>x.id===r.itemId);if(it){const av=eqAvail(it,d.date);if(r.qty>av)r.short=r.qty-av}});
+    if(d.date&&(!d.endDate||d.endDate<d.date))d.endDate=d.date;
+    const lines=eqLinesFrom(d);await eqLoadRes(evKey(d));
+    lines.forEach(r=>{const it=r.itemId&&state.stockItems.find(x=>x.id===r.itemId);if(it){const av=eqAvail(it,evKey(d));if(r.qty>av)r.short=r.qty-av}});
     const shorts=lines.filter(r=>r.short);if(shorts.length&&!confirm("بعض الأصناف تتجاوز المتاح يوم المناسبة:\n• "+shorts.map(r=>r.name+": المتاح "+(r.qty-r.short)+" والمطلوب "+r.qty).join("\n• ")+"\n\nيُرسل الطلب، ويراجع المسؤول إمكانية الاستعارة، وإن تعذر يُبلغك بالعدد المطلوب توفيره من جهة خارجية. متابعة؟"))return;
-    if(!d.title||!d.title.trim()){toast("اكتب اسم المناسبة");return}if(!d.section){toast("اختر القسم");return}if(!d.date){toast("حدد تاريخ المناسبة");return}
+    if(!d.title||!d.title.trim()){toast("اكتب اسم المناسبة");return}if(!d.section){toast("اختر القسم");return}if(!d.date){toast("حدد تاريخ بداية المناسبة");return}if(evDays(d)>31){toast("أقصى مدة للمناسبة 31 يوماً");return}
     if(!lines.length){toast("اختر صنفاً واحداً على الأقل من التجهيزات");return}if(lines.some(r=>r.qty<1)){toast("اكتب العدد لكل صنف");return}
     if(!d.pol||!evPolRead()){toast("وافق على سياسات استخدام عُهد المناسبات أولاً");return}
     const m=person(state.me)||{};const now=Date.now();
     saveProf({section:d.section,stage:(d.stage||"").trim()});
-    const doc={title:d.title.trim(),section:d.section,stage:(d.stage||"").trim(),policy:{v:EV_POL_VER,at:now,by:myName()},place:(d.place||"").trim(),date:d.date,from:d.from||"",to:d.to||"",readyBy:(d.readyBy||"").trim(),guests:Number(d.guests)||null,note:(d.note||"").trim(),lines,
+    const doc={title:d.title.trim(),section:d.section,stage:(d.stage||"").trim(),policy:{v:EV_POL_VER,at:now,by:myName()},place:(d.place||"").trim(),date:d.date,endDate:d.endDate&&d.endDate>d.date?d.endDate:"",from:d.from||"",to:d.to||"",readyBy:(d.readyBy||"").trim(),guests:Number(d.guests)||null,note:(d.note||"").trim(),lines,
       requesterId:evMe(),requesterName:(person(evMe())||{}).name||myName(),requesterRole:titleOf(person(evMe())||m),requesterPhone:(person(evMe())||m).phone||"",status:"new",createdAt:now,updatedAt:now};
     const ref=db.collection("events").doc();
     try{await ref.set(doc);state.eqRes=null;state.evDraft=null;state.evOpen=false;state.evNotify=ref.id;state.evStatus="open";if(!evCanRoute())state.evScope="mine";toast("أُرسل الطلب");render()}catch(err){toast("تعذر إرسال الطلب")}};
@@ -1820,7 +1843,7 @@ function wireEvForm(v){const f=v.querySelector("#evform");if(!f)return;const d=s
 function evCard(e){
   const el=document.createElement("article");el.dataset.id=e.id;const open=evOpen(e);const me=state.me||null,admin=state.role==="admin",route=evCanRoute();
   const isReq=e.requesterId===me,isCoord=e.coordId===me,isPrep=evPreps(e).some(p=>p.id===me);const loans=evLoans(e);
-  const late=open&&e.status!=="postponed"&&e.date&&e.date<todayStr();
+  const late=open&&e.status!=="postponed"&&e.date&&evEnd(e)<todayStr();
   el.className="item "+(late?"s-late":"")+(!open?" s-done":"");const pend=refPending(e)&&!admin;const canPost=(admin||isCoord||isReq)&&["new","routed","ready","postponed"].includes(e.status);const lastCh=(e.dateLog||[]).slice(-1)[0];
   const lst={requested:"بانتظار أمين المستودع",approved:"معتمد",issued:"سُلّمت",returned:"أُرجعت",cancelled:"ملغي",rejected:"معتذر عنه"};
   const byWh={};(e.lines||[]).forEach((r,i)=>{const k=r.warehouseId||"";(byWh[k]=byWh[k]||[]).push({...r,i})});
@@ -1845,7 +1868,7 @@ function evCard(e){
    ${lastCh&&lastCh.reason?`<div class="note">${e.status==="postponed"?"سبب التأجيل":"سبب تغيير الموعد"}: ${esc(lastCh.reason)} <span class="hint">(${esc(lastCh.by||"")}، ${esc(fmtDate(dateOf(lastCh.at)))})</span></div>`:""}
    ${state.evPost===e.id?`<div class="req"><h3>${e.status==="postponed"?"تحديد الموعد الجديد":"تأجيل المناسبة أو تغيير موعدها"}</h3><div class="fgrid">
      ${e.status!=="postponed"?`<label class="full"><span style="display:flex;gap:14px;flex-wrap:wrap"><label style="display:inline-flex;gap:6px;align-items:center"><input type="radio" name="pm-${esc(e.id)}" value="date" checked data-pm> موعد جديد</label><label style="display:inline-flex;gap:6px;align-items:center"><input type="radio" name="pm-${esc(e.id)}" value="tbd" data-pm> تأجيل لموعد يُحدد لاحقاً</label></span></label>`:""}
-     <label data-pd>التاريخ الجديد<input type="date" data-pdate value="${esc(e.status==="postponed"?"":e.date||"")}" min="${todayStr()}"></label><label data-pd>من الساعة<input type="time" data-pfrom value="${esc(e.from||"")}"></label><label data-pd>إلى الساعة<input type="time" data-pto value="${esc(e.to||"")}"></label>
+     <label data-pd>تاريخ البداية الجديد<input type="date" data-pdate value="${esc(e.status==="postponed"?"":e.date||"")}" min="${todayStr()}"></label><label data-pd>تاريخ النهاية<input type="date" data-pend value="${esc(e.status==="postponed"?"":evEnd(e)||"")}" min="${todayStr()}"></label><label data-pd>من الساعة<input type="time" data-pfrom value="${esc(e.from||"")}"></label><label data-pd>إلى الساعة<input type="time" data-pto value="${esc(e.to||"")}"></label>
      <label class="wide">السبب<input data-preason placeholder="مثل: تأجيل الحفل بطلب الإدارة"></label>
      <div class="full acts"><button class="btn sm" type="button" data-psave>حفظ</button><button class="linkbtn mute" type="button" data-px>إلغاء</button></div></div></div>`:""}
    ${state.evCan===e.id?`<div class="req"><h3>إلغاء المناسبة</h3><div class="fgrid"><label class="wide">سبب الإلغاء<input data-creason placeholder="مثل: أُلغيت المناسبة من الإدارة"></label><div class="full acts"><button class="btn danger sm" type="button" data-cyes>تأكيد الإلغاء</button><button class="linkbtn mute" type="button" data-cx>تراجع</button></div></div></div>`:""}
@@ -1871,7 +1894,7 @@ function evCard(e){
    ${state.confirm==="ev:"+e.id?`<div class="confirm">حذف طلب المناسبة؟ تبقى طلبات الإعارة في المستودعات. <button class="btn danger sm" type="button" data-dy>حذف</button><button class="linkbtn mute" type="button" data-dn2>إلغاء</button></div>`:""}`;
   const q=s=>el.querySelector(s);evThreadWire(el,e);
   const upd=async(p,msg)=>{try{await db.doc("events/"+e.id).update({...p,updatedAt:Date.now(),statusBy:myName()});toast(msg||"حُفظ")}catch(err){toast("ليست لديك صلاحية أو تعذر الحفظ")}render()};
-  if(q("[data-dist]"))q("[data-dist]").onclick=()=>{state.evDist[e.id]={coord:admin?(eqCoord(e)||e.coordId||""):me,note:"",lines:(e.lines||[]).map(r=>{const g=evGuess(r.name);return{wh:r.warehouseId||g.wh,item:r.itemId||g.item,ext:false}})};eqLoadRes(e.date).then(()=>render());render()};
+  if(q("[data-dist]"))q("[data-dist]").onclick=()=>{state.evDist[e.id]={coord:admin?(eqCoord(e)||e.coordId||""):me,note:"",lines:(e.lines||[]).map(r=>{const g=evGuess(r.name);return{wh:r.warehouseId||g.wh,item:r.itemId||g.item,ext:false}})};eqLoadRes(evKey(e)).then(()=>render());render()};
   if(dist){
     el.querySelectorAll("[data-dw]").forEach(s=>s.onchange=()=>{const g=dist.lines[+s.dataset.dw];g.wh=s.value;const it=state.stockItems.find(x=>x.warehouseId===g.wh&&x.name===e.lines[+s.dataset.dw].name);g.item=it?it.id:"";render()});
     el.querySelectorAll("[data-di]").forEach(s=>s.onchange=()=>{dist.lines[+s.dataset.di].item=s.value;render()});
@@ -1889,7 +1912,7 @@ function evCard(e){
       try{for(const [wid,rows] of Object.entries(groups)){const w=whOf(wid)||{name:""};const ref=db.collection("loans").doc();
           await ref.set({type:"loan",warehouseId:wid,warehouseName:w.owners?eqWhName(w.id):w.name,requesterId:cp.id,requesterName:cp.name,groupName:e.section||"",eventId:e.id,...(techAssignee(w,e.section)||{}),
             rows:rows.map(r=>{const it=r.itemId&&state.stockItems.find(x=>x.id===r.itemId);return{itemId:r.itemId||"",name:it?it.name:r.name,unit:(it&&it.unit)||"",qty:r.qtyInternal}}),
-            purpose:`مناسبة: ${e.title} — ${e.section||""}${e.place?"، "+e.place:""} (طلب ${e.requesterName||""})`,neededBy:e.date,returnBy:nextDay(e.date),status:"requested",createdAt:now,updatedAt:now});loanIds.push(ref.id)}
+            purpose:`مناسبة: ${e.title} — ${e.section||""}${e.place?"، "+e.place:""} (طلب ${e.requesterName||""})`,neededBy:e.date,returnBy:nextDay(evEnd(e)),status:"requested",createdAt:now,updatedAt:now});loanIds.push(ref.id)}
         const extTxt=extL.length?"تعذر توفير بعض الأصناف من التجهيزات، نأمل توفيرها من جهة خارجية: "+extL.map(r=>r.name+" × "+r.external).join("، "):"";
         await db.doc("events/"+e.id).update({status:"routed",lines,coordId:cp.id,coordName:cp.name,adminNote:[(dist.note||"").trim(),extTxt].filter(Boolean).join(" — "),external:extL.map(r=>({name:r.name,qty:r.external})),loanIds,routedAt:now,routedBy:myName(),updatedAt:now});
         if(extTxt)try{await addComment("event",e.id,extTxt,"status")}catch(x){}
@@ -1920,10 +1943,11 @@ function evCard(e){
       await upd({status:"postponed",prevStatus:e.status,dateLog:log},"سُجّلت المناسبة مؤجلة");
       try{await addComment("event",e.id,"أُجّلت المناسبة لموعد يُحدد لاحقاً — "+reason,"status")}catch(x){}state.evPost=null;render();return}
     const d=q("[data-pdate]").value;if(!d){toast("اختر التاريخ الجديد");return}const fr=q("[data-pfrom]").value,to=q("[data-pto]").value;
-    const ne={...e,date:d,from:fr,to};log.push({at:now,by:myName(),from:oldWhen,to:evWhen(ne),reason});
-    const p={date:d,from:fr,to,dateLog:log};if(e.status==="postponed")p.status=e.prevStatus&&e.prevStatus!=="postponed"?e.prevStatus:"new";
+    let en=(q("[data-pend]")||{}).value||"";if(!en||en<d)en=d;if(evDays({date:d,endDate:en})>31){toast("أقصى مدة للمناسبة 31 يوماً");return}en=en>d?en:"";
+    const ne={...e,date:d,endDate:en,from:fr,to};log.push({at:now,by:myName(),from:oldWhen,to:evWhen(ne),reason});
+    const p={date:d,endDate:en,from:fr,to,dateLog:log};if(e.status==="postponed")p.status=e.prevStatus&&e.prevStatus!=="postponed"?e.prevStatus:"new";
     await upd(p,"حُفظ الموعد الجديد");
-    for(const l of loans.filter(x=>["requested","approved"].includes(x.status))){try{await db.doc("loans/"+l.id).update({neededBy:d,returnBy:nextDay(d),updatedAt:Date.now()})}catch(x){}}
+    for(const l of loans.filter(x=>["requested","approved"].includes(x.status))){try{await db.doc("loans/"+l.id).update({neededBy:d,returnBy:nextDay(en||d),updatedAt:Date.now()})}catch(x){}}
     try{await addComment("event",e.id,"تغيّر موعد المناسبة"+(oldWhen?" من "+oldWhen:"")+" إلى "+evWhen(ne)+" — "+reason,"status")}catch(x){}state.evPost=null;render()};
   if(q("[data-evcan]"))q("[data-evcan]").onclick=()=>{state.evCan=e.id;state.evPost=null;render()};
   if(q("[data-cx]"))q("[data-cx]").onclick=()=>{state.evCan=null;render()};
@@ -2457,13 +2481,16 @@ function remindList(){
   if(canTab("purchases")&&(admin||isBuyer()))for(const x of state.purchases){if(!purOpen(x))continue;const b=state.buyers[0]||{};push("purchase",x.id,x.title,purDueOf(x),b.name||"مسؤول المشتريات",b.phone||"","purchases")}
   if(canTab("transport")&&canTrans())for(const x of state.transReqs){if(!["new","approved"].includes(x.status))continue;const t=atTime(x.date,x.timeOut||"07:00");const b=state.transContacts[0]||{};push("trans",x.id,"نقل: "+x.title,t,b.name||"مسؤول الحركة والنقل",b.phone||"","transport")}
   {const mp=(person(me)||{}).evPrep;if(mp||admin)for(const e of state.events){if(!evOpen(e)||e.status==="postponed"||e.venueReady||!e.date)continue;const ps=evPreps(e);if(!ps.length||(!admin&&e.section!==mp))continue;const due=new Date(e.date+"T00:00:00").getTime()-12*36e5;push("event",e.id,"تجهيز مقر: "+e.title,due,ps.map(p=>p.name).join("، "),(ps[0]||{}).phone||"","events")}}
+  if(canTab("events")||admin){const seeAll=evSeeAll();for(const e of state.events){if(!evOpen(e)||e.status==="postponed"||!e.date)continue;if(!(seeAll||e.requesterId===me||e.coordId===me||evPreps(e).some(p=>p.id===me)))continue;
+    const st=evStartAt(e),left=st-now;const going=left<=0&&evEndAt(e)>now;if(!(going||(left>0&&left<=H24)))continue;const tm=/^\d\d:\d\d$/.test(e.from||"")?" الساعة "+e.from:"";
+    out.push({kind:"evsoon",id:e.id,title:"مناسبة: "+e.title+(e.place?" — "+e.place:""),due:st,late:false,who:e.coordName||e.requesterName||"",phone:"",view:"events",txt:going?"جارية الآن"+(evEnd(e)!==e.date?" حتى "+fmtDate(evEnd(e)):""):(todayStr()===e.date?"تبدأ اليوم":"تبدأ غداً")+tm})}}
   if(canTab("routine")){const today=todayStr();const owners=admin?[...new Set(state.routine.filter(x=>x.kind==="duty"&&!x.paused).map(x=>x.ownerId))]:[me];
     for(const o of owners){if(!o)continue;const p=person(o)||{};const by={};for(const r of rRows(o,today)){if(r.duty.mode==="guard3")continue;(by[r.duty.id]=by[r.duty.id]||{d:r.duty,rows:[]}).rows.push(r)}
       for(const {d,rows} of Object.values(by)){const left=rows.filter(r=>!(r.log&&(r.log.status==="done"||r.log.status==="miss"||(d.mode==="weekly5"&&r.log.status==="done")))).length;if(!left)continue;
         const due=d.mode==="weekly5"||d.freq==="weekly"?dayEnd(today):atTime(today,"13:00");push("duty",d.id+":"+o,"لم يُسجّل: "+d.title+(left<rows.length?` (${num(left)} من ${num(rows.length)})`:""),due,p.name||"",p.phone||"","routine")}}}
   if(canTab("stores"))for(const l of state.loans){if(l.type!=="loan"||l.status!=="issued"||!l.returnBy)continue;if(!admin&&!isKeeper(l.warehouseId)&&l.requesterId!==me)continue;const p=person(l.requesterId);push("loan",l.id,"إرجاع: "+(l.rows||[]).map(r=>r.name).slice(0,2).join("، "),dayEnd(l.returnBy),l.requesterName||"",(p&&p.phone)||"","stores")}
   return out.sort((a,b)=>a.due-b.due)}
-function whenTxt(r){const now=Date.now();if(r.late)return "متأخر "+dur(now-r.due)+(now-r.due>864e5?" · تصعيد":"");const d=new Date(r.due);const today=todayStr()===dateOf(r.due);const tm=d.getHours()===23&&d.getMinutes()===59?"":" الساعة "+d.toLocaleTimeString("ar-SA-u-nu-latn",{hour:"numeric",minute:"2-digit"});return (today?"ينتهي اليوم":"ينتهي غداً")+tm}
+function whenTxt(r){if(r.txt)return r.txt;const now=Date.now();if(r.late)return "متأخر "+dur(now-r.due)+(now-r.due>864e5?" · تصعيد":"");const d=new Date(r.due);const today=todayStr()===dateOf(r.due);const tm=d.getHours()===23&&d.getMinutes()===59?"":" الساعة "+d.toLocaleTimeString("ar-SA-u-nu-latn",{hour:"numeric",minute:"2-digit"});return (today?"ينتهي اليوم":"ينتهي غداً")+tm}
 function remindMsg(r){return ["السلام عليكم ورحمة الله وبركاته",`أ. ${r.who}`,"",`تذكير: «${r.title}» ${r.late?"تجاوز موعده":"موعده "+(todayStr()===dateOf(r.due)?"اليوم":"غداً")+" "+fmtDate(dateOf(r.due))}.`,"","*نرجو الإنجاز وتحديث الحالة في المنصة.*",`${here()}#${r.view}`,"",SIGN].join("\n")}
 function renderRemind(){
   const box=$("remind");if(!box)return;const L=remindList();
@@ -2471,8 +2498,8 @@ function renderRemind(){
   const late=L.filter(r=>r.late).length,soon=L.length-late;
   const admin=state.role==="admin";const open=!!state.remindOpen;
   box.hidden=false;
-  box.innerHTML=`<button type="button" class="rmhead" data-rt aria-expanded="${open}"><span class="rmic" aria-hidden="true">⏰</span><span><b>تذكيرات</b> — ${soon?`${num(soon)} ينتهي خلال 24 ساعة`:""}${soon&&late?" · ":""}${late?`<span class="lt">${num(late)} متأخر</span>`:""}</span><span class="rmtg">${open?"إخفاء":"عرض"}</span></button>
-   ${open?`<div class="rmlist">${L.map((r,i)=>`<div class="rmrow ${r.late?"l":""}"><button type="button" class="linkbtn rmgo" data-go="${i}">${esc(r.title)}</button><span class="hint">${esc(r.who)}</span><span class="${r.late?"lt":"rmsoon"}">${esc(whenTxt(r))}</span>${admin&&waNum(r.phone)?`<a class="btn wa sm" target="_blank" rel="noopener" data-rw="${i}" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(remindMsg(r))}">تذكير واتساب</a>`:"<span></span>"}</div>`).join("")}</div>
+  box.innerHTML=`<button type="button" class="rmhead" data-rt aria-expanded="${open}"><span class="rmic" aria-hidden="true">⏰</span><span><b>تذكيرات</b> — ${soon?`${num(soon)} خلال 24 ساعة`:""}${soon&&late?" · ":""}${late?`<span class="lt">${num(late)} متأخر</span>`:""}</span><span class="rmtg">${open?"إخفاء":"عرض"}</span></button>
+   ${open?`<div class="rmlist">${L.map((r,i)=>`<div class="rmrow ${r.late?"l":""}"><button type="button" class="linkbtn rmgo" data-go="${i}">${esc(r.title)}</button><span class="hint">${esc(r.who)}</span><span class="${r.late?"lt":"rmsoon"}">${esc(whenTxt(r))}</span>${admin&&waNum(r.phone)&&r.kind!=="evsoon"?`<a class="btn wa sm" target="_blank" rel="noopener" data-rw="${i}" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(remindMsg(r))}">تذكير واتساب</a>`:"<span></span>"}</div>`).join("")}</div>
    ${"Notification" in window&&Notification.permission!=="granted"&&Notification.permission!=="denied"?`<div class="acts"><button class="btn ghost sm" type="button" data-notif>فعّل تنبيهات الجوال</button><span class="hint">يوصلك تنبيه بالمواعيد القريبة وأنت فاتح المنصة أو مثبّتها على الشاشة الرئيسية</span></div>`:""}`:""}`;
   box.querySelector("[data-rt]").onclick=()=>{state.remindOpen=!open;renderRemind()};
   box.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=L[+b.dataset.go];goRemind(r)});
@@ -2806,14 +2833,34 @@ function eqTrackName(k){const t=EQ_TRACKS.find(x=>x[0]===k);return t?t[1]:k}
 function eqWhName(id){const m=EQ_WH[id];return m?eqTrackName(m.track)+" — "+m.building:((whOf(id)||{}).name||"")}
 const EQ_SECS={"المنار 1":["الإدارة","قسم البنين","المنار 1 — قسم البنات","العالمي"],"المنار 2":["المنار 2 — قسم البنات"]};
 function eqOwner(w,sec){if(!w||!w.owners)return null;const p=person(w.owners[sec]);return p?{assigneeId:p.id,assigneeName:p.name}:null}
+const EV_WD=["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+function evCountLocal(list){const m={};for(const e of list){if(!e.date||["cancelled","rejected","postponed"].includes(e.status))continue;const x=new Date(e.date+"T12:00:00");for(let k=0;k<Math.min(evDays(e),31);k++){const day=dateOf(x.getTime());m[day]=(m[day]||0)+1;x.setDate(x.getDate()+1)}}return m}
+function evFormCounts(){const loc=evCountLocal(state.events);const srv=state.evDaysMap||{};const out={...loc};for(const [k,n] of Object.entries(srv))out[k]=Math.max(out[k]||0,+n||0);return out}
+async function evLoadDays(mon){if(!mon)return false;const k=mon;state.evDaysAt=state.evDaysAt||{};if(state.evDaysAt[k]&&Date.now()-state.evDaysAt[k]<60000)return false;state.evDaysAt[k]=Date.now();
+  const a=mon+"-01";const x=new Date(a+"T12:00:00");x.setMonth(x.getMonth()+1);x.setDate(0);const b=dateOf(x.getTime());
+  try{const {data,error}=await sb.rpc("ev_days",{p_from:a,p_to:b});if(error)return false;state.evDaysMap={...(state.evDaysMap||{}),...(data||{})};return true}catch(e){return false}}
+function evCalHTML(mon,counts,sel,mode,selEnd){const [y,mm]=mon.split("-").map(Number);const first=new Date(y,mm-1,1);const days=new Date(y,mm,0).getDate();const lead=first.getDay();const today=todayStr();
+  const title=first.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{month:"long",year:"numeric"});const end=selEnd&&sel&&selEnd>sel?selEnd:sel;
+  let cells="";for(let i=0;i<lead;i++)cells+=`<span class="evd ev0"></span>`;
+  for(let d=1;d<=days;d++){const day=`${y}-${String(mm).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const n=+(counts[day]||0);const inSel=sel&&day>=sel&&day<=end;
+    cells+=`<button type="button" class="evd ${n?(n>1?"evm":"ev1"):""} ${day===today?"evt":""} ${inSel?"evs":""} ${day<today?"evp":""}" data-day="${day}" aria-label="${esc(fmtDate(day))}${n?` — ${n} مناسبة`:""}"><span>${d}</span>${n?`<i>${num(n)}</i>`:""}</button>`}
+  return `<div class="evcal" data-mode="${mode}" data-mon="${mon}"><div class="evch"><button type="button" class="linkbtn" data-cm="-1" aria-label="الشهر السابق">‹ السابق</button><b>${esc(title)}</b><button type="button" class="linkbtn" data-cm="1" aria-label="الشهر التالي">التالي ›</button></div>
+   <div class="evgrid">${EV_WD.map(w=>`<span class="evw">${w}</span>`).join("")}${cells}</div>
+   <div class="evleg"><span><i class="lg1"></i> مناسبة واحدة</span><span><i class="lgm"></i> أكثر من مناسبة</span><span><i class="lgs"></i> المحدد</span></div></div>`}
+function wireEvCal(cal,onDay,onMon){cal.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>onDay(b.dataset.day));
+  cal.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{const [y,m]=cal.dataset.mon.split("-").map(Number);const x=new Date(y,m-1+Number(b.dataset.cm),1);onMon(x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"))})}
+function evBusyNote(d){if(!d.date)return"";const c=evFormCounts();const days=[];const x=new Date(d.date+"T12:00:00");for(let k=0;k<Math.min(evDays(d),31);k++){const day=dateOf(x.getTime());if(c[day])days.push([day,c[day]]);x.setDate(x.getDate()+1)}
+  if(!days.length)return `<div class="full hint">✓ لا توجد مناسبات أخرى مسجلة في ${evEnd(d)!==d.date?"هذه الفترة":"هذا اليوم"}.</div>`;
+  return `<div class="full evbusy">⚠️ ${days.map(([day,n])=>`${esc(fmtDate(day))}: <b>${num(n)} ${n===1?"مناسبة":"مناسبات"}</b>`).join(" · ")} — يُفضّل التنسيق لأن التجهيزات مشتركة.</div>`}
 async function eqLoadRes(date){if(!date){state.eqRes={date:"",map:{}};return}if(state.eqRes&&state.eqRes.date===date&&Date.now()-state.eqRes.at<20000)return;
-  try{const {data,error}=await sb.rpc("eq_reserved",{p_date:date});if(error)throw error;state.eqRes={date,map:data||{},at:Date.now()}}catch(e){state.eqRes={date,map:{},at:Date.now(),err:true}}}
+  const [a,b]=String(date).split("~");
+  try{let r=b?await sb.rpc("eq_reserved_range",{p_from:a,p_to:b}):null;if(!r||r.error)r=await sb.rpc("eq_reserved",{p_date:a});if(r.error)throw r.error;state.eqRes={date,map:r.data||{},at:Date.now()}}catch(e){state.eqRes={date,map:{},at:Date.now(),err:true}}}
 function eqAvail(i,date){const r=(state.eqRes&&state.eqRes.date===date&&state.eqRes.map[i.id])||0;return Math.max(0,(Number(i.qty)||0)-r)}
 function eqCoord(e){for(const k of ["furn","decor","hosp","tech"]){const w=whOf(eqWhId(k,secBld(e.section)));const p=w&&w.owners&&person(w.owners[e.section]);if(p)return p.id}return (evPreps(e)[0]||{}).id||""}
 function eqCoordList(e){const ids=[];["furn","decor","hosp","tech"].forEach(k=>{const w=whOf(eqWhId(k,secBld(e.section)));if(w&&w.owners&&w.owners[e.section])ids.push(w.owners[e.section])});evPreps(e).forEach(p=>ids.push(p.id));
   const first=[...new Set(ids)].map(id=>person(id)).filter(Boolean);return first.concat(evCoords().filter(p=>!first.some(x=>x.id===p.id)))}
 function eqAvailFor(e,itemId){const it=state.stockItems.find(x=>x.id===itemId);if(!it)return null;const own=(e.lines||[]).filter(r=>r.itemId===itemId).reduce((n,r)=>n+(+r.qty||0),0);
-  const res=(state.eqRes&&state.eqRes.date===e.date&&state.eqRes.map[itemId])||0;return Math.max(0,(+it.qty||0)-Math.max(0,res-own))}
+  const res=(state.eqRes&&state.eqRes.date===evKey(e)&&state.eqRes.map[itemId])||0;return Math.max(0,(+it.qty||0)-Math.max(0,res-own))}
 function techAssignee(w,sec){if(w&&w.owners)return eqOwner(w,sec);if(!w||!w.tech)return null;const pid=secGirls(sec)?w.techGirls:w.techBoys;const p=person(pid);return p?{assigneeId:p.id,assigneeName:p.name}:null}
 function isKeeper(whId){return state.role==="admin"||state.myStores.includes(whId)}
 /* ================= الإصدار 29: دورة طلب النقل كاملة + تطبيق السائق + أوقات الطلاب بالتصوير ================= */
@@ -3446,7 +3493,9 @@ function renderBuffets(){
 }
 /* الإصدار 22: ألوان الأقسام + متابعة الطلبات حسب القسم في لوحة البيانات */
 function evAt(e){const t=/^\d\d:\d\d$/.test(e.from||"")?e.from:"23:59";return e.date?new Date(e.date+"T"+t+":00+03:00").getTime():0}
-function evLate(e){return evOpen(e)&&!!e.date&&evAt(e)<Date.now()}
+function evEndAt(e){const t=/^\d\d:\d\d$/.test(e.to||"")?e.to:"23:59";return e.date?new Date(evEnd(e)+"T"+t+":00+03:00").getTime():0}
+function evStartAt(e){const t=/^\d\d:\d\d$/.test(e.from||"")?e.from:"07:00";return e.date?new Date(e.date+"T"+t+":00+03:00").getTime():0}
+function evLate(e){return evOpen(e)&&e.status!=="postponed"&&!!e.date&&evEndAt(e)<Date.now()}
 function sumCardsHTML(){if(state.role!=="admin")return"";
   const one=(k,l,arr,isOpen,isDone,isLate,off)=>{const valid=arr.filter(x=>!off.includes(x.status));const done=valid.filter(isDone).length;const rate=valid.length?Math.round(100*done/valid.length):null;
     return `<button type="button" class="sumcard" data-mod="${k}" data-gomod="${k}"><b>${l}</b>${arr.length?`<span class="mrow"><span class="mcell"><b>${num(arr.length)}</b>الإجمالي</span><span class="mcell"><b>${num(arr.filter(isOpen).length)}</b>مفتوحة</span><span class="mcell"><b>${num(done)}</b>مكتملة</span><span class="mcell ${arr.filter(isLate).length?"lt":""}"><b>${num(arr.filter(isLate).length)}</b>متأخرة</span></span>
