@@ -82,7 +82,7 @@ p{margin:0 0 8px}
 .chip{background:var(--sunk);border-radius:999px;padding:4px 12px;font-size:.88rem}
 .pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:700;white-space:nowrap}
 .p-new{background:var(--info-soft);color:var(--info)} .p-ok{background:var(--ok-soft);color:var(--ok)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-bad{background:var(--late-soft);color:var(--late)} .p-mute{background:var(--sunk);color:var(--muted)} .p-gold{background:var(--gold-soft);color:var(--gold)}
-.pool-rule{border:2px solid #C0392B !important;background:color-mix(in srgb,#C0392B 9%,var(--card,transparent)) !important}.pool-rule h2,.pool-rule b,b.red{color:#C0392B}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pool-rule h2,:root:not([data-theme="light"]) .pool-rule b,:root:not([data-theme="light"]) b.red{color:#FF6B5E}}:root[data-theme="dark"] .pool-rule h2,:root[data-theme="dark"] .pool-rule b,:root[data-theme="dark"] b.red{color:#FF6B5E}
+.pool-rule{border:2px solid #C0392B !important;background:rgba(192,57,43,.09) !important}.pool-rule h2,.pool-rule b,b.red{color:#C0392B}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pool-rule h2,:root:not([data-theme="light"]) .pool-rule b,:root:not([data-theme="light"]) b.red{color:#FF6B5E}}:root[data-theme="dark"] .pool-rule h2,:root[data-theme="dark"] .pool-rule b,:root[data-theme="dark"] b.red{color:#FF6B5E}
 #docv{position:fixed;inset:0;z-index:80;overflow:auto;background:var(--sunk,#E8ECEA);padding:12px}
 body.docopen{overflow:hidden}
 #docv .dbar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-start;max-width:794px;margin:0 auto 10px;z-index:2}
@@ -107,6 +107,9 @@ table.t td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:to
 @media (max-width:900px){.summary{position:static}}
 fieldset{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;margin:0;background:var(--surface);display:grid;gap:12px;min-width:0}
 legend{font-weight:700;padding:0 6px}
+body:not(.adm) nav.tabs{display:none}
+.rqchk{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.srcbars{display:grid;gap:8px}.srcbars .sb{display:grid;grid-template-columns:minmax(120px,210px) 1fr auto;gap:10px;align-items:center;font-size:.88rem}.srcbars .sb i{display:block;height:10px;border-radius:6px;background:var(--accent,#0099DD);min-width:4px}
 .fg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 label.f{display:grid;gap:4px;font-size:.86rem;font-weight:600;min-width:0}
 label.f small{font-weight:400;color:var(--muted)}
@@ -221,11 +224,13 @@ dialog.lb button{position:absolute;top:8px;inset-inline-start:8px;width:36px;hei
   </header>
   <div class="insthelp" id="installHelp" hidden>لتثبيت «بيت الطالب» على الآيفون: افتح الرابط في <b>Safari</b> ثم اضغط زر <b>المشاركة</b> واختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>إضافة</b>. وعلى أندرويد: من قائمة المتصفح اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
   <nav class="tabs" aria-label="أقسام بيت الطالب">
-    <a href="#facility" data-v="facility">المرفق</a>
-    <a href="#prices" data-v="prices">الأسعار</a>
-    <a href="#book" data-v="book">احجز الآن</a>
-    <a href="#mine" data-v="mine">متابعة طلبي</a>
-    <a href="#policies" data-v="policies">الشروط والسياسات</a>
+    <a href="#req" data-v="req">طلب عرض سعر</a>
+    <a href="#video" data-v="video">فيديو المقر</a>
+    <a href="#book" data-v="book" class="adm" hidden>عرض سعر جديد</a>
+    <a href="#facility" data-v="facility" class="adm" hidden>المرفق</a>
+    <a href="#prices" data-v="prices" class="adm" hidden>الأسعار</a>
+    <a href="#mine" data-v="mine" class="adm" hidden>متابعة طلبي</a>
+    <a href="#policies" data-v="policies" class="adm" hidden>الشروط والسياسات</a>
     <a href="#admin" data-v="admin" id="adminTab" hidden>لوحة الإدارة</a>
   </nav>
   <main class="page" id="app"></main>
@@ -254,7 +259,7 @@ const DEFAULTS={vatNo:"3002197652100003",bank:{name:"البنك الأهلي ا�
     {key:"trip",t:"الرحلة المدرسية",who:"للمدارس · ليلتان",nights:2,mode:"main",inc:["القسم الرئيسي بغرفه وصالاته والمصلى","4 ساعات ملاعب وساعتان مسبح","مشواران بالباص","إعاشة كاملة: 3 وجبات يومياً"],addons:{field:4,pool:2,bus:2},meals:true,hosp:false,classPerDay:0,gold:false,active:false},
     {key:"camp",t:"المعسكر الصيفي",who:"للمعسكرات والأندية · أسبوع",nights:7,mode:"whole",inc:["المبنى كاملاً بخصم على المرافق والخدمات","10 ساعات ملاعب و6 مسبح و6 صالة رياضية","إعاشة كاملة وركن ضيافة يومي","نظافة إضافية يومين"],addons:{field:10,pool:6,gym:6,clean:2},meals:true,hosp:true,classPerDay:0,gold:true,active:false},
     {key:"program",t:"البرنامج الإثرائي",who:"للبرامج التعليمية والدورات · 3 ليالٍ",nights:3,mode:"rooms",inc:["المبيت في الغرف التي تختارها","فصلان دراسيان يومياً ومصادر التعلم","المجلس الرئيسي بشاشة العرض للافتتاح والختام","إعاشة كاملة وركن ضيافة"],addons:{lrc:6,majlis:4},meals:true,hosp:true,classPerDay:2,gold:false,active:false}],
-  checkIn:"16:00", checkOut:"12:00", minNights:1, maxNights:60, ratio:15, pricingV4:true, maxManualDisc:20,
+  checkIn:"16:00", checkOut:"14:00", minNights:1, maxNights:60, ratio:15, pricingV4:true, maxManualDisc:20,
   roomsNotice:"يقتصر حجز الغرف المحددة على الغرف والخدمات المثبتة في تأكيد الحجز، ويحق للمدرسة تأجير الغرف الأخرى لمستفيدين آخرين خلال الفترة نفسها. ولا يمنح هذا الحجز حق الاستخدام الحصري للمقر أو المناطق المشتركة.",
   wholeInc:"جميع الغرف التسع، والصالة الرئيسية مع منطقة الترفيه والمصلى، والصالة الصغيرة.",
   wholeExtra:"المرافق (الملاعب والمسبح والصالة الرياضية ومصادر التعلم والفصول وغرفة الاجتماعات والمجلس) والنقل والخدمات الإضافية برسوم إضافية.",
@@ -341,7 +346,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
 
 /* ===================== الحالة ===================== */
 const S={view:"facility",cfg:structuredClone(DEFAULTS),blocks:[],mine:[],all:[],isAdmin:false,user:null,sb:null,adminFilter:"new",calMonth:null,online:false,
-  form:{from:addDays(today(),14),to:addDays(today(),17),mode:"whole",roomIds:[],shared:false,ackRooms:false,discounts:[],vatEx:{on:false},areas:[],students:20,supervisors:2,inTime:"16:00",outTime:"12:00",guests:"",addons:{},org:"school",orgName:"",empNo:"",contact:"",phone:"",email:"",gender:"بنين",age:"",purpose:"",promo:"",notes:"",agree:false},sent:null};
+  form:{from:addDays(today(),14),to:addDays(today(),17),mode:"whole",roomIds:[],shared:false,ackRooms:false,discounts:[],vatEx:{on:false},areas:[],students:20,supervisors:2,inTime:"16:00",outTime:"14:00",guests:"",addons:{},org:"school",orgName:"",empNo:"",contact:"",phone:"",email:"",gender:"بنين",age:"",purpose:"",promo:"",notes:"",agree:false},sent:null};
 const cfg=()=>S.cfg;
 
 /* ===================== التسعير ===================== */
@@ -459,10 +464,12 @@ const canAct=()=>["owner","manager","staff"].includes(S.role),canPay=()=>["owner
 const PAYK={deposit:"عربون",balance:"باقي المبلغ",insurance:"تأمين مسترد (استلام)",refund:"إرجاع التأمين"};
 const paidOf=b=>(b.payments||[]).filter(x=>x.kind==="deposit"||x.kind==="balance").reduce((a,x)=>a+(+x.amount||0),0);
 const poolHours=b=>+(((b.form||{}).addons||{}).pool)||0;
-function setView(v){const ok=["facility","prices","book","mine","policies","admin","join"];if(/^join-[a-f0-9]{16,}$/.test(v)){S.joinToken=v.slice(5);S.joinInfo=null;v="join"}if(!ok.includes(v))v="facility";S.view=v;
+function setView(v){const ok=["req","video","facility","prices","book","mine","policies","admin","join"];if(/^join-[a-f0-9]{16,}$/.test(v)){S.joinToken=v.slice(5);S.joinInfo=null;v="join"}if(!ok.includes(v))v=S.isAdmin?"admin":"req";
+  /* الحجز صار عن طريق الإدارة: الزائر يرى نموذج طلب عرض السعر وفيديو المقر فقط (والشروط برابطها المباشر) */
+  if(!S.isAdmin&&["facility","prices","book","mine"].includes(v)){S.wantView=v;v="req"}S.view=v;
   document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});render();window.scrollTo({top:0})}
 window.addEventListener("hashchange",()=>setView(location.hash.slice(1)));
-function render(){const A=$("#app"),v=S.view;A.innerHTML=({facility:vFacility,prices:vPrices,book:()=>S.isAdmin&&S.fullForm?vBook():vBookSimple(),mine:vMine,policies:vPolicies,admin:vAdmin,join:vJoin})[v]();wire(v)}
+function render(){const A=$("#app"),v=S.view;A.innerHTML=({req:vReq,video:vVideo,facility:vFacility,prices:vPrices,book:()=>S.isAdmin&&S.fullForm?vBook():vBookSimple(),mine:vMine,policies:vPolicies,admin:vAdmin,join:vJoin})[v]();wire(v)}
 const demoTag=()=>cfg().demo?`<span class="demo">نسخة تجريبية</span>`:"";
 
 function planSVG(){const R=(x,y,w,h,t,s,cls)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="${cls}"/><text x="${x+w/2}" y="${y+h/2-(s?6:0)}" text-anchor="middle" dominant-baseline="middle" class="pt">${t}</text>${s?`<text x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle" dominant-baseline="middle" class="ps">${s}</text>`:""}</g>`;
@@ -616,7 +623,7 @@ function vBookSimple(){const f=S.form,c=cfg();
   const num=(id,lbl,val,max,hint)=>`<label class="f">${lbl}<input type="number" id="${id}" inputmode="numeric" min="0" max="${max}" value="${esc(val)}">${hint?`<small>${hint}</small>`:""}</label>`;
   const A=S.isAdmin;if(A)f.agree=true;
   const ED=S.editId?findBk(S.editId):null;
-  return `<div class="grid">${A?`<div class="lbl">للإدارة ${demoTag()}</div><h2 class="big">${ED?`تعديل عرض السعر ${esc(ED.ref)}`:"عرض سعر جديد"}</h2>${ED?`<div class="btns"><button class="btn sm ghost" type="button" id="cancelEdit">إلغاء التعديل</button></div>`:""}<p class="muted" style="margin:0">أدخل بيانات المستأجر وعددهم ومواعيدهم، وبعد الحفظ تطلع لك رسالة عرض السعر جاهزة للإرسال على واتساب المستأجر مع بيانات التحويل.</p>
+  return `<div class="grid">${A?`<div class="lbl">للإدارة ${demoTag()}</div><h2 class="big">${ED?`تعديل عرض السعر ${esc(ED.ref)}`:"عرض سعر جديد"}</h2>${ED?`<div class="btns"><button class="btn sm ghost" type="button" id="cancelEdit">إلغاء التعديل</button></div>`:""}<p class="muted" style="margin:0">أدخل بيانات المستأجر وعددهم ومواعيدهم، وبعد الحفظ تطلع لك رسالة عرض السعر جاهزة للإرسال على واتساب المستأجر مع بيانات التحويل.</p>${S.fromInq&&!ED?`<div class="note info"><b>من الطلب الوارد ${esc(S.fromInq.ref)}</b> — عُبئت بيانات الجهة والعدد والمواعيد تلقائياً.${S.fromInq.svc.length?`<br><b>الخدمات الإضافية المطلوبة:</b> ${esc(S.fromInq.svc.join("، "))} — أضف أسعارها من «البنود الإضافية» أو «الخدمات».`:""} <button class="btn sm ghost" type="button" id="inqCancel">إلغاء</button></div>`:""}
     <div class="btns"><button class="btn sm ghost" type="button" id="fullForm">النموذج التفصيلي (اختيار الغرف والمرافق يدوياً)</button></div>`
     :`<div class="lbl">طلب حجز ${demoTag()}</div><h2 class="big">احجز بيت الطالب</h2><p class="muted" style="margin:0">اكتب بياناتك وعدد الطلاب والمشرفين، ونخصص لك الغرف تلقائياً وتظهر الفاتورة مباشرة.</p>`}</div>
   ${!S.online?`<div class="note bad">تعذر الاتصال بالخادم الآن. تقدر تحسب السعر، وللإرسال تحقق من الاتصال وأعد فتح الصفحة.</div>`:""}
@@ -756,14 +763,134 @@ function shortQuoteMsg(b){const q=b.quote||{},c=cfg(),f=b.form||{},bk=c.bank||{}
   if(!q.internal)L.push("",`*لتأكيد الحجز نرجو سداد العربون ${sar(q.deposit)} خلال 3 أيام عمل${bk.iban?` على الآيبان ${bk.iban} (${bk.acc||""})`:""}، وإرسال صورة الإيصال على هذا الرقم.*`);
   else L.push("","*نرجو مراجعة العرض وتأكيد الحجز على هذا الرقم.*");
   L.push("",c.contact.name);return L.join("\n")}
+/* ===================== طلب عرض السعر (الرابط العام) ===================== */
+const REQ_SVC=[["bus","النقل بالباص مع السائق"],["pickup","النقل بالوانيت مع السائق"],["buffet","عامل بوفيه (قهوة وشاي وضيافة)"],["gym","الصالة الرياضية"],["field","الملعب الخارجي"],["pool","المسبح"],["lrc","مصادر التعلم"],["meet","غرفة الاجتماعات"]];
+const REQ_SRC=[["client","عميل سابق أو توصية","اسم العميل أو الشخص (اختياري)"],["social","وسائل التواصل الاجتماعي","أي منصة؟ سناب، تيك توك، إكس، انستقرام…"],["branch","فرع من فروع الأندلس","أي فرع؟"],["staff","من منسوبي شركة الأندلس","اسم الموظف (اختياري)"],["tourism","هيئة السياحة",""],["web","البحث في الإنترنت أو خرائط قوقل",""],["other","أخرى","اذكرها"]];
+const svcName=k=>(REQ_SVC.find(x=>x[0]===k)||[k,k])[1];const srcName=k=>(REQ_SRC.find(x=>x[0]===k)||[k,k])[1];
+const tm12=t=>{const [h,m]=String(t||"").split(":").map(Number);if(isNaN(h))return t||"";return `${h%12||12}:${String(m||0).padStart(2,"0")} ${h<12?"ص":"م"}`};
+const reqDraft=()=>S.req||(S.req={org:"school",orgName:"",contact:"",phone:"",email:"",purpose:"",from:"",to:"",students:"",supervisors:"",gender:"بنين",age:"",services:[],source:"",sourceDetail:"",notes:""});
+function vReq(){const d=reqDraft(),c=cfg();
+  if(S.reqDone)return `<div class="card authbox" style="text-align:center"><div class="lbl">تم الاستلام</div><h2 class="big">شكراً لكم، وصلنا طلبكم</h2><p>رقم الطلب: <b dir="ltr">${esc(S.reqDone)}</b></p><p class="muted">نراجع طلبكم ونرسل لكم عرض السعر بالتفاصيل على واتساب الجوال المسجل خلال يوم عمل بإذن الله.</p><div class="btns" style="justify-content:center"><a class="btn ghost" href="#video">شاهد فيديو المقر</a><button class="btn ghost" type="button" id="reqNew">طلب جديد</button></div></div>`;
+  const src=REQ_SRC.find(x=>x[0]===d.source);
+  return `<div class="grid"><div class="lbl">بيت الطالب الأندلسي</div><h2 class="big">طلب عرض سعر</h2><p class="muted" style="margin:0">اكتب بياناتكم وتفاصيل البرنامج، ونرسل لكم عرض السعر كاملاً على واتساب. <a href="#video">شاهد فيديو المقر</a></p></div>
+  ${!S.online?`<div class="note bad">تعذر الاتصال بالخادم الآن. تحقق من الاتصال وأعد فتح الصفحة.</div>`:""}
+  <form class="book simple" id="reqForm" novalidate><div class="grid">
+   <fieldset><legend>1. بيانات الجهة</legend><div class="fg">
+     <label class="f">نوع الجهة<select id="rq-org">${Object.entries(ORG).filter(([k])=>k!=="internal").map(([k,t])=>`<option value="${k}" ${d.org===k?"selected":""}>${t}</option>`).join("")}</select></label>
+     <label class="f">اسم الجهة<input type="text" id="rq-orgName" value="${esc(d.orgName)}" autocomplete="organization" maxlength="120"></label>
+     <label class="f">اسم المسؤول<input type="text" id="rq-contact" value="${esc(d.contact)}" autocomplete="name" maxlength="80"></label>
+     <label class="f">جوال المسؤول (واتساب)<input type="tel" id="rq-phone" dir="ltr" value="${esc(d.phone)}" placeholder="05xxxxxxxx" autocomplete="tel" maxlength="16"></label>
+     <label class="f">البريد الإلكتروني <small>اختياري</small><input type="email" id="rq-email" dir="ltr" value="${esc(d.email)}" autocomplete="email" maxlength="120"></label>
+   </div></fieldset>
+   <fieldset><legend>2. تفاصيل البرنامج</legend><div class="fg">
+     <label class="f">اسم البرنامج أو الغرض<input type="text" id="rq-purpose" value="${esc(d.purpose)}" placeholder="مثال: معسكر، مسابقة، رحلة مدرسية" maxlength="200"></label>
+     <label class="f">تاريخ الدخول<input type="date" id="rq-from" value="${esc(d.from)}" min="${today()}"><small>الدخول من الساعة ${esc(tm12(c.checkIn||"16:00"))}</small></label>
+     <label class="f">تاريخ الخروج<input type="date" id="rq-to" value="${esc(d.to)}" min="${esc(d.from?addDays(d.from,1):addDays(today(),1))}"><small>الخروج حتى الساعة 2:00 م</small></label>
+     <label class="f">عدد الطلاب<input type="number" id="rq-students" inputmode="numeric" min="0" max="500" value="${esc(d.students)}"></label>
+     <label class="f">عدد المشرفين<input type="number" id="rq-supervisors" inputmode="numeric" min="0" max="100" value="${esc(d.supervisors)}"></label>
+     <label class="f">الفئة<select id="rq-gender">${["بنين","بنات","مختلط"].map(x=>`<option ${d.gender===x?"selected":""}>${x}</option>`).join("")}</select></label>
+     <label class="f">الفئة العمرية <small>اختياري</small><input type="text" id="rq-age" value="${esc(d.age)}" placeholder="مثال: 12 – 15 سنة" maxlength="60"></label>
+   </div></fieldset>
+   <fieldset><legend>3. خدمات إضافية تحتاجونها <small>اختياري</small></legend>
+     <p class="muted" style="margin:0 0 8px">كل خدمة مدفوعة بشكل مستقل، وتُسعّر لكم في عرض السعر بعد اختيارها.</p>
+     <div class="rqchk">${REQ_SVC.map(([k,t])=>`<label class="check"><input type="checkbox" data-svc="${k}" ${d.services.includes(k)?"checked":""}><span>${t}</span></label>`).join("")}</div>
+   </fieldset>
+   <fieldset><legend>4. كيف سمعتم عن بيت الطالب؟</legend>
+     <div class="rqchk">${REQ_SRC.map(([k,t])=>`<label class="check"><input type="radio" name="rq-src" value="${k}" ${d.source===k?"checked":""}><span>${t}</span></label>`).join("")}</div>
+     ${src&&src[2]?`<label class="f" style="margin-top:8px">${esc(src[2])}<input type="text" id="rq-srcd" value="${esc(d.sourceDetail)}" maxlength="120"></label>`:""}
+   </fieldset>
+   <fieldset><legend>5. ملاحظات <small>اختياري</small></legend><label class="f">أي تفاصيل تساعدنا في إعداد العرض<textarea id="rq-notes" rows="3" maxlength="1500">${esc(d.notes)}</textarea></label></fieldset>
+   <input type="text" id="rq-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);opacity:0;pointer-events:none;border:0;padding:0">
+   <div id="rqErr"></div>
+   <button class="btn" type="submit" id="rqSend" ${S.online?"":"disabled"} style="width:100%">إرسال الطلب</button>
+   <p class="muted" style="font-size:.8rem;margin:0">بإرسال الطلب توافقون على تواصلنا معكم على الجوال المسجل بخصوص عرض السعر.</p>
+  </div></form>`}
+function readReq(){const d=reqDraft(),g=id=>{const e=$("#"+id);return e?e.value:""};
+  Object.assign(d,{org:g("rq-org"),orgName:g("rq-orgName"),contact:g("rq-contact"),phone:g("rq-phone"),email:g("rq-email"),purpose:g("rq-purpose"),from:g("rq-from"),to:g("rq-to"),students:g("rq-students"),supervisors:g("rq-supervisors"),gender:g("rq-gender"),age:g("rq-age"),notes:g("rq-notes")});
+  d.services=[...document.querySelectorAll("[data-svc]:checked")].map(x=>x.dataset.svc);const r=document.querySelector('input[name="rq-src"]:checked');d.source=r?r.value:"";if($("#rq-srcd"))d.sourceDetail=$("#rq-srcd").value;return d}
+function wireReq(){const nw=$("#reqNew");if(nw)nw.onclick=()=>{S.reqDone=null;S.req=null;render()};const F=$("#reqForm");if(!F)return;
+  F.addEventListener("input",()=>readReq());
+  F.addEventListener("change",e=>{if(e.target.name==="rq-src"||e.target.id==="rq-from"){readReq();const d=reqDraft();if(e.target.id==="rq-from"&&d.from&&(!d.to||d.to<=d.from))d.to=addDays(d.from,1);keepScroll(render)}});
+  F.onsubmit=async e=>{e.preventDefault();const d=readReq();const E=[];
+    if(d.orgName.trim().length<2)E.push("اكتب اسم الجهة");if(d.contact.trim().length<2)E.push("اكتب اسم المسؤول");if(!/^05\d{8}$/.test(normPhone(d.phone)))E.push("رقم الجوال غير صحيح (مثال: 05xxxxxxxx)");
+    if(!d.from||!d.to)E.push("حدد تاريخ الدخول والخروج");else if(d.to<=d.from)E.push("تاريخ الخروج يكون بعد تاريخ الدخول");
+    if((+d.students||0)+(+d.supervisors||0)<1)E.push("اكتب عدد الطلاب والمشرفين");if(!d.source)E.push("اختر كيف سمعتم عن بيت الطالب");
+    if(E.length){$("#rqErr").innerHTML=errsHTML({E,W:[]});$("#rqErr").scrollIntoView({behavior:"smooth",block:"center"});return}
+    const btn=$("#rqSend");btn.disabled=true;btn.textContent="جارٍ الإرسال…";
+    try{const {data:res,error}=await S.sb.rpc("bait_inquire",{p:{...d,phone:normPhone(d.phone),website:$("#rq-web").value}});if(error)throw error;
+      if(!res||!res.ok){btn.disabled=false;btn.textContent="إرسال الطلب";$("#rqErr").innerHTML=errsHTML({E:(res&&res.errors)||["تعذر الإرسال"],W:[]});return}
+      S.reqDone=res.ref;S.req=null;render();window.scrollTo({top:0})}
+    catch(err){console.error("bait_inquire",err);btn.disabled=false;btn.textContent="إرسال الطلب";toast("تعذر الإرسال. تحقق من الاتصال وأعد المحاولة")}}}
+function vVideo(){return `<div class="grid"><div class="lbl">بيت الطالب الأندلسي</div><h2 class="big">جولة في المقر</h2>
+  <video controls playsinline preload="metadata" poster="media/tour.jpg" src="media/tour.mp4" style="width:100%;max-height:72vh;border-radius:14px;background:#000"></video>
+  <p class="muted" style="margin:0">مقر متكامل للإقامة والبرامج: 9 غرف نوم، وصالات للبرامج واللقاءات، ومرافق رياضية وتعليمية داخل مجمع مدارس الأندلس – فرع المنار.</p>
+  <div class="btns"><a class="btn" href="#req">اطلب عرض سعر</a></div></div>`}
+
+/* ===================== الإدارة: الطلبات الواردة ===================== */
+async function loadInq(){if(!S.isAdmin)return;try{const {data,error}=await S.sb.from("bait_inquiries").select("id,ref,status,data,booking_ref,created_at").order("created_at",{ascending:false}).limit(500);if(!error)S.inq=data||[]}catch(e){}}
+const INQ_ST={new:["جديد","p-new"],quoted:["أُرسل عرض السعر","p-ok"],closed:["مغلق","p-mute"]};
+const pubUrl=()=>location.origin+location.pathname;
+function introMsg(){const c=cfg();return ["السلام عليكم ورحمة الله وبركاته","","يسعدنا اهتمامكم بـ *بيت الطالب الأندلسي* – شركة الأندلس التعليمية، فرع المنار.","مقر متكامل لاستضافة المعسكرات والرحلات المدرسية والبرامج والمسابقات، داخل مجمع مدارس الأندلس بفرع المنار.","",
+  "*المقر:*","• الطاقة الاستيعابية 68 شخصاً","• 9 غرف مبيت: 6 للطلاب (60 سريراً) و3 للمشرفين (8 أسرّة)","• دورات مياه للطلاب وأخرى للمشرفين","• الصالة الرئيسية مع منطقة الترفيه والمصلى، والصالة الصغيرة، والمجلس الرئيسي مع شاشة عرض","• منطقة ألعاب: بلياردو، تنس طاولة، فوسبول، هوكي هوائي، بلايستيشن","• ركن القهوة والاستراحة","• الحراسة والنظافة","",
+  "*مواعيد الإقامة:* الدخول الساعة 4:00 م، والخروج الساعة 2:00 م","",
+  "*خدمات إضافية مع تأجير المقر* (كل خدمة مدفوعة بشكل مستقل وتُسعّر في عرض السعر بعد اختيارها):","النقل بالباص أو الوانيت مع السائق، عامل بوفيه (قهوة وشاي وضيافة)، الصالة الرياضية، الملعب الخارجي، المسبح، مصادر التعلم، غرفة الاجتماعات","",
+  "*خطوات الحجز:* تعبئة نموذج الطلب ← استلام عرض السعر على واتساب ← سداد العربون وتأكيد الحجز","",
+  `🎬 فيديو المقر: ${pubUrl()}#video`,`📝 نموذج طلب عرض السعر: ${pubUrl()}#req`,"","*نرجو تعبئة نموذج الطلب، ونرسل لكم عرض السعر بالتفاصيل على واتساب.*","",c.contact.name].join("\n")}
+async function introFile(){if(S.introF)return S.introF;const r=await fetch("intro.pdf",{cache:"no-cache"});if(!r.ok)throw new Error("intro");const b=await r.blob();return S.introF=new File([b],"بيت الطالب الأندلسي - ملف تعريفي.pdf",{type:"application/pdf"})}
+function vInq(){const L=S.inq||[];const F=S.inqF||"new";const list=L.filter(x=>F==="all"||x.status===F);
+  const srcC={};L.forEach(x=>{const k=(x.data||{}).source||"other";srcC[k]=(srcC[k]||0)+1});const mx=Math.max(1,...Object.values(srcC));
+  return `<section class="sec"><div class="card"><div class="btns" style="justify-content:space-between;align-items:center"><div><b>إرسال تفاصيل بيت الطالب لمن يسأل</b><p class="muted" style="margin:2px 0 0;font-size:.85rem">اكتب رقم جواله فقط، وتفتح واتساب برسالة فيها تفاصيل المقر والخدمات ورابط الفيديو ورابط نموذج طلب عرض السعر.</p></div>
+     <form id="introWa" class="btns" style="width:100%;align-items:end" novalidate><label class="f" style="flex:1;min-width:180px">رقم الجوال<input type="tel" id="introPhone" dir="ltr" placeholder="05xxxxxxxx" autocomplete="off" maxlength="16"></label><button class="btn" type="submit">إرسال على واتساب</button></form>
+     <div class="btns"><button class="btn sm ghost" type="button" id="introShare">مشاركة الملف التعريفي PDF مع الرسالة</button><button class="btn sm ghost" type="button" id="introCopy">نسخ الرسالة</button><a class="btn sm ghost" href="intro.pdf" download>تحميل الملف</a></div></div>
+     <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">عرض نص الرسالة</summary><textarea readonly rows="9" style="width:100%;margin-top:6px">${esc(introMsg())}</textarea></details></div></section>
+   <div class="kpis"><div class="stat"><b>${fmt(L.filter(x=>x.status==="new").length)}</b><span>طلبات جديدة</span></div><div class="stat"><b>${fmt(L.filter(x=>x.status==="quoted").length)}</b><span>أُرسل لها عرض سعر</span></div><div class="stat"><b>${fmt(L.length)}</b><span>إجمالي الطلبات الواردة</span></div></div>
+   ${L.length?`<section class="sec"><h2>كيف سمعوا عن بيت الطالب؟</h2><div class="card srcbars">${Object.entries(srcC).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="sb"><span>${esc(srcName(k))}</span><i style="width:${Math.round(100*n/mx)}%"></i><b>${fmt(n)}</b></div>`).join("")}</div></section>`:""}
+   <section class="sec"><h2>طلبات عرض السعر الواردة</h2><p class="muted" style="margin:0 0 8px">تصل من رابط «طلب عرض سعر». اضغط «إعداد عرض السعر» فتنتقل البيانات لنموذج العرض.</p>
+    <div class="filters" role="group" aria-label="تصفية الطلبات الواردة">${[["new","الجديدة"],["quoted","أُرسل لها عرض"],["closed","المغلقة"],["all","الكل"]].map(([k,t])=>`<button type="button" data-qf="${k}" aria-pressed="${F===k}">${t}</button>`).join("")}</div>
+    <div class="grid">${list.length?list.map(inqCard).join(""):`<div class="card empty"><b>لا توجد طلبات هنا</b><p>شارك رابط طلب عرض السعر مع من يسأل عن بيت الطالب.</p></div>`}</div></section>`}
+function inqCard(x){const d=x.data||{},st=INQ_ST[x.status]||["",""];const ph=String(d.phone||"").replace(/^0/,"966");
+  const wa=["السلام عليكم ورحمة الله وبركاته",`أ. ${d.contact||""}`,"",`وصلنا طلبكم رقم ${x.ref} لعرض سعر بيت الطالب الأندلسي، ونعمل على إعداد العرض وإرساله لكم قريباً.`,"",cfg().contact.name].join("\n");
+  return `<article class="card bk" data-iid="${x.id}"><div class="btns" style="justify-content:space-between"><b>${esc(d.orgName||"")}</b><span class="pill ${st[1]}">${st[0]}</span></div>
+   <div class="muted" style="font-size:.82rem">${esc(x.ref)} · ${esc(dfmt(String(x.created_at||"").slice(0,10)))}${x.booking_ref?` · عرض السعر ${esc(x.booking_ref)}`:""}</div>
+   <div class="fg" style="margin-top:8px;font-size:.9rem">
+    <div><span class="muted">المسؤول:</span> ${esc(d.contact||"")} · <span dir="ltr">${esc(d.phone||"")}</span></div>
+    <div><span class="muted">الجهة:</span> ${esc(ORG[d.org]||"")}${d.purpose?` · ${esc(d.purpose)}`:""}</div>
+    <div><span class="muted">الموعد:</span> من ${esc(dfmt(d.from))} إلى ${esc(dfmt(d.to))} (${(n=>n===1?"ليلة واحدة":n===2?"ليلتان":fmt(n)+(n<=10?" ليالٍ":" ليلة"))(nightsBetween(d.from,d.to))})</div>
+    <div><span class="muted">العدد:</span> ${fmt(d.students||0)} طالباً و${fmt(d.supervisors||0)} مشرفين · ${esc(d.gender||"")}${d.age?` · ${esc(d.age)}`:""}</div>
+    <div><span class="muted">سمع عنا من:</span> ${esc(srcName(d.source))}${d.sourceDetail?` — ${esc(d.sourceDetail)}`:""}</div></div>
+   ${(d.services||[]).length?`<div class="chips" style="margin-top:8px">${d.services.map(k=>`<span class="pill p-gold">${esc(svcName(k))}</span>`).join("")}</div>`:""}
+   ${d.notes?`<p style="margin:8px 0 0;white-space:pre-line">${esc(d.notes)}</p>`:""}
+   <div class="btns" style="margin-top:10px">${x.status!=="closed"?`<button class="btn sm" type="button" data-iq="quote">${x.status==="quoted"?"عرض سعر آخر":"إعداد عرض السعر"}</button>`:""}<a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/${esc(ph)}?text=${encodeURIComponent(wa)}">واتساب: تأكيد الاستلام</a>${x.status==="closed"?`<button class="btn sm ghost" type="button" data-iq="new">إعادة فتح</button>`:`<button class="btn sm ghost" type="button" data-iq="closed">إغلاق</button>`}</div></article>`}
+function wireInq(){document.querySelectorAll("[data-qf]").forEach(b=>b.onclick=()=>{S.inqF=b.dataset.qf;render()});
+  const ic=$("#introCopy");if(ic)ic.onclick=()=>copyText(introMsg());
+  const iw=$("#introWa");if(iw)iw.onsubmit=e=>{e.preventDefault();let p=normPhone(String($("#introPhone").value).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));if(/^5\d{8}$/.test(p))p="0"+p;if(!/^05\d{8}$/.test(p)){toast("اكتب رقم الجوال بصيغة 05xxxxxxxx");$("#introPhone").focus();return}
+    window.open("https://wa.me/966"+p.slice(1)+"?text="+encodeURIComponent(introMsg()),"_blank","noopener");$("#introPhone").value=""};
+  const is=$("#introShare");if(is)is.onclick=async()=>{const t0=is.textContent;is.disabled=true;is.textContent="جارٍ التجهيز…";let f=null;try{f=await introFile()}catch(e){}is.disabled=false;is.textContent=t0;
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:introMsg()})}catch(e){}return}
+    copyText(introMsg());toast("نُسخت الرسالة. حمّل الملف التعريفي وأرفقه في واتساب");window.open("https://wa.me/?text="+encodeURIComponent(introMsg()),"_blank","noopener")};
+  document.querySelectorAll("article[data-iid]").forEach(el=>{const x=(S.inq||[]).find(i=>String(i.id)===el.dataset.iid);if(!x)return;
+    el.querySelectorAll("[data-iq]").forEach(b=>b.onclick=async()=>{const a=b.dataset.iq;
+      if(a==="quote"){const d=x.data||{};S.editId=null;S.editFrom=null;S.sent=null;S.fullForm=false;
+        const notes=[(d.services||[]).length?"الخدمات الإضافية المطلوبة: "+d.services.map(svcName).join("، "):"",d.age?"الفئة العمرية: "+d.age:"",d.notes||""].filter(Boolean).join("\n");
+        S.form={...S.form,mode:"whole",roomIds:[],areas:[],org:d.org||"other",orgName:d.orgName||"",contact:d.contact||"",phone:d.phone||"",email:d.email||"",purpose:d.purpose||"",from:d.from,to:d.to,students:+d.students||0,supervisors:+d.supervisors||0,
+          gender:d.gender==="مختلط"?"مختلط (عائلات أو كبار)":(d.gender||"بنين"),age:d.age||"",inTime:"16:00",outTime:"14:00",notes,addons:{},extras:[],discounts:[],agree:true};
+        S.fromInq={id:x.id,ref:x.ref,svc:(d.services||[]).map(svcName)};location.hash="book";if(S.view==="book")render();window.scrollTo({top:0});return}
+      const {data,error}=await S.sb.rpc("bait_inq_set",{p_id:x.id,p_status:a,p_booking:null});if(error||!data||!data.ok){toast((data&&data.error)||"تعذر التحديث");return}await loadInq();keepScroll(render)})})}
+
 /* ملف عرض السعر PDF ومشاركته على واتساب مع الرسالة */
 const PDFC={};
+/* html2canvas لا يفهم صيغ الألوان الحديثة (color() / oklch / color-mix) فنحوّلها إلى rgba داخل نسخة الطباعة */
+function pdfRgb(v){try{const c=pdfRgb.c||(pdfRgb.c=document.createElement("canvas"));c.width=c.height=1;const x=c.getContext("2d",{willReadFrequently:true});x.clearRect(0,0,1,1);x.fillStyle="#000";x.fillStyle=v;x.fillRect(0,0,1,1);const d=x.getImageData(0,0,1,1).data;return `rgba(${d[0]},${d[1]},${d[2]},${+(d[3]/255).toFixed(3)})`}catch(e){return "transparent"}}
+function pdfFixColors(doc){const RX=/\b(color|oklch|oklab|lab|lch|color-mix)\(/;const P=["color","background-color","border-top-color","border-right-color","border-bottom-color","border-left-color","outline-color","text-decoration-color","column-rule-color","fill","stroke"];
+  for(const el of doc.querySelectorAll("*")){const cs=doc.defaultView.getComputedStyle(el);
+    for(const p of P){const v=cs.getPropertyValue(p);if(v&&RX.test(v))el.style.setProperty(p,pdfRgb(v),"important")}
+    for(const p of ["box-shadow","text-shadow","background-image"]){const v=cs.getPropertyValue(p);if(v&&RX.test(v))el.style.setProperty(p,"none","important")}}}
 function loadPdfLib(){if(window.html2pdf)return Promise.resolve();return new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 const pdfKey=(b,kind)=>b.id+b.status+(b.updatedAt||"")+(kind||"q")+(S.withPol===false?"0":"1");
 async function quotePdf(b,kind){const K=pdfKey(b,kind);if(PDFC[K])return PDFC[K];await loadPdfLib();
   const W=document.createElement("div");W.id="docv";W.style.cssText="position:absolute;left:-12000px;top:0;width:794px;padding:0;overflow:visible;background:#fff";
   W.innerHTML=`<div class="dpage" style="box-shadow:none;border-radius:0;max-width:794px;padding:30px 34px;font-size:13.5px">${kind?docOf(b,kind):docInvoice(b)}</div>`;document.body.appendChild(W);
-  try{await document.fonts.ready;const blob=await html2pdf().set({margin:[6,6,8,6],image:{type:"jpeg",quality:.92},html2canvas:{scale:2,useCORS:true,windowWidth:794,backgroundColor:"#ffffff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(W.firstElementChild).outputPdf("blob");
+  try{await document.fonts.ready;const blob=await html2pdf().set({margin:[6,6,8,6],image:{type:"jpeg",quality:.92},html2canvas:{scale:2,useCORS:true,windowWidth:794,backgroundColor:"#ffffff",onclone:pdfFixColors},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(W.firstElementChild).outputPdf("blob");
     const f=new File([blob],`${kind==="policies"?"الشروط والسياسات":"عرض سعر"} بيت الطالب ${b.ref}.pdf`,{type:"application/pdf"});PDFC[K]=f;return f}finally{W.remove()}}
 function policiesMsg(b){const f=b.form||{},c=cfg();const nm=String(f.contact||"").trim(),hon=/^(أ|د|م|ا)\.?\s|^(الأستاذ|الدكتور|المهندس)/.test(nm)?nm:`أ. ${nm}`;
   return ["السلام عليكم ورحمة الله وبركاته",hon,"",`مرفق لكم الشروط والسياسات الخاصة بحجز بيت الطالب الأندلسي رقم ${b.ref}${f.orgName?` لـ ${f.orgName}`:""}.`,"","*نرجو الاطلاع عليها وتوقيعها وإعادتها قبل موعد الدخول.*","",c.contact.name].join("\n")}
@@ -794,17 +921,18 @@ function vAdmin(){
   const rev=all.filter(b=>["confirmed","checkedin","done"].includes(b.status)&&(b.form.from||"").slice(0,7)===month).reduce((s,b)=>s+(b.quote?.total||0),0);
   let occ=0;const dim=new Date(+month.slice(0,4),+month.slice(5,7),0).getDate();for(let d=1;d<=dim;d++){const u=usageOn(month+"-"+pad(d));occ+=u.st/capInfo().stRooms}
   const F=S.adminFilter;const list=all.filter(b=>F==="all"||b.status===F||(F==="active"&&["approved","confirmed","checkedin"].includes(b.status)&&F==="active")).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  const canSet=["owner","manager"].includes(S.role),isOwner=S.role==="owner";const sec=S.adminSec==="pkgs"&&canSet?"pkgs":S.adminSec==="settings"&&canSet?"settings":S.adminSec==="team"&&isOwner?"team":"bookings";
+  const canSet=["owner","manager"].includes(S.role),isOwner=S.role==="owner";if(S.adminSec===undefined)S.adminSec="inq";const nIn=(S.inq||[]).filter(x=>x.status==="new").length;const sec=S.adminSec==="inq"?"inq":S.adminSec==="pkgs"&&canSet?"pkgs":S.adminSec==="settings"&&canSet?"settings":S.adminSec==="team"&&isOwner?"team":"bookings";
   const head=`<div class="grid"><div class="lbl">للإدارة فقط · ${esc(ROLE[S.role]||"")}${S.meName?" · "+esc(S.meName):""} ${demoTag()}</div><div class="btns" style="justify-content:space-between"><h2 class="big">لوحة الإدارة</h2><button class="btn ghost sm" id="logout">تسجيل الخروج</button></div>
-   <div class="filters" role="group" aria-label="أقسام لوحة الإدارة">${[["bookings","الطلبات",1],["settings","الأسعار والإعدادات",canSet],["pkgs","مقترحات الباقات",canSet],["team","فريق الإدارة",isOwner]].filter(x=>x[2]).map(([k,t])=>`<button type="button" data-sec="${k}" aria-pressed="${sec===k}">${t}</button>`).join("")}</div></div>`;
+   <div class="filters" role="group" aria-label="أقسام لوحة الإدارة">${[["inq",`طلبات عرض السعر الواردة${nIn?` (${fmt(nIn)})`:""}`,1],["bookings","عروض السعر والحجوزات",1],["settings","الأسعار والإعدادات",canSet],["pkgs","مقترحات الباقات",canSet],["team","فريق الإدارة",isOwner]].filter(x=>x[2]).map(([k,t])=>`<button type="button" data-sec="${k}" aria-pressed="${sec===k}">${t}</button>`).join("")}</div></div>`;
   if(sec==="settings")return head+`<section class="sec"><p class="muted" style="margin:0">التعديل يسري على الطلبات الجديدة فقط، والطلبات السابقة تبقى بسعرها.</p>${settingsForm()}</section>`;
   if(sec==="team")return head+vTeam();
+  if(sec==="inq")return head+vInq();
   if(sec==="pkgs")return head+vPkgEditor();
   return head+`
    <div class="kpis"><div class="stat"><b>${fmt(cnt("new"))}</b><span>بانتظار المراجعة</span></div><div class="stat"><b>${fmt(cnt("approved"))}</b><span>بانتظار العربون</span></div><div class="stat"><b>${fmt(cnt("confirmed")+cnt("checkedin"))}</b><span>مؤكدة أو جارية</span></div><div class="stat"><b>${fmt(Math.round(100*occ/dim))}%</b><span>إشغال غرف الطلاب هذا الشهر</span></div><div class="stat"><b style="color:var(--gold)">${sar(rev)}</b><span>إيرادات مؤكدة هذا الشهر</span></div></div>
    <section class="sec"><h2>الطلبات</h2>
     <div class="filters" role="group" aria-label="تصفية الطلبات">${[["new","جديدة"],["approved","بانتظار العربون"],["active","المعتمدة والجارية"],["done","المكتملة"],["rejected","المعتذر عنها"],["cancelled","الملغاة"],["all","الكل"]].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${F===k}">${t}</button>`).join("")}</div>
-    <div class="grid">${list.length?list.map(b=>bookingCard(b,true)).join(""):`<div class="card empty"><b>لا توجد طلبات في هذا التصنيف</b><p>الطلبات من صفحة «احجز الآن» تظهر هنا تلقائياً.</p></div>`}</div></section>`}
+    <div class="grid">${list.length?list.map(b=>bookingCard(b,true)).join(""):`<div class="card empty"><b>لا توجد طلبات في هذا التصنيف</b><p>عروض السعر التي تصدرها من «عرض سعر جديد» أو من «طلبات عرض السعر الواردة» تظهر هنا.</p></div>`}</div></section>`}
 
 /* ===================== محرر الباقات (للمالك والمدير) ===================== */
 function pkgDraft(){if(!S.pd)S.pd={packages:structuredClone(PKGS()),presets:structuredClone(cfg().presets||[])};return S.pd}
@@ -1040,9 +1168,12 @@ function refreshQuote(){readForm();const v=validate(S.form);$("#quote").innerHTM
 const keepScroll=fn=>{const y=window.scrollY;fn();window.scrollTo({top:y})};
 
 function wire(v){
+  if(v==="req"){wireReq();return}
+  if(v==="admin")wireInq();
   if(v==="book"){const nb=$("#newReq");if(nb)nb.onclick=()=>{S.sent=null;render()};const qc=$("#qCopy");if(qc)qc.onclick=()=>copyText($("#qMsg").value);if(S.sent&&S.isAdmin)quotePdf(S.sent).catch(()=>{});const cp=$("#cpRef");if(cp)cp.onclick=()=>copyText(S.sent.ref);
     const F=$("#bookForm");if(!F)return;
     const structural=e=>e.target.matches('input[name="mode"],input[name="scope"],#vxOn,#from,#to,#hdays,#org,[data-room],[data-area]'+(S.fullForm?',#students,#supervisors':''));
+    const iqc=$("#inqCancel");if(iqc)iqc.onclick=()=>{S.fromInq=null;render()};
     const ff=$("#fullForm");if(ff)ff.onclick=()=>{readForm();S.fullForm=!S.fullForm;render()};
     const ce=$("#cancelEdit");if(ce)ce.onclick=()=>{S.editId=null;S.editFrom=null;S.fullForm=false;S.form={...S.form,extras:[],discounts:[],vatEx:{on:false},addons:{},notes:"",orgName:"",contact:"",phone:"",email:"",purpose:"",supWithSt:false,shared:false};location.hash="admin"};
     const sw=$("#supWithSt");if(sw)sw.onchange=()=>{readForm();keepScroll(render)};
@@ -1064,6 +1195,7 @@ function wire(v){
       try{/* الخادم يتحقق ويحسب السعر النهائي ويولّد رقم الطلب */const {data:res,error}=S.editId?await S.sb.rpc("bait_update",{p_id:S.editId,p_form:form}):await S.sb.rpc("bait_submit",{p_form:form});if(error)throw error;
         if(!res||!res.ok){btn.disabled=false;btn.textContent="إرسال طلب الحجز";$("#errs").innerHTML=errsHTML({E:(res&&res.errors)||["تعذر الإرسال"],W:[]});$("#errs").scrollIntoView({behavior:"smooth",block:"center"});return}
         const rec=res.booking;
+        if(S.fromInq&&!S.editId){try{await S.sb.rpc("bait_inq_set",{p_id:S.fromInq.id,p_status:"quoted",p_booking:rec.ref});await loadInq()}catch(x){}S.fromInq=null}
         if(S.editId){S.editId=null;S.editFrom=null;S.fullForm=false;S.sent=rec;S.form={...S.form,extras:[],discounts:[],vatEx:{on:false},addons:{},notes:"",orgName:"",contact:"",phone:"",email:"",purpose:"",supWithSt:false,shared:false};await loadAdmin();render();window.scrollTo({top:0});toast("حُفظ التعديل وتحدّث عرض السعر");return}
         const mine=lsGet("bait-mine",[]);mine.push({ref:rec.ref,phone:rec.form.phone});lsSet("bait-mine",mine);S.mine.push(rec);
         S.sent=rec;S.form={...S.form,addons:{},notes:"",agree:false,promo:"",extras:[],supWithSt:false};if(S.isAdmin){await loadAdmin();S.form={...S.form,orgName:"",contact:"",phone:"",email:"",purpose:""}}render();window.scrollTo({top:0});toast(S.isAdmin?"تم حفظ عرض السعر":"أُرسل طلب الحجز")}
@@ -1075,7 +1207,7 @@ function wire(v){
       if(a==="cancelYes"){S.confirmCancel=null;const {data,error}=await S.sb.rpc("bait_cancel",{p_ref:b.ref,p_phone:b.form.phone});if(error||!data){toast("تعذر الإلغاء");return}toast("أُلغي الطلب");await loadMine();render()}})})}
   if(v==="admin"){const LF=$("#loginForm");if(LF)LF.onsubmit=async e=>{e.preventDefault();let em=$("#lEmail").value.trim();if(/^[\d\s+()\-]{9,}$/.test(em)){const n=normPhone(em).replace(/^0/,"966");em=n+PHONE_DOMAIN}
       const {error}=await S.sb.auth.signInWithPassword({email:em,password:$("#lPass").value});if(error){toast("بيانات الدخول غير صحيحة");return}await afterAuth();render()};
-    const lo=$("#logout");if(lo)lo.onclick=async()=>{await S.sb.auth.signOut();S.user=null;S.isAdmin=false;$("#adminTab").hidden=true;$("#who").textContent="";render()};
+    const lo=$("#logout");if(lo)lo.onclick=async()=>{await S.sb.auth.signOut();S.user=null;S.isAdmin=false;$("#adminTab").hidden=true;document.querySelectorAll("nav.tabs a.adm").forEach(a=>a.hidden=true);document.body.classList.remove("adm");$("#who").textContent="";render()};
     document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{S.adminFilter=b.dataset.f;render()});
     document.querySelectorAll("article.bk").forEach(el=>{const b=S.all.find(x=>x.id===el.dataset.bid);if(!b)return;el.querySelectorAll("[data-act]").forEach(btn=>btn.onclick=()=>adminAct(b,btn.dataset.act,el))});
     const SF=$("#setForm");if(SF)SF.onsubmit=saveSettings;
@@ -1137,18 +1269,19 @@ async function loadMine(){const mine=lsGet("bait-mine",[]);S.mine=[];for(const m
 async function loadAdmin(){if(!S.isAdmin)return;const {data,error}=await S.sb.from("bait_bookings").select("id,status,data").order("created_at",{ascending:false}).limit(1000);if(!error)S.all=(data||[]).map(r=>({...r.data,id:r.id,status:r.status}))}
 async function afterAuth(){const {data:{session}}=await S.sb.auth.getSession();S.user=session?session.user:null;S.isAdmin=false;
   S.role=null;S.meName="";if(S.user){try{const {data}=await S.sb.rpc("bait_me");S.role=(data&&data.role)||null;S.meName=(data&&data.name)||""}catch(e){}}S.isAdmin=!!S.role;
-  $("#adminTab").hidden=!S.isAdmin;$("#who").textContent=S.isAdmin?(ROLE[S.role]||"الإدارة"):"";if(S.isAdmin)await loadAdmin();if(S.role==="owner")await loadTeam()}
+  $("#adminTab").hidden=!S.isAdmin;document.querySelectorAll("nav.tabs a.adm").forEach(a=>a.hidden=!S.isAdmin);document.body.classList.toggle("adm",S.isAdmin);$("#who").textContent=S.isAdmin?(ROLE[S.role]||"الإدارة"):"";if(S.isAdmin){await loadAdmin();await loadInq()}if(S.role==="owner")await loadTeam();
+  if(S.isAdmin&&S.wantView){const w=S.wantView;S.wantView=null;if(location.hash.slice(1)===w)setView(w)}else if(S.isAdmin&&!location.hash)setView("admin")}
 async function loadTeam(){try{const {data}=await S.sb.rpc("bait_team_list");S.team=Array.isArray(data)?data:[]}catch(e){S.team=[]}}
 function softRender(){const a=document.activeElement;const typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$("#app").contains(a);
-  if(S.view==="admin"&&["settings","pkgs"].includes(S.adminSec))return;if(S.view==="book"&&$("#bookForm")){refreshQuote();const s=$("#send");if(s)s.disabled=!S.online;const o=$("#offNote");if(o&&S.online)o.remove();return}if(typing)return;keepScroll(render)}
+  if(S.view==="admin"&&["settings","pkgs"].includes(S.adminSec))return;if(S.view==="req"&&!S.reqDone)return;if(S.view==="book"&&$("#bookForm")){refreshQuote();const s=$("#send");if(s)s.disabled=!S.online;const o=$("#offNote");if(o&&S.online)o.remove();return}if(typing)return;keepScroll(render)}
 
 (async function boot(){
-  setView(location.hash.slice(1)||"facility");
+  setView(location.hash.slice(1)||"req");
   if(!window.supabase){render();return}
   S.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   try{await loadCfg();S.online=true}catch(e){S.online=false}
   await loadBlocks();await afterAuth();await loadMine();softRender();
-  setInterval(async()=>{if(document.visibilityState!=="visible")return;await loadBlocks();if(S.isAdmin)await loadAdmin();if(S.view==="mine")await loadMine();softRender()},60000);
+  setInterval(async()=>{if(document.visibilityState!=="visible")return;await loadBlocks();if(S.isAdmin){await loadAdmin();await loadInq()}if(S.view==="mine")await loadMine();softRender()},60000);
 })();
 </script>
 </body></html>
