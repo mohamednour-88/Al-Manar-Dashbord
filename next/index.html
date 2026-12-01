@@ -278,10 +278,10 @@ body.staff aside{display:none}
 .ocall{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-2px 0 8px;font-size:.85rem}
 .evcalbox{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}.evcalbox>summary{cursor:pointer;font-weight:600}
 .evcal{max-width:520px;margin:6px auto 0}.evch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.evgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.evw{font-size:11px;color:var(--mute,#62667d);text-align:center}.evd{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-.evd.ev0{border:0;background:none;cursor:default}.evd.evp{opacity:.55}.evd.evt{outline:2px solid #0099DD;outline-offset:-2px}.evd.ev1{background:#E5F3FB}.evd.evm{background:#FBEFD9;border-color:#BC9C42;font-weight:700}.evd.evs{background:#212178;color:#fff;border-color:#212178}
+.evw{font-size:11px;color:var(--mute,#62667d);text-align:center}.evd{position:relative;height:42px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.evd.ev0{border:0;background:none;cursor:default}.evd.evp{opacity:.55}.evd.evt{outline:2px solid #0099DD;outline-offset:-2px}.evd.ev1{background:#E5F3FB}.evd.evm{background:#FBEFD9;border-color:#BC9C42;font-weight:700}.evd.evs{box-shadow:inset 0 0 0 3px #212178;font-weight:700;color:#212178}
 .evd i{position:absolute;top:2px;inset-inline-start:3px;font-style:normal;font-size:10px;font-weight:700;color:#212178;background:#fff;border-radius:8px;padding:0 4px;line-height:15px;border:1px solid var(--line)}.evd.evm i{color:#8a6d1c;border-color:#BC9C42}
-.evleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mute,#62667d);margin-top:6px}.evleg i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;border:1px solid var(--line)}.evleg .lg1{background:#E5F3FB}.evleg .lgm{background:#FBEFD9;border-color:#BC9C42}.evleg .lgs{background:#212178}
+.evleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mute,#62667d);margin-top:6px}.evleg i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;border:1px solid var(--line)}.evleg .lg1{background:#E5F3FB}.evleg .lgm{background:#FBEFD9;border-color:#BC9C42}.evleg .lgs{box-shadow:inset 0 0 0 2px #212178;background:#fff}
 .evdayhd{margin-top:8px}.evbusy{background:#FBF6EA;border:1px solid #E6D3A3;border-radius:10px;padding:8px 10px;font-size:13px}
 .ocards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px;margin:8px 0}.ocards .stat{border-inline-start:4px solid var(--line)}.ocards .o-late{border-inline-start-color:var(--late)}.ocards .o-late b{color:var(--late)}.ocards .o-today{border-inline-start-color:var(--accent)}.ocards .o-done{border-inline-start-color:var(--ok)}
 .sumgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.sumcard{display:grid;gap:8px;text-align:start;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,var(--mc) 30%,var(--line));border-inline-start:5px solid var(--mc);border-radius:var(--r);padding:10px 12px;background:color-mix(in srgb,var(--mc) 8%,var(--surface))}.sumcard>b{color:color-mix(in srgb,var(--mc) 75%,var(--fg))}.sumcard .rate{font-size:.82rem;color:var(--muted)}
@@ -1765,7 +1765,7 @@ function renderEvents(){
   v.querySelectorAll("[data-oc]").forEach(b=>b.onclick=()=>{const k=b.dataset.oc.split(":")[1];state.evStatus=st===k?"open":k;render()});
   v.querySelectorAll("[data-ocall]").forEach(b=>b.onclick=()=>{state.evStatus=st==="any"?"open":"any";render()});
   const jc=v.querySelector("[data-jcopy]");if(jc)jc.onclick=()=>{try{navigator.clipboard.writeText(joinLink());toast("نُسخ الرابط")}catch(e){}};
-  if(me)wireEvForm(v);
+  if(me||evMe())wireEvForm(v);
   const L=v.querySelector("#evList");
   if(!list.length){L.innerHTML=`<div class="empty"><strong>لا توجد طلبات مناسبات هنا</strong>${me?"ارفع طلباً جديداً من «طلب مناسبة جديد» بالأعلى.":""}</div>`;return}
   for(const e of list)L.appendChild(evCard(e));
