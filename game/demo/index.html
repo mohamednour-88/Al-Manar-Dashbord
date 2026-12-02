@@ -158,7 +158,8 @@ const ORDER=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
 function seatFor(job,taken){for(const [re,seats] of KW)if(re.test(job)){const f=seats.find(x=>!taken.has(x));if(f!==undefined)return f}return ORDER.find(x=>!taken.has(x))}
 try{$('#nm').value=localStorage.getItem('g-nm')||'';$('#job').value=localStorage.getItem('g-job')||''}catch(e){}
 let AC;const beep=(f,d=.15,tp='sine',g=.15)=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),v=AC.createGain();o.type=tp;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
-const SFX={ask:()=>{beep(660,.12);setTimeout(()=>beep(880,.18),110)},win:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.12),i*90))},bad:()=>{beep(180,.35,'square',.08)},alarm:()=>{[880,660,880,660].forEach((f,i)=>setTimeout(()=>beep(f,.2,'sawtooth',.06),i*220))},tick:()=>beep(1200,.05,'square',.04)};
+const SFX={ask(){},win(){},bad(){},alarm(){},tick(){}};
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-z],[data-it]');if(b&&!b.disabled)beep(620,.06,'sine',.1)},true);
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('s');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('s'),2800)}
 function log(m){feed.unshift(m);feed=feed.slice(0,6)}
 const nm=i=>i===me?myName:ST[i].name;
@@ -278,8 +279,8 @@ $('#go').onclick=()=>{myName=$('#nm').value.trim();myJob=$('#job').value.trim();
  $('#lbRole').innerHTML=`دورك في اللعبة: <b style="color:var(--gd2)">${esc(R[me][0])}</b>`;
  const others=ORDER.filter(x=>x!==me).sort(()=>Math.random()-.5),want=11+Math.floor(Math.random()*6);
  const drawL=()=>{$('#lbCnt').textContent=S.length;$('#lbList').innerHTML=S.map(i=>`<li>${i===me?'⭐ ':''}${esc(nm(i))} · ${esc(i===me?myJob:R[i][0].replace(/ [١٢]$/,''))}</li>`).join('');$('#startB').disabled=S.length<4};
- drawL();let k=0;const jt=setInterval(()=>{if(k>=want){clearInterval(jt);return}const i=others[k++];S.push(i);ST[i]={name:NAMES[i],score:0,slow:Math.random()<.3};beep(880,.06);drawL()},450);
- $('#startB').onclick=()=>{clearInterval(jt);N=S.length;$('#sLobby').classList.add('hide');$('#sPlay').classList.remove('hide');$('#orgB').classList.remove('hide');beep(523,.15);
+ drawL();let k=0;const jt=setInterval(()=>{if(k>=want){clearInterval(jt);return}const i=others[k++];S.push(i);ST[i]={name:NAMES[i],score:0,slow:Math.random()<.3};drawL()},450);
+ $('#startB').onclick=()=>{clearInterval(jt);N=S.length;$('#sLobby').classList.add('hide');$('#sPlay').classList.remove('hide');$('#orgB').classList.remove('hide');
   S.forEach(i=>{if(i!==me)plan.push({at:rnd(6,90),fn:()=>ask(i)})});
   log(`${S.length} لاعباً · القاعة مطفأة… ${lostSet().length} بطاقات مفقودة لا يحملها أحد`);render();timer=setInterval(tick,250);scrollTo(0,0)}};
 }
