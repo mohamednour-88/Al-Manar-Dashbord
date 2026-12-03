@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مهمة الأندلس · المنظّم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Lalezar&display=swap" rel="stylesheet"><style>
+/* VOICE: ليلة افتتاح، حماس هادئ، تعليمات واضحة جداً
+   IDEA: بطاقة دعوة لحفل في قاعة مطفأة تضيء مع كل مساندة
+   PICTURE: خريطة القاعة بثماني مناطق تتوهج ذهبياً
+   COLOUR/TYPE: كحلي الأندلس، ذهبي، أزرق؛ Lalezar للعناوين وTajawal للنص
+   LAYOUT: عمود واحد للجوال: الحالة، الخطوة التالية، مهمتك، بطاقتك، النداءات */
+:root{color-scheme:dark;--bg:#0d0d33;--nv:#212178;--gd:#BC9C42;--gd2:#f2cf6b;--bl:#0099DD;--ok:#2fbf71;--bad:#e24b4b;--ink:#f4f5ff;--mut:#a9addb;--card:rgba(255,255,255,.06);--ln:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}body{background:radial-gradient(ellipse at 50% -10%,#2a2a7a,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 90px}
+h1,.dsp{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:52px;padding:10px 16px;color:#fff;font-weight:800;font-size:18px;width:100%}
+button:focus-visible{outline:3px solid var(--gd2);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.b-gold{background:linear-gradient(180deg,#d8b85a,var(--gd));color:#1b1b3f}.b-blue{background:linear-gradient(180deg,#26b2f0,var(--bl))}.b-ok{background:linear-gradient(180deg,#43d688,#21a55d)}.b-ghost{background:var(--card);border:1px solid var(--ln);font-size:15px;min-height:44px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:14px 16px;margin-top:12px}
+.lbl{font-size:13px;color:var(--mut);font-weight:700}
+.hide{display:none!important}
+/* start */
+.hero{text-align:center;padding:18px 0 6px}.hero .k{color:var(--bl);font-weight:800}.hero h1{font-size:44px;color:var(--gd2);text-shadow:0 0 28px rgba(242,207,107,.35)}
+.steps{display:grid;gap:10px;margin-top:14px}.st{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:12px}
+.st b.n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gd);color:#1b1b3f;font-size:22px;font-family:Lalezar}
+.st p{margin:0;font-size:15px;color:var(--mut)}.st strong{display:block;font-size:17px;color:var(--ink)}
+input{font:inherit;font-size:17px;width:100%;min-height:52px;border-radius:14px;background:#15154a;color:#fff;border:1px solid var(--ln);padding:0 12px;margin:8px 0 12px}select{font:inherit;font-size:17px;width:100%;min-height:52px;border-radius:14px;background:#15154a;color:#fff;border:1px solid var(--ln);padding:0 12px;margin:8px 0 12px}
+/* top bar */
+.top{position:sticky;top:0;z-index:10;background:rgba(13,13,51,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);padding:10px 14px}
+.top .row{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.clock{font-family:Tajawal;font-weight:800;font-size:28px;color:var(--gd2);direction:ltr}.clock.red{color:#ff6b6b}
+.en{flex:1}.en .bar{height:9px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}.en .bar i{display:block;height:100%;width:0;background:linear-gradient(270deg,var(--gd2),var(--ok));transition:width .6s}
+/* hall map */
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
+.z{border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;font-weight:700;background:#1a1a40;border:1px solid #2a2a5e;color:#6d71a8;transition:.6s}
+.z small{display:block;font-weight:500;font-size:11px}
+.z.half{border-color:var(--gd);color:#e8d6a0}.z.on{background:linear-gradient(180deg,#f6dc8a,#BC9C42);color:#1b1b3f;border-color:#ffe9a8;box-shadow:0 0 18px rgba(242,207,107,.55)}
+.z.off{animation:flk .4s steps(2) infinite}@keyframes flk{50%{opacity:.4}}
+/* coach */
+.coach{border-radius:18px;padding:12px 14px;margin-top:12px;background:linear-gradient(135deg,#1b6fd6,#0099DD);display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,153,221,.25)}
+.coach .ar{font-family:Lalezar;font-size:28px;line-height:1}.coach p{margin:0;font-weight:700;font-size:16px}
+.coach.gold{background:linear-gradient(135deg,#d8b85a,#a8862f);color:#1b1b3f}.coach.green{background:linear-gradient(135deg,#2fbf71,#1a8a4f)}
+/* mission & card */
+.mis h2{margin:2px 0 6px;font-size:22px;font-family:Lalezar;font-weight:400}.need{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;margin:6px 0 12px;font-weight:700}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:800}
+.mycard{background:linear-gradient(135deg,#2a2a8a,#212178);border:1.5px solid var(--gd);position:relative;overflow:hidden}
+.mycard .key{font-family:Lalezar;font-size:24px;color:var(--gd2)}
+.mycard.ask{animation:glow 1s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 0 3px var(--gd2),0 0 30px rgba(242,207,107,.6)}}
+/* requests */
+.req{display:grid;grid-template-columns:8px 1fr;gap:10px;align-items:stretch;padding:10px 0;border-top:1px solid var(--ln)}.req:first-of-type{border-top:0}
+.req i{border-radius:4px}.req p{margin:0;font-size:15px}.req .sub{font-size:13px;color:var(--mut)}
+.req.mine{background:rgba(47,191,113,.12);border:1.5px solid var(--ok);border-radius:14px;padding:12px;margin:6px 0}
+.req.done p{color:var(--mut);text-decoration:line-through}
+.feed{font-size:13.5px;color:var(--mut);margin:0;padding:0;list-style:none}.feed li{padding:4px 0;border-top:1px dashed var(--ln)}.feed li:first-child{border:0}
+/* crisis */
+.crisis{background:linear-gradient(135deg,#c0202c,#7a0f17);border:0;animation:pul 1s ease-in-out infinite alternate}@keyframes pul{to{box-shadow:0 0 30px rgba(255,60,60,.6)}}
+.crisis h2{margin:0;font-family:Lalezar;font-weight:400;font-size:26px}.dots{display:flex;gap:8px;margin:8px 0 12px}.dots b{width:30px;height:30px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-size:15px}.dots b.y{background:#fff;color:#c0202c}
+/* toast & end */
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#fff;color:#1b1b3f;font-weight:800;border-radius:16px;padding:12px 18px;z-index:50;transition:.35s;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}#toast.s{transform:translateX(-50%)}
+.end{text-align:center;padding-top:30px}.end .med{font-size:90px;line-height:1}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.stats div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 4px}.stats b{display:block;font-family:Lalezar;font-size:28px;color:var(--gd2)}
+.note{font-size:12.5px;color:var(--mut);text-align:center;margin-top:14px}
+
+.clue{font-size:15px;font-weight:700;margin:2px 0}
+.rq{padding:12px 0;border-top:1px solid var(--ln)}.rq:first-child{border-top:0}.rq .who{font-size:13px;font-weight:800}.rq{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.rq .act button{min-height:44px;font-size:14px;border-radius:12px;width:auto;padding:6px 12px;white-space:nowrap}
+.rq.done .clue{color:var(--mut);text-decoration:line-through}.rq .tag{font-size:12.5px;color:var(--mut)}
+.lost{border:1.5px dashed var(--gd);background:rgba(188,156,66,.08)}
+.ov{position:fixed;inset:0;background:rgba(5,5,20,.75);z-index:40;display:grid;place-items:end center;padding:12px}
+.sheet{width:100%;max-width:520px;background:#16164a;border:1px solid var(--ln);border-radius:22px;padding:16px;max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-family:Lalezar;font-weight:400;font-size:24px;color:var(--gd2)}
+.zpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.zpick button{min-height:48px;font-size:15px;background:#22225e;border:1px solid var(--ln)}
+.zpick button.no{background:#4a1b22;opacity:.6}
+.row2{display:flex;gap:8px}.row2 button{flex:1}
+.lb{margin:6px 0 0;padding:0;list-style:none;counter-reset:l}.lb li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--ln);font-size:14.5px}.lb li:first-child{border:0}.lb li::before{counter-increment:l;content:counter(l);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2a2a6a;font-weight:800;font-size:13px}.lb li:nth-child(1)::before{background:var(--gd2);color:#1b1b3f}.lb li:nth-child(2)::before{background:#c9cfe0;color:#1b1b3f}.lb li:nth-child(3)::before{background:#c98a4b;color:#1b1b3f}.lb li.me{color:var(--gd2);font-weight:800}.lb small{display:block;color:var(--mut);font-size:12px;font-weight:500}.lb b{font-family:Lalezar;font-size:20px;color:var(--gd2)}
+.imp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.imp div{background:rgba(0,0,0,.2);border-radius:12px;padding:8px;text-align:center;font-size:13px}.imp b{display:block;font-family:Lalezar;font-size:24px;color:var(--gd2)}
+.rsc{background:linear-gradient(135deg,#5a2d82,#2a1550);border:1.5px solid #b48be0}
+.badge{display:inline-block;background:var(--gd);color:#1b1b3f;border-radius:20px;padding:3px 12px;font-weight:800;margin:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.hostgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;max-width:1200px;margin:0 auto;padding:16px}
+.z.na{opacity:.35}
+@media(max-width:860px){.hostgrid{grid-template-columns:1fr}}
+.hbig{font-family:Tajawal;font-weight:800;font-size:64px;color:var(--gd2);direction:ltr;line-height:1}.hbig.red{color:#ff6b6b}
+.code{font-family:Tajawal;font-weight:800;font-size:72px;letter-spacing:10px;color:var(--gd2);direction:ltr;text-align:center;line-height:1}
+#hmap .z{font-size:16px;padding:16px 6px}#hmap .z small{font-size:13px}
+#qr{background:#fff;padding:10px;border-radius:16px;width:max-content;margin:12px auto}
+.plist{list-style:none;margin:0;padding:0;columns:2;column-gap:16px}.plist li{padding:6px 0;border-bottom:1px dashed var(--ln);break-inside:avoid;font-size:15px}.plist small{color:var(--mut)}
+@media(max-width:600px){.plist{columns:1}.code{font-size:56px}}
+</style></head><body>
+<div id="sNew" class="wrap hide"><div class="hero"><div class="k">لوحة المنظّم</div><h1>مهمة الأندلس</h1><p style="color:var(--mut);margin:8px 0 0">افتح غرفة جديدة، واعرض رمزها على الشاشة ليدخل الزملاء من جوالاتهم.</p></div>
+ <div class="card"><div class="lbl">مدة الجولة</div><select id="dur"><option value="5">5 دقائق</option><option value="10" selected>10 دقائق</option><option value="15">15 دقيقة</option><option value="20">20 دقيقة</option></select><button class="b-gold" id="mk">افتح غرفة جديدة</button></div></div>
+<div id="sLobby" class="hide"><div class="hostgrid"><div class="card" style="text-align:center"><div class="lbl">رمز الغرفة</div><div class="code" id="code">----</div><div id="qr"></div><p style="margin:0;font-size:14px;color:var(--mut);direction:ltr;word-break:break-all" id="link"></p><button class="b-ghost" id="copyB" style="margin-top:10px">انسخ رابط الدخول</button></div>
+ <div class="card"><div class="lbl" style="display:flex;justify-content:space-between"><span>المسجّلون</span><b id="cnt" style="color:var(--gd2);font-size:22px">0</b></div><ul class="plist" id="plist"></ul><button class="b-gold" id="startB" style="margin-top:14px" disabled>▶️ ابدأ الجولة</button></div></div></div>
+<div id="sPlay" class="hide"><div class="hostgrid"><div>
+ <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="lbl">الأبواب تُفتح بعد</div><div class="hbig" id="hclk">--:--</div></div><div style="text-align:center"><div class="lbl">مناطق مضاءة</div><div class="hbig" id="hlit" style="font-size:44px">0/8</div></div><div style="text-align:center"><div class="lbl">مشكلات حُلّت</div><div class="hbig" id="hsolved" style="font-size:44px">0</div></div><div style="text-align:center"><div class="lbl">طاقة الفريق</div><div class="hbig" id="hpts" style="font-size:44px">0</div></div></div>
+ <div id="hcr"></div><div class="card"><div class="lbl">خريطة القاعة</div><div class="map" id="hmap"></div></div>
+ <div class="card"><div class="lbl">آخر الأحداث</div><ul class="feed" id="hfeed"></ul></div></div>
+ <div><div class="card"><div class="lbl">🏆 الأكثر تعاوناً</div><ol class="lb" id="hlb"></ol></div>
+ <div class="card"><div class="lbl">🎛️ الأزمات — أطلق في الوقت الذي تختاره (أزمة واحدة، 90 ثانية)</div><div id="crList"></div><button class="b-ghost" id="endB" style="margin-top:12px">⏹️ أنهِ الجولة الآن</button></div></div></div></div>
+<div id="sEnd" class="wrap hide"></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>{
+const Z=[['scr','الشاشات'],['lit','الإضاءة'],['gate','البوابة'],['hos','الضيافة'],['tab','الطاولات'],['vip','كبار الزوار'],['med','الركن الإعلامي'],['stg','المسرح']];
+const ZN=Object.fromEntries(Z);
+// البطاقات: المفتاح ← [الاسم، مكان الاختباء، دليل البحث]
+const C={a:['رمز تشغيل الشاشات','vip','شوهد آخر مرة في الصالة ذات الأرائك الفاخرة'],b:['ملف العرض الافتتاحي','med','تُرك بجوار الكاميرا حيث تُجرى المقابلات'],c:['مفتاح غرفة الكهرباء','gate','سقط من سلسلة مفاتيح عند المدخل الرئيسي'],
+d:['جهاز التحكم بالكشافات','stg','تُرك خلف الستارة الحمراء'],e:['جدول وصول الوفد','hos','وُضع تحت صينية القهوة بالخطأ'],f:['قائمة أسماء المدعوين','med','شوهدت قرب منصة التصوير'],
+g:['اعتماد صرف الضيافة','tab','نُسي فوق إحدى الطاولات المستديرة'],h:['طلبية القهوة والتمور','scr','عُلّقت خلف الشاشة الكبيرة'],i:['مفاتيح مخزن الطاولات','lit','وُضعت فوق لوحة الإضاءة'],
+j:['مخطط توزيع الطاولات','stg','على المنصة بجوار الميكروفون'],k:['تصاريح مواقف كبار الزوار','gate','في صندوق الاستقبال عند البوابة'],l:['طلبية الزهور','hos','بين أكواب الضيافة'],
+m:['كلمة الافتتاح المعتمدة','vip','في ملف جلدي على أريكة الضيوف'],n:['بطاقات التصريح الإعلامي','tab','داخل ظرف على طاولة المعلمين'],o:['الميكروفونات اللاسلكية','med','في حقيبة بجوار حامل الكاميرا'],
+p:['قائمة الطلاب المكرّمين','scr','مطبوعة بجوار جهاز العرض'],q:['شهادات التكريم','hos','وُضعت في صندوق مع أكواب القهوة'],
+x1:['مظلات وسجاد للممر','lit','في المخزن الصغير بجوار لوحة الكهرباء'],x2:['قائمة مرافقي الوفد','vip','في درج مكتب الاستقبال الفاخر'],x3:['مولّد كهرباء احتياطي','gate','خلف البوابة الجانبية'],x4:['نسخة احتياطية من العرض على ذاكرة USB','tab','في جيب ملف موضوع على طاولة المعلمين'],x5:['قائمة المتطوعين الاحتياط','vip','في درج الطاولة الصغيرة بصالة الضيوف'],x6:['مفتاح مستودع الكراسي الإضافية','stg','معلّق خلف المنصة']};
+// المقعد: القسم، اللون، المنطقة، المهمة، المشكلة (ما يُرسل للجميع)، يحتاج، يحمل
+const R=[
+['القيادة','#212178','stg','اعتماد فقرات المسرح','الكلمة جاهزة… لكن الصوت لا يصل للقاعة','o','m'],
+['الإشراف التعليمي','#0E7C86','tab','توزيع المعلمين على الطاولات','كل معلم يسأل: أين طاولتي؟','j','p'],
+['الموارد البشرية','#C0392B','tab','ترتيب الطاولات','الطاولات في المخزن… والمخزن مقفل','i','j'],
+['القبول والتسجيل ١','#2E86C1','stg','ترتيب صعود المكرّمين','من سيصعد للتكريم؟ وبأي ترتيب؟','p','x2'],
+['الحركة والنقل','#1E7B4F','gate','تنظيم وصول الحافلات','الحافلات في الطريق… ولا نعرف متى يصل الوفد','e','k'],
+['الخدمات المساندة ١','#3B3BA8','lit','تشغيل إضاءة القاعة','لوحة الكهرباء خلف باب مقفل','c','i'],
+['المشتريات','#E07A2E','hos','تجهيز الضيافة','المورد جاهز… لكنه ينتظر موافقة الصرف','g','h'],
+['التواصل المؤسسي','#BC9C42','med','نشر الخبر الصحفي','الصحفيون يطلبون النص الرسمي لكلمة الافتتاح','m','b'],
+['خدمة العملاء','#D35482','gate','استقبال المدعوين','كيف نتحقق من أسماء الضيوف عند البوابة؟','f','e'],
+['السكرتارية','#6C7A89','vip','تنسيق استقبال كبار الزوار','صالة كبار الزوار تبدو باهتة بلا لمسة ترحيب','l','a'],
+['المالية ١','#7A4FB5','hos','مطابقة فاتورة الضيافة','الفاتورة وصلت… ولا نعرف ما الذي طُلب بالضبط','h','l'],
+['تقنيات التعلم','#16A085','scr','تجهيز العرض الافتتاحي','الشاشة جاهزة… لكن لا شيء يُعرض عليها','b','o'],
+['الدعم الفني ١','#0099DD','scr','تشغيل الشاشات','الشاشات تطلب رمزاً سرياً للتشغيل','a','x3'],
+['الدعم الفني ٢','#1b7fc4','lit','تشغيل الكشافات','الكشافات لا تستجيب… وجهاز التحكم غير موجود','d','c'],
+['المالية ٢','#5e3a91','vip','تجهيز صالة كبار الزوار','سيارات كبار الزوار لا تجد مكاناً للوقوف','k','g'],
+['الخدمات المساندة ٢','#2c2c8a','med','تنظيم دخول الإعلاميين','الإعلاميون عند الباب… من يُسمح له بالدخول؟','n','x1'],
+['القبول والتسجيل ٢','#1f6fa3','stg','تجهيز فقرة التكريم','المكرّمون جاهزون… وأيديهم فارغة','q','n']];
+const CRS=[{need:'x2',z:'gate',t:'⚠️ الوفد وصل مبكراً!',d:'ومعه مرافقون لا نعرف أسماءهم'},{need:'x1',z:'gate',t:'🌧️ المطر يغلق الممر الخارجي',d:'الضيوف سيبتلّون في الطريق إلى البوابة'},{need:'x3',z:'lit',t:'⚡ انقطاع الكهرباء عن نصف القاعة',d:'الإضاءة انطفأت فجأة في الجهة اليمنى'},{need:'x4',z:'scr',t:'💻 العرض الافتتاحي تعطّل',d:'الملف لا يفتح قبل البداية بدقائق'},{need:'x6',z:'tab',t:'🪑 الحضور أكثر من المتوقع',d:'خمسون ضيفاً إضافياً بلا مقاعد'},{need:'x5',z:'stg',t:'🤒 اعتذر منظّمان فجأة',d:'فقرة المسرح بلا من يديرها'}];
+const SB_URL='https://psrmudbwmqjtvondcqzt.supabase.co',SB_KEY='sb_publishable_4KHvoUKfTJ-0J5OWmVRP-A_PPMFXpjQ';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(fn,args){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||'تعذر الاتصال');return j}
+let AC;const beep=(f,d=.06,tp='sine',g=.1)=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),v=AC.createGain();o.type=tp;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-z],[data-it]');if(b&&!b.disabled)beep(620)},true);
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('s');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('s'),2800)}
+function sheet(html,wire){document.querySelectorAll('.ov').forEach(o=>o.remove());const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sheet">${html}</div>`;document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};wire&&wire(o);return o}
+let OFF=0;const now=()=>Date.now()+OFF;const sync=v=>{OFF=Date.parse(v.now)-Date.now()};
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const seatsOf=v=>v.players.map(p=>p.seat);
+const holderOf=(v,k)=>{const p=v.players.find(p=>R[p.seat][6]===k);return p?p.seat:-1};
+function zoneState(v,z){const own=seatsOf(v).filter(i=>R[i][2]===z);const d=own.filter(i=>v.done[i]).length;let s=!own.length?'na':d===own.length?'on':d?'half':'';const cr=v.cr;if(cr&&cr.active&&CRS[cr.i].z===z)s='off';return [s,d,own.length]}
+const litCount=v=>Z.filter(([z])=>zoneState(v,z)[0]==='on').length;
+const actZones=v=>Z.filter(([z])=>zoneState(v,z)[2]>0).length||1;
+const mapHTML=v=>Z.map(([z,n])=>{const [s,d,a]=zoneState(v,z);return `<div class="z ${s}">${n}<small>${s==='off'?'أزمة!':a?d+'/'+a:'—'}</small></div>`}).join('');
+const board=v=>[...v.players].sort((a,b)=>b.score-a.score);
+const lbHTML=(v,n,me)=>board(v).slice(0,n).map(p=>`<li class="${p.seat===me?'me':''}"><span>${esc(p.name)}<small>${esc(R[p.seat][0])} · ${p.give} دعم${p.find?` · ${p.find} مبادرة`:''}${p.rescue?` · ${p.rescue} إنقاذ`:''}${p.late?` · ${p.late} تأخر`:''}</small></span><b>${p.score}</b></li>`).join('');
+const MSG={gold:['قاعةٌ مضاءة بالكامل، وأبوابٌ فُتحت في موعدها… هكذا يبدو الفريق حين يتحرك قلباً واحداً.','لم يملك أحدٌ كل المفاتيح، لكنكم وصلتم إليها جميعاً. هذا هو التعاون حين يصبح عادة.','سرعتكم في المساندة صنعت الفرق: كل ثانية وفّرتموها كانت ضوءاً إضافياً في القاعة.'],
+ silver:['اقتربتم كثيراً! قاعةٌ شبه مضاءة… والقليل من المبادرة كان سيكمل الصورة.','أداءٌ جميل، وما تأخر لم يكن نقص قدرة بل ثوانٍ في الاستجابة. في الجولة القادمة: الأسرع يربح للجميع.','الفريق أمسك بأغلب المفاتيح… ابحثوا في الجولة القادمة عن البطاقات المفقودة مبكراً.'],
+ bronze:['بدأت الأضواء تشتعل… لكن الأبواب فُتحت والقاعة لم تكتمل. التعاون يحتاج سرعة في طلب المساعدة وفي تلبيتها.','كل مشكلة بقيت مطفأة كان حلّها مع زميل لم يُسأل، أو بطاقة لم يُبحث عنها. جرّبوا مرة أخرى بروح المبادرة.','البداية هنا: اطلب دون تردد، ولبِّ دون تأخر، وابحث عمّا لا يملكه أحد.']};
+function summary(v,me){const lz=litCount(v),az=actZones(v),p=lz/az,lv=p>=.85?'gold':p>=.6?'silver':'bronze';
+ const D=Object.entries(v.done||{}).map(([k,x])=>({t:+k,...x})),gv=D.filter(x=>x.how==='offer'),avg=gv.length?Math.round(gv.reduce((a,x)=>a+x.sec,0)/gv.length):0,fast=gv.length?gv.reduce((a,x)=>x.sec<a.sec?x:a):null;
+ const pl=v.players,fin=pl.reduce((a,x)=>a+x.find,0),lt=pl.reduce((a,x)=>a+x.late,0),rs=pl.reduce((a,x)=>a+x.rescue,0),nm=s=>(pl.find(x=>x.seat===s)||{}).name||'';
+ const left=Math.max(0,Math.round((Date.parse(v.ends_at)-Date.parse(v.started_at))/1000-((Math.min(now(),Date.parse(v.ends_at))-Date.parse(v.started_at))/1000)));
+ const solved=Math.round(D.length/Math.max(1,pl.length)*100);
+ const imp=[[`${avg} ث`,'متوسط زمن المساندة'],[fast?`${fast.sec} ث`:'—',fast?`أسرع مساندة: ${nm(fast.by)}`:'أسرع مساندة'],[`${fin}`,'بطاقات مفقودة وجدتها المبادرة'],[`${rs} / ${lt}`,'إنقاذ / تأخر'],[v.first!=null?`${v.first} ث`:'—','أول منطقة أضاءت بعد'],[`${solved}%`,'مشكلات حُلّت']];
+ let meHTML='';if(me!=null){const rank=board(v).findIndex(x=>x.seat===me)+1,m=pl.find(x=>x.seat===me)||{},bd=[];
+  if(rank===1)bd.push('🏆 الأكثر تعاوناً');if(m.find)bd.push('🔍 وسام المبادرة');if(m.rescue)bd.push('🎲 منقذ الموقف');if(fast&&fast.by===me)bd.push('⚡ أسرع مساندة');if(m.give&&!m.wrong&&!m.late)bd.push('🧠 العقل المدبّر');if(m.joins)bd.push('🌉 جسر الأزمات');
+  meHTML=`<div class="card" style="text-align:center"><div class="lbl">${esc(m.name)} · ترتيبك ${rank} من ${pl.length} · ${m.score} نقطة${m.late?` · تأخر ${m.late}`:''}</div>${bd.length?bd.map(b=>`<span class="badge">${b}</span>`).join(''):'<p style="margin:4px 0 0;color:var(--mut)">في الجولة القادمة: بادر أسرع، وابحث عن البطاقات المفقودة!</p>'}</div>`}
+ const msg=MSG[lv][(v.code.charCodeAt(0)+v.code.charCodeAt(3))%3];
+ return `<div class="end"><div class="med">${{gold:'🥇',silver:'🥈',bronze:'🥉'}[lv]}</div><h1 style="font-size:38px;color:var(--gd2);margin-top:6px">${{gold:'ميدالية الفريق الذهبية',silver:'ميدالية فضية',bronze:'ميدالية برونزية'}[lv]}</h1><p style="color:var(--mut);margin:6px 0 0">${left>0?`فُتحت الأبواب قبل الموعد بـ ${left} ثانية`:'انتهى الوقت وفُتحت الأبواب'}${v.crn?` · أزمات تجاوزها الفريق: ${v.crok||0} من ${v.crn}`:''}</p>
+ <div class="stats"><div><b>${lz}/${az}</b>مناطق مضاءة</div><div><b>${D.length}</b>مساندات</div><div><b>${v.team}</b>طاقة الفريق</div></div>
+ <div class="card" style="text-align:right"><div class="lbl">أثر التعاون وسرعة الإنجاز</div><div class="imp">${imp.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('')}</div></div>
+ <div class="card" style="text-align:right"><div class="lbl">🏆 لوحة الأكثر تعاوناً</div><ol class="lb">${lbHTML(v,99,me)}</ol></div>${meHTML}
+ <div class="card" style="text-align:right"><div class="lbl">رسالة الجولة</div><p style="margin:6px 0 0;font-size:17px;font-weight:700">${esc(msg)}</p></div></div>`}
+const qs=new URLSearchParams(location.search);let CODE=(qs.get('h')||'').trim(),KEY=null,V=null,last='';
+const PLAY=location.href.replace(/host\.html.*$/,'');
+function show(id){['sNew','sLobby','sPlay','sEnd'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
+function load(){try{return localStorage.getItem('gh:'+CODE)}catch(e){return null}}
+$('#mk').onclick=async()=>{$('#mk').disabled=true;try{const r=await rpc('game_create',{p_minutes:+$('#dur').value});CODE=r.code;KEY=r.host_key;try{localStorage.setItem('gh:'+CODE,KEY)}catch(e){}history.replaceState(null,'','?h='+CODE);poll()}catch(e){toast(e.message)}$('#mk').disabled=false};
+async function hact(a,i){try{const v=await rpc('game_host_act',{p_code:CODE,p_key:KEY,p_action:a,p_idx:i??null});sync(v);V=v;render()}catch(e){toast(e.message)}}
+async function poll(){try{const v=await rpc('game_host_view',{p_code:CODE,p_key:KEY});sync(v);V=v;render()}catch(e){toast(e.message)}setTimeout(poll,1500)}
+function render(){if(!V)return;const link=PLAY+'?r='+V.code;
+ if(V.status==='lobby'){show('sLobby');$('#code').textContent=V.code;$('#link').textContent=link;$('#cnt').textContent=V.players.length;
+  $('#plist').innerHTML=V.players.map(p=>`<li><b>${esc(p.name)}</b> · ${esc(p.job||'')} <small>← ${esc(R[p.seat][0])}</small></li>`).join('')||'<li>بانتظار انضمام اللاعبين…</li>';
+  if(!$('#qr').dataset.c||$('#qr').dataset.c!==V.code){$('#qr').dataset.c=V.code;$('#qr').innerHTML='';try{new QRCode($('#qr'),{text:link,width:220,height:220,colorDark:'#212178',colorLight:'#ffffff'})}catch(e){}}
+  $('#startB').disabled=V.players.length<2;return}
+ if(V.status==='ended'){if(last!=='ended'){show('sEnd');$('#sEnd').innerHTML=summary(V,null)+`<button class="b-gold" style="margin-top:14px" onclick="location.href=location.pathname">جولة جديدة</button>`}last='ended';return}
+ if(last!=='play')show('sPlay');last='play';
+ const left=(Date.parse(V.ends_at)-now())/1000;$('#hclk').textContent=mmss(left);$('#hclk').classList.toggle('red',left<30);$('#hmap').innerHTML=mapHTML(V);$('#hpts').textContent=V.team;$('#hlit').textContent=litCount(V)+'/'+actZones(V);
+ $('#hsolved').textContent=Object.keys(V.done).length+'/'+V.players.length;$('#hlb').innerHTML=lbHTML(V,8,null);$('#hfeed').innerHTML=V.feed.map(f=>`<li>${esc(f)}</li>`).join('');
+ const cr=V.cr;$('#hcr').innerHTML=cr&&cr.active?`<div class="card crisis"><h2>${esc(CRS[cr.i].t)}</h2><p style="margin:2px 0 0">بقي ${Math.max(0,Math.ceil((Date.parse(cr.at)+90000-now())/1000))} ثانية · ${cr.card?'🔑 قُدّمت البطاقة':'🔑 بانتظار البطاقة'} · ${cr.joins.length}/2 انضموا</p></div>`:'';
+ $('#crList').innerHTML=CRS.map((c,n)=>`<div class="card" style="margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center"><div><b>${esc(c.t)}</b><div class="tag">${esc(c.d)} · ${ZN[c.z]}${holderOf(V,c.need)<0?' · بطاقتها مفقودة':''}</div></div>${(V.used||[]).includes(n)?'<span class="tag">أُطلقت</span>':`<button class="b-ok" style="width:auto;min-height:44px;font-size:14px" data-cr="${n}" ${cr&&cr.active?'disabled':''}>أطلق</button>`}</div>`).join('');
+ document.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>hact('crisis',+b.dataset.cr))}
+$('#startB').onclick=()=>hact('start');$('#endB').onclick=()=>sheet(`<h3>إنهاء الجولة؟</h3><p style="margin:0 0 12px">ستظهر النتائج لجميع اللاعبين.</p><div class="row2"><button class="b-gold" id="y">أنهِ الجولة</button><button class="b-ghost" id="n">رجوع</button></div>`,o=>{o.querySelector('#y').onclick=()=>{o.remove();hact('end')};o.querySelector('#n').onclick=()=>o.remove()});
+$('#copyB').onclick=async()=>{try{await navigator.clipboard.writeText(PLAY+'?r='+V.code);toast('نُسخ الرابط')}catch(e){toast('انسخ الرابط يدوياً')}};
+setInterval(()=>{if(V&&V.status==='play'){const left=(Date.parse(V.ends_at)-now())/1000;$('#hclk').textContent=mmss(left)}},500);
+if(CODE&&(KEY=load()))poll();else show('sNew');
+
+}</script></body></html>
