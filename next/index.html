@@ -1,5 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset=utf8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* الإصدار 32: الوضع الفاتح/الداكن */(function(){var K="manar-theme",L={auto:"تلقائي",light:"فاتح",dark:"داكن"},I={auto:"◐",light:"☀︎",dark:"☾"};function g(){try{return localStorage.getItem(K)||"auto"}catch(e){return "auto"}}function a(t){var d=document.documentElement;if(t==="light"||t==="dark")d.dataset.theme=t;else delete d.dataset.theme;var b=document.getElementById("themeBtn");if(b){b.textContent=I[t]+" "+L[t];b.title="المظهر: "+L[t]+" (اضغط للتغيير)"}}a(g());document.addEventListener("DOMContentLoaded",function(){a(g());var b=document.getElementById("themeBtn");if(b)b.onclick=function(){var o=["auto","light","dark"],t=o[(o.indexOf(g())+1)%3];try{localStorage.setItem(K,t)}catch(e){}a(t);if(typeof toast==="function")toast("المظهر: "+L[t])}})})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.eqtrack{border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 12px;margin:6px 0;background:#fff}.eqtrack summary{cursor:pointer;list-style:none}.eqtrack summary::-webkit-details-marker{display:none}.eqic{font-size:1.2rem}
 tr.eq-full td{background:#fdecec;color:#9b1c1c}.eq-red{color:#c0262d;font-weight:700}.eqbox{border:1px dashed var(--line,#ccc);border-radius:12px;padding:10px 12px}
+#vabar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:#BC9C42;color:#1a1a40;padding:8px 12px;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15)}#vabar button{background:#212178;color:#fff;border:0;border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}#vabar #vaOther{background:rgba(33,33,120,.15);color:#212178}.valist{display:grid;gap:6px;max-height:55vh;overflow:auto;margin-top:8px}.vapick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;border:1px solid var(--line,#ddd);background:transparent;border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;color:inherit}.vapick:hover{border-color:#0099DD}.vapick span{font-size:12px;opacity:.75}.ntc{border-right:3px solid #BC9C42;padding:6px 10px;margin:8px 0;background:rgba(188,156,66,.08);border-radius:6px}.ntc b{display:block}
 </style>
 <title>متابعات المنار اليومية</title>
 <meta name="theme-color" content="#1C5B4A">
@@ -405,7 +406,7 @@ body.staff .main{grid-template-columns:minmax(0,1fr)}
     </div></div>
     <div class="hright"><div class="today" id="today"></div><div class="hacct"><button type="button" class="acctbtn" id="acctBtn" aria-haspopup="true" aria-expanded="false"><span class="acav" aria-hidden="true">👤</span><span>الحساب</span><span aria-hidden="true">▾</span></button>
       <div class="acctmenu" id="acctMenu" hidden role="menu"><div class="acid ltr" id="me-email"></div>
-        <button type="button" role="menuitem" id="m-settings" hidden>⚙️ الإعدادات</button>
+        <button type="button" role="menuitem" id="m-settings" hidden>⚙️ الإعدادات</button>         <button type="button" role="menuitem" id="m-viewas" hidden>👁️ الدخول كأي شخص</button>
         <button type="button" role="menuitem" id="m-mail" hidden>✉️ إضافة بريدك المؤسسي</button>
         <button type="button" role="menuitem" id="m-notif">🔔 تفعيل تنبيهات الجوال</button>
         <button type="button" role="menuitem" id="m-nprefs" hidden>🔔 إعدادات التنبيهات</button>
@@ -482,7 +483,7 @@ function daysLate(it){return Math.round((new Date(todayStr()+"T00:00:00")-new Da
 function isLate(it){return it.status!=="done" && it.due && it.due < todayStr()}
 function isToday(it){return it.status!=="done" && it.due===todayStr()}
 /* الإصدار 42: التحقق من وجود إصدار أحدث وتحديث الصفحة تلقائياً */
-const APP_VER="45";
+const APP_VER="46";
 async function checkUpdate(force){const now=Date.now();if(!force&&checkUpdate._t&&now-checkUpdate._t<180000)return;checkUpdate._t=now;
   try{const base=location.pathname.replace(/[^/]*$/,"");const t=await fetch(base+"index.html?u="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/const APP_VER="(\d+)"/);if(!m||Number(m[1])<=Number(APP_VER))return;
     const v=m[1];let tried="";try{tried=sessionStorage.getItem("manar-upd")||""}catch(e){}
@@ -581,7 +582,7 @@ function render(){
   renderTabs();renderRequests();renderPurchases();renderDash();renderFeed();renderTransport();renderStores();renderBuffets();renderSettings();renderRemind();renderRoutine();renderEvents();renderSafety();
   /* الإصدار 35: لوحة الأرقام العامة ما تظهر داخل الصفحات — أرقام المهام في صفحة المهام فقط، وأرقام الوحدات في لوحة البيانات */
   $("tstats").hidden=!(state.view==="tasks"&&canTab("tasks"));$("qstats").hidden=true;if(state.view!=="dash")$("remind").hidden=true;
-  $("m-settings").hidden=state.role!=="admin";$("m-notif").hidden=!!state.pushOn;$("m-nprefs").hidden=!state.pushOn;{const m=person(state.me);$("m-mail").hidden=!(m&&!INST.test(m.email||""))}
+  $("m-settings").hidden=state.role!=="admin";$("m-viewas").hidden=!(REAL_ME&&REAL_ME.admin);$("m-notif").hidden=!!state.pushOn;$("m-nprefs").hidden=!state.pushOn;{const m=person(state.me);$("m-mail").hidden=!(m&&!INST.test(m.email||""))}
   document.querySelectorAll(".stats .stat").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===state.filter)));
 }
 
@@ -1038,7 +1039,7 @@ function parentOf(kind,id){const L={purchase:state.purchases,trans:state.transRe
 function canInternal(kind,id){if(!["purchase","trans","event","loan"].includes(kind))return false;if(state.role==="admin")return true;const x=parentOf(kind,id);return !!(x&&state.me&&x.requesterId!==state.me)}
 async function addComment(kind,id,text,type,internal){
   if(!db||!text)return;
-  const doc={parentKind:kind,parentId:id,authorId:state.me||null,authorName:myName(),text,type:type||"text",createdAt:Date.now()};if(internal)doc.internal=true;
+  const doc={parentKind:kind,parentId:id,authorId:(VIEWAS?REAL_ME.person_id:state.me)||null,authorName:VIEWAS?realName():myName(),text,type:type||"text",createdAt:Date.now()};if(internal)doc.internal=true;
   await db.collection("comments").doc().set(doc);
 }
 /* ---------- التبويبات ---------- */
@@ -2436,7 +2437,7 @@ function transNotifyTick(){try{if(!("Notification" in window)||Notification.perm
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,tag:k,lang:"ar",dir:"rtl"})).catch(()=>{try{new Notification(title,{body})}catch(e){}});else new Notification(title,{body})}}catch(e){}}
 /* ===== الإصدار 40: إشعارات التطبيق (Web Push) ===== */
 const VAPID_PUBLIC="BH5FTyJq9uwdVbRuSbSQiL36JnUGiPAG5ziyckM_ly4q0HKERZDgWhrmc1Ng-CGEvMgVVCiAsDyGlPdvW-bGHwI";
-const PUSH_CATS=[["purchases","المشتريات"],["transport","الحركة والنقل"],["events","المناسبات"],["stores","المستودعات والتقنية"],["referral","طلبات بانتظار إحالتي"],["requests","الطلبات بين الموظفين"],["comments","الردود والملاحظات"],["guards","تذكير تقييم الحراس"],["digest","ملخص المتأخرات الصباحي"],["system","طلبات تفعيل الحسابات"]];
+const PUSH_CATS=[["admin","تعديلات المدير من حسابك"],["purchases","المشتريات"],["transport","الحركة والنقل"],["events","المناسبات"],["stores","المستودعات والتقنية"],["referral","طلبات بانتظار إحالتي"],["requests","الطلبات بين الموظفين"],["comments","الردود والملاحظات"],["guards","تذكير تقييم الحراس"],["digest","ملخص المتأخرات الصباحي"],["system","طلبات تفعيل الحسابات"]];
 function u8(b64){b64=b64.replace(/-/g,"+").replace(/_/g,"/");while(b64.length%4)b64+="=";const r=atob(b64);return Uint8Array.from(r,c=>c.charCodeAt(0))}
 function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
 async function pushEnable(silent){
@@ -4041,9 +4042,9 @@ function makeDb(){
   async function refresh(c){const {data,error}=await sb.from(TABLES[c]).select(c==="people"?"id,data,user_id":"id,data");if(error){console.warn(error);if(/JWT|expired/i.test(error.message||""))location.reload();return}
     const snap={docs:data.map(r=>({id:r.id,data:()=>c==="people"?{...(r.data||{}),_linked:!!r.user_id}:(r.data||{})}))};(subs[c]||[]).forEach(f=>f(snap))}
   function ref(c,id){return{id,
-    async set(d){const {error}=await sb.from(TABLES[c]).upsert({id,data:d});if(error)throw err(error);await refresh(c)},
-    async update(p){const {data,error}=await sb.rpc("merge_doc",{tbl:TABLES[c],doc_id:id,patch:p});if(error)throw err(error);if(!data)throw{code:"invalid_argument"};await refresh(c)},
-    async delete(){const {error}=await sb.from(TABLES[c]).delete().eq("id",id);if(error)throw err(error);await refresh(c)}}}
+    async set(d){const ex=VIEWAS&&((state[c]||[]).some?((state[c]||[]).some(x=>x&&x.id===id)):false);d=vaFix(d);const {error}=await sb.from(TABLES[c]).upsert({id,data:d});if(error)throw err(error);vaNote(c,id,ex?"edit":"add",d);await refresh(c)},
+    async update(p){p=vaFix(p);const {data,error}=await sb.rpc("merge_doc",{tbl:TABLES[c],doc_id:id,patch:p});if(error)throw err(error);if(!data)throw{code:"invalid_argument"};vaNote(c,id,"edit",p);await refresh(c)},
+    async delete(){vaNote(c,id,"delete",null);const {error}=await sb.from(TABLES[c]).delete().eq("id",id);if(error)throw err(error);await refresh(c)}}}
   const api={
     collection(c){return{onSnapshot(f){(subs[c]=subs[c]||[]).push(f);refresh(c);return()=>{}},doc(id){return ref(c,id||rid())},add(d){const r=ref(c,rid());return r.set(d).then(()=>r)}}},
     doc(path){const [c,id]=path.split("/");return ref(c,id)},
@@ -4111,8 +4112,55 @@ $("m-mail").onclick=async()=>{$("acctMenu").hidden=true;const e=await askReason(
   toast("سُجّل بريدك المؤسسي. إذا وصلك بريد تأكيد افتحه، وبعدها تقدر تدخل بالبريد");db.refreshAll()};
 $("m-notif").onclick=async()=>{$("acctMenu").hidden=true;await pushEnable(false)};
 $("m-nprefs").onclick=()=>{$("acctMenu").hidden=true;pushPrefsDialog()};
+$("m-viewas").onclick=()=>viewAsDialog();
 $("m-settings").onclick=()=>{$("acctMenu").hidden=true;state.view="settings";try{history.replaceState(null,"",location.pathname+"#settings")}catch(e){}render();window.scrollTo({top:0})};
 $("logout").onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.replace(here())};
+
+/* ================= الإصدار 46: الدخول كأي شخص (للمدير) + تنبيهات التعديل ================= */
+let REAL_ME=null,VIEWAS=null,vaQ=[],vaT=null;
+function setIdentity(me){const admin=!!me.admin,sup=!admin&&me.access==="supervisor",mgr=!admin&&me.access==="manager";
+  state.role=admin?"admin":mgr?"manager":sup?"supervisor":"staff";state.me=me.person_id;
+  state.canWrite=admin;state.canAssign=admin||sup||mgr;state.canUpdate=true;
+  state.isTransport=!!me.transport;state.srvVehicles=Array.isArray(me.vehicles)?me.vehicles:[];state.srvStores=Array.isArray(me.stores)?me.stores:[];state.myVehicles=state.srvVehicles.slice();state.myStores=state.srvStores.slice();
+  state.reqFilter=admin?"all":"in";
+  document.body.classList.toggle("staff",state.role==="staff");document.body.classList.toggle("supervisor",sup);
+  window.__hsub=mgr?"تقارير فريقك وملاحظاتك لهم — كل ملاحظة تصل نسخة منها لـ م. محمد نور عمر":sup?"متابعة مهام فريقك — أسند المهام وراسل مشرفي الأقسام الأخرى":!admin?"مهامك المسندة إليك — حدّث حالتها وأضف ملاحظاتك":undefined}
+function realName(){const m=REAL_ME&&person(REAL_ME.person_id);return m?m.name:SIGN}
+function vaBar(){let b=$("vabar");if(!VIEWAS){if(b)b.remove();document.body.classList.remove("viewas");return}
+  if(!b){b=document.createElement("div");b.id="vabar";b.setAttribute("role","status");document.body.prepend(b)}
+  b.innerHTML=`<span>👁️ تشاهد المنصة كما تظهر لـ <b>${esc(VIEWAS.name)}</b> — أي تعديل يُسجّل باسمك ويصله تنبيه</span><button type="button" id="vaOther">شخص آخر</button><button type="button" id="vaExit">خروج</button>`;
+  document.body.classList.add("viewas");$("vaExit").onclick=exitViewAs;$("vaOther").onclick=viewAsDialog}
+async function enterViewAs(pid){const p=person(pid);if(!REAL_ME||!REAL_ME.admin||!p)return;
+  const {data,error}=await sb.rpc("admin_view_as",{p_person:pid});if(error||!data){toast("تعذر الدخول: "+((error&&error.message)||""));return}
+  await vaFlush();VIEWAS={pid,name:p.name};setIdentity(data);
+  state.sel=state.role==="staff"?pid:"";state.view=(myTabs().filter(t=>t!=="settings")[0])||"send";state.filter&&(state.filter="all");
+  vaBar();render();window.scrollTo({top:0});toast("أنت الآن في حساب "+p.name)}
+async function exitViewAs(){await vaFlush();const n=VIEWAS&&VIEWAS.name;VIEWAS=null;setIdentity(REAL_ME);state.sel="";state.view="dash";vaBar();render();window.scrollTo({top:0});if(n)toast("خرجت من حساب "+n)}
+function viewAsDialog(){if(!REAL_ME||!REAL_ME.admin)return;$("acctMenu").hidden=true;
+  const ov=document.createElement("div");ov.className="rsn-ov";
+  const list=q=>state.people.filter(p=>p.id!==REAL_ME.person_id&&!p.selfReg&&(!q||(p.name+" "+titleOf(p)).includes(q))).sort((a,b)=>(b._linked?1:0)-(a._linked?1:0));
+  const rows=q=>list(q).map(p=>`<button type="button" class="vapick" data-pid="${esc(p.id)}"><b>${esc(p.name)}</b><span>${esc(titleOf(p))}${p._linked?"":" · لم يفعّل حسابه"}</span></button>`).join("")||`<div class="hint">لا توجد نتائج.</div>`;
+  ov.innerHTML=`<div class="rsn" role="dialog" aria-modal="true" aria-label="الدخول كأي شخص"><h3>👁️ الدخول كأي شخص</h3><div class="hint">تشوف المنصة بصفحاته وصلاحياته كما تظهر عنده. أي تعديل تسويه يُسجّل باسمك ويوصله تنبيه داخل المنصة وعلى جواله.</div><input type="search" id="vaQ" placeholder="ابحث بالاسم أو المسمى" aria-label="بحث"><div class="valist" id="vaList">${rows("")}</div><div class="acts"><button class="linkbtn mute" type="button" data-no>إغلاق</button></div></div>`;
+  document.body.appendChild(ov);const q=ov.querySelector("#vaQ");q.focus();
+  q.oninput=()=>{ov.querySelector("#vaList").innerHTML=rows(q.value.trim())};
+  ov.onclick=e=>{if(e.target===ov||e.target.closest("[data-no]")){ov.remove();return}const b=e.target.closest("[data-pid]");if(b){ov.remove();enterViewAs(b.dataset.pid)}}}
+const VA_LBL={people:"بيانات الموظفين",items:"مهمة",requests:"طلب",comments:"ملاحظة",purchases:"طلب شراء",transreqs:"طلب نقل",trips:"رحلة",loans:"طلب مستودع",stock:"صنف مستودع",routine:"عمل دوري",events:"طلب مناسبة",safety:"الأمن والسلامة",files:"ملف",groups:"مجموعة",roles:"مسمى وظيفي",reqtypes:"نوع طلب",vehicles:"مركبة",riders:"راكب",warehouses:"مستودع"};
+function vaFix(d){if(!VIEWAS||!d||typeof d!=="object")return d;const o={...d};
+  for(const k of Object.keys(o)){if(/(By|ById|byId|authorId)$/.test(k)&&o[k]===VIEWAS.pid)o[k]=REAL_ME.person_id;if(/(ByName|authorName)$/.test(k)&&o[k]===VIEWAS.name)o[k]=realName()}return o}
+function vaNote(c,id,op,d){if(!VIEWAS)return;const coll=Object.keys(TABLES).find(k=>k===c)||c;
+  const lists={items:state.items,requests:state.requests,purchases:state.purchases,events:state.events,routine:state.routine,loans:state.loans,transreqs:state.transReqs,safety:state.safety,people:state.people};
+  const cur=(lists[coll]||[]).find(x=>x&&x.id===id)||{};const t=(d&&(d.title||d.text||d.name||d.purpose))||cur.title||cur.text||cur.name||cur.purpose||"";
+  vaQ.push({pid:VIEWAS.pid,txt:(op==="delete"?"حذف ":op==="add"?"أضاف ":"عدّل ")+(VA_LBL[coll]||"بيانات")+(t?" «"+String(t).slice(0,60)+"»":""),view:state.view});
+  clearTimeout(vaT);vaT=setTimeout(vaFlush,2500)}
+async function vaFlush(){clearTimeout(vaT);if(!vaQ.length)return;const by={};vaQ.forEach(x=>{(by[x.pid]=by[x.pid]||[]).push(x)});vaQ=[];
+  for(const [pid,arr] of Object.entries(by)){const u=[...new Set(arr.map(x=>x.txt))];
+    try{await sb.rpc("admin_notify_edit",{p_person:pid,p_title:"✏️ تعديل من "+realName(),p_body:u.slice(0,5).join(" · ")+(u.length>5?" · و"+(u.length-5)+" أخرى":""),p_url:"./#"+(arr[arr.length-1].view||"")})}catch(e){}}}
+async function checkNotices(){if(!sb||VIEWAS||!state.me)return;let L=[];try{const {data}=await sb.rpc("my_notices");L=Array.isArray(data)?data:[]}catch(e){return}
+  if(!L.length||document.querySelector(".ntc-ov"))return;
+  const ov=document.createElement("div");ov.className="rsn-ov ntc-ov";
+  ov.innerHTML=`<div class="rsn" role="dialog" aria-modal="true" aria-label="تنبيهات"><h3>🔔 تنبيهات جديدة</h3>${L.map(n=>`<div class="ntc"><b>${esc(n.title)}</b><div>${esc(n.body||"")}</div><span class="hint">${esc(new Date(n.at).toLocaleString("ar-SA-u-nu-latn",{dateStyle:"medium",timeStyle:"short"}))}</span></div>`).join("")}<div class="acts"><button class="btn sm" type="button" data-ok>تم، اطّلعت</button></div></div>`;
+  document.body.appendChild(ov);ov.querySelector("[data-ok]").onclick=async()=>{ov.remove();try{await sb.rpc("notices_mark_read",{p_ids:L.map(n=>n.id)})}catch(e){}}}
+setInterval(()=>{if(document.visibilityState==="visible")checkNotices()},60000);
 
 let started=false;
 async function startApp(user){
@@ -4120,19 +4168,13 @@ async function startApp(user){
   $("auth").hidden=true;$("app").hidden=false;$("me-email").textContent=showId(user.email);
   let me={admin:false,person_id:null,access:"staff"};
   try{const {data,error}=await sb.rpc("whoami");if(!error&&data)me=data}catch(e){}
-  const admin=!!me.admin,sup=!admin&&me.access==="supervisor",mgr=!admin&&me.access==="manager";
-  state.role=admin?"admin":mgr?"manager":sup?"supervisor":"staff";state.me=me.person_id;
-  state.canWrite=admin;state.canAssign=admin||sup||mgr;state.canUpdate=true;
-  state.isTransport=!!me.transport;state.srvVehicles=Array.isArray(me.vehicles)?me.vehicles:[];state.srvStores=Array.isArray(me.stores)?me.stores:[];state.myVehicles=state.srvVehicles.slice();state.myStores=state.srvStores.slice();
+  REAL_ME=me;const admin=!!me.admin,sup=!admin&&me.access==="supervisor",mgr=!admin&&me.access==="manager";
+  setIdentity(me);
   try{state.lastSeen=+localStorage.getItem("manar-seen")||0}catch(e){}state.feedSeenAt=state.lastSeen;
   state.reqFilter=admin?"all":"in";
   {const hv=(location.hash||"").slice(1).split("/")[0];if(["send","tasks","requests","purchases","dash","feed","transport","stores","buffets","settings","routine","events","safety"].includes(hv))applyHash(true);else if(admin)state.view="dash";}
-  setTimeout(()=>pushEnsure(),1500);
-  document.body.classList.toggle("staff",state.role==="staff");
-  document.body.classList.toggle("supervisor",sup);
-  if(mgr)window.__hsub="تقارير فريقك وملاحظاتك لهم — كل ملاحظة تصل نسخة منها لـ م. محمد نور عمر";
-  else if(sup)window.__hsub="متابعة مهام فريقك — أسند المهام وراسل مشرفي الأقسام الأخرى";
-  else if(!admin)window.__hsub="مهامك المسندة إليك — حدّث حالتها وأضف ملاحظاتك";
+  setTimeout(()=>pushEnsure(),1500);setTimeout(()=>checkNotices(),2500);
+
   if(!admin&&!me.person_id){wireSelfReg(user.email)}
   try{const z=+localStorage.getItem("manar-pgsize");if([10,15,25].includes(z))state.pgSize=z}catch(e){}
   db=makeDb();loadUnits().then(()=>safeRender());
