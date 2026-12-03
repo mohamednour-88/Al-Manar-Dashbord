@@ -79,7 +79,7 @@ input{font:inherit;font-size:17px;width:100%;min-height:52px;border-radius:14px;
 .code{font-family:Tajawal;font-weight:800;font-size:72px;letter-spacing:10px;color:var(--gd2);direction:ltr;text-align:center;line-height:1}
 #hmap .z{font-size:16px;padding:16px 6px}#hmap .z small{font-size:13px}
 #qr{background:#fff;padding:10px;border-radius:16px;width:max-content;margin:12px auto}
-.plist{list-style:none;margin:0;padding:0;columns:2;column-gap:16px}.plist li{padding:6px 0;border-bottom:1px dashed var(--ln);break-inside:avoid;font-size:15px}.plist small{color:var(--mut)}
+.plist{list-style:none;margin:0;padding:0;columns:2;column-gap:16px}.plist li{padding:6px 0;border-bottom:1px dashed var(--ln);break-inside:avoid;font-size:15px}.plist small{color:var(--mut)}.pc{display:inline-flex;gap:4px;margin-inline-start:6px;vertical-align:middle}.pc button{width:auto;min-height:30px;padding:2px 9px;font-size:13px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--ln)}.pc button.k{color:#ff9b9b}.pm{list-style:none;margin:0;padding:0}.pm li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--ln);font-size:14px}.pm li small{color:var(--mut)}
 @media(max-width:600px){.plist{columns:1}.code{font-size:56px}}
 </style></head><body>
 <div id="sJoin" class="wrap hide">
@@ -176,7 +176,7 @@ function summary(v,me){const lz=litCount(v),az=actZones(v),p=lz/az,lv=p>=.85?'go
   if(rank===1)bd.push('🏆 الأكثر تعاوناً');if(m.find)bd.push('🔍 وسام المبادرة');if(m.rescue)bd.push('🎲 منقذ الموقف');if(fast&&fast.by===me)bd.push('⚡ أسرع مساندة');if(m.give&&!m.wrong&&!m.late)bd.push('🧠 العقل المدبّر');if(m.joins)bd.push('🌉 جسر الأزمات');
   meHTML=`<div class="card" style="text-align:center"><div class="lbl">${esc(m.name)} · ترتيبك ${rank} من ${pl.length} · ${m.score} نقطة${m.late?` · تأخر ${m.late}`:''}</div>${bd.length?bd.map(b=>`<span class="badge">${b}</span>`).join(''):'<p style="margin:4px 0 0;color:var(--mut)">في الجولة القادمة: بادر أسرع، وابحث عن البطاقات المفقودة!</p>'}</div>`}
  const msg=MSG[lv][(v.code.charCodeAt(0)+v.code.charCodeAt(3))%3];
- return `<div class="end"><div class="med">${{gold:'🥇',silver:'🥈',bronze:'🥉'}[lv]}</div><h1 style="font-size:38px;color:var(--gd2);margin-top:6px">${{gold:'ميدالية الفريق الذهبية',silver:'ميدالية فضية',bronze:'ميدالية برونزية'}[lv]}</h1><p style="color:var(--mut);margin:6px 0 0">${left>0?`فُتحت الأبواب قبل الموعد بـ ${left} ثانية`:'انتهى الوقت وفُتحت الأبواب'}${v.crn?` · أزمات تجاوزها الفريق: ${v.crok||0} من ${v.crn}`:''}</p>
+ return `<div class="end"><div class="med">${{gold:'🥇',silver:'🥈',bronze:'🥉'}[lv]}</div><h1 style="font-size:38px;color:var(--gd2);margin-top:6px">${{gold:'ميدالية الفريق الذهبية',silver:'ميدالية فضية',bronze:'ميدالية برونزية'}[lv]}</h1><p style="color:var(--mut);margin:6px 0 0">${v.autoend?'🎉 أنجز الفريق جميع المهام · ':''}${left>0?`فُتحت الأبواب قبل الموعد بـ ${left} ثانية`:'انتهى الوقت وفُتحت الأبواب'}${v.crn?` · أزمات تجاوزها الفريق: ${v.crok||0} من ${v.crn}`:''}</p>
  <div class="stats"><div><b>${lz}/${az}</b>مناطق مضاءة</div><div><b>${D.length}</b>مساندات</div><div><b>${v.team}</b>طاقة الفريق</div></div>
  <div class="card" style="text-align:right"><div class="lbl">أثر التعاون وسرعة الإنجاز</div><div class="imp">${imp.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('')}</div></div>
  <div class="card" style="text-align:right"><div class="lbl">🏆 لوحة الأكثر تعاوناً</div><ol class="lb">${lbHTML(v,99,me)}</ol></div>${meHTML}
