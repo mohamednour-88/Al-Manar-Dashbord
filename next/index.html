@@ -4204,13 +4204,15 @@ function vaSecHit(gid){const sc=myScopes();if(!sc.length||!gid)return false;if(s
 function vaBlds(){const sc=myScopes();return Object.keys(BLD_SEC).filter(b=>sc.includes("all")||BLD_SEC[b].some(vaSecHit))}
 function vaMgr(){return state.role==="manager"||state.role==="supervisor"}
 function vaTeam(pid){if(!pid)return false;if(pid===state.me)return true;if(!vaMgr())return false;const g=(person(state.me)||{}).groups||[];const p=person(pid);return !!(p&&(p.groups||[]).some(x=>g.includes(x)))}
+function vaInScope(pid){const sc=myScopes();if(!sc.length||!pid)return false;if(sc.includes("all"))return true;const p=person(pid);if(!p)return false;return (p.groups||[]).some(g=>sc.includes(g)||sc.includes((groupOf(g)||{}).parent))||sc.includes(p.homeGroup)}
 function vaFilters(){const me=state.me,ns=!myScopes().length,all=myScopes().includes("all"),bl=vaBlds(),secs=evSecs();
   const itemB={};(state.safety||[]).forEach(i=>{if(i.kind==="item")itemB[i.id]=i.building});
   return{
     purchases:x=>x.requesterId===me||isBuyer()||vaSecHit(x.groupId)||(ns&&vaTeam(x.requesterId)),
     transReqs:x=>x.requesterId===me||canTrans()||(x.vehicleId&&state.myVehicles.includes(x.vehicleId))||vaSecHit(x.groupId)||(ns&&vaTeam(x.requesterId)),
     loans:x=>x.requesterId===me||state.myStores.includes(x.warehouseId)||vaSecHit(x.groupId)||(ns&&vaTeam(x.requesterId)),
-    events:x=>x.requesterId===me||x.coordId===me||evSeeAll()||secs.includes(x.section)||(ns&&vaMgr()),
+    items:x=>x.personId===me||vaTeam(x.personId)||vaInScope(x.personId),
+    events:x=>all||x.requesterId===me||x.coordId===me||evSeeAll()||secs.includes(x.section)||(ns&&vaMgr()),
     safety:x=>all||(ns&&vaMgr())||bl.includes(x.building)||bl.includes(itemB[x.itemId])}}
 const _render52=render;render=function(){if(!VIEWAS||state.role==="admin")return _render52();
   const F=vaFilters(),keep={};for(const k in F){if(Array.isArray(state[k])){keep[k]=state[k];state[k]=keep[k].filter(F[k])}}
