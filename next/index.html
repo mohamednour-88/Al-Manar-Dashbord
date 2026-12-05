@@ -2130,8 +2130,9 @@ const RKIND={workers:"مشرف عمال",guards:"مشرف حراس"};
 const RCAT_K={workers:["ترشيد الكهرباء والإنارة","النظافة","الضيافة","السلامة","الصيانة","أخرى"],guards:["الأمن والبوابات","السلامة","ترشيد الكهرباء والإنارة","أخرى"]};
 const RWT_K={workers:{fworker:"عاملة",worker:"عامل",other:"أخرى"},guards:{guard:"حارس",other:"أخرى"}};
 function rBuildings(){return [...new Set(rSites().map(s=>s.building))]}
+function scopeBldsOf(p){const sc=scopesOf(p);if(!sc.length||sc.includes("all"))return null;const hit=g=>sc.some(s=>s===g||(s==="g-girls"&&(g==="g-girls-ahli"||g==="g-girls-intl")));return Object.keys(BLD_SEC).filter(b=>BLD_SEC[b].some(hit))}
 function rScope(owner){const p=person(owner)||{};const kind=RKIND[p.rtKind]?p.rtKind:(/حراس/.test(titleOf(p))?"guards":"workers");const all=rBuildings();
-  const b=Array.isArray(p.rtBuildings)&&p.rtBuildings.length?p.rtBuildings:(kind==="guards"?all.filter(x=>/بواب/.test(x)):all);return {kind,buildings:b,set:Array.isArray(p.rtBuildings)&&p.rtBuildings.length>0}}
+  const sb=scopeBldsOf(p);const b=Array.isArray(p.rtBuildings)&&p.rtBuildings.length?p.rtBuildings:sb?all.filter(x=>sb.includes(x)):(kind==="guards"?all.filter(x=>/بواب/.test(x)):all);return {kind,buildings:b,set:Array.isArray(p.rtBuildings)&&p.rtBuildings.length>0}}
 function rSitesFor(owner){const b=rScope(owner).buildings;return rSites().filter(s=>b.includes(s.building))}
 function rCats(owner){return RCAT_K[rScope(owner).kind]}
 function rScopeView(B){if(state.role!=="admin")return;const owners=rOwners();const all=rBuildings();
