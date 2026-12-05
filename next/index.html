@@ -254,7 +254,9 @@ body.staff aside{display:none}
 .fchip:focus-visible{outline:2px solid var(--accent)}
 .fic{background:var(--accent);color:var(--on-accent);font-size:.7rem;font-weight:700;border-radius:4px;padding:2px 6px}
 .fnm{color:var(--accent);font-weight:600;text-decoration:underline;overflow-wrap:anywhere}
-.ptab{overflow-x:auto}
+.ptab{overflow:auto;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}
+.ptab table thead th{position:sticky;top:0;z-index:2;background:var(--surface);box-shadow:0 1px 0 var(--line,#ddd)}
+table.acc tbody td:first-child,table.acc thead th:first-child{position:sticky;right:0;background:var(--surface);z-index:1}table.acc thead th:first-child{z-index:3}
 .ptab table{width:100%;border-collapse:collapse;font-size:.88rem}
 .ptab th{text-align:start;font-weight:600;color:var(--muted);font-size:.78rem;border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}
 .ptab td{border-bottom:1px solid var(--line);padding:6px 8px;font-variant-numeric:tabular-nums}
@@ -486,7 +488,7 @@ function daysLate(it){return Math.round((new Date(todayStr()+"T00:00:00")-new Da
 function isLate(it){return it.status!=="done" && it.due && it.due < todayStr()}
 function isToday(it){return it.status!=="done" && it.due===todayStr()}
 /* الإصدار 42: التحقق من وجود إصدار أحدث وتحديث الصفحة تلقائياً */
-const APP_VER="50";
+const APP_VER="51";
 async function checkUpdate(force){const now=Date.now();if(!force&&checkUpdate._t&&now-checkUpdate._t<180000)return;checkUpdate._t=now;
   try{const base=location.pathname.replace(/[^/]*$/,"");const t=await fetch(base+"index.html?u="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/const APP_VER="(\d+)"/);if(!m||Number(m[1])<=Number(APP_VER))return;
     const v=m[1];let tried="";try{tried=sessionStorage.getItem("manar-upd")||""}catch(e){}
@@ -2136,8 +2138,10 @@ function rScopeView(B){if(state.role!=="admin")return;const owners=rOwners();con
 function rSite(id){return state.routine.find(x=>x.id===id)}
 function rSiteName(s){return s?(s.building?s.building+" — ":"")+s.name:""}
 /* الإصدار 39: القائمة فيها فقط من عنده أعمال دورية (مثل درة)، والمشرفة على القسم (مثل سهيلة) تشوف أعمالهم كدور إشرافي */
+/* الإصدار 51: كل مشرف يشوف أعماله فقط، ومن يحددهم المدير له للمتابعة (rtFollow) */
+function rFollow(p){const m=p||person(state.me)||{};return Array.isArray(m.rtFollow)?m.rtFollow.filter(Boolean):[]}
 function rOwners(){const duty=new Set(state.routine.filter(x=>x.kind==="duty"&&x.ownerId).map(x=>x.ownerId));
-  if(state.role!=="admin"){const out=[];if(state.me&&(duty.has(state.me)||!duty.size))out.push(state.me);state.people.forEach(p=>{if(p.id!==state.me&&duty.has(p.id))out.push(p.id)});if(!out.length&&state.me)out.push(state.me);return out}
+  if(state.role!=="admin"){const out=[];const fl=rFollow();if(state.me&&(duty.has(state.me)||!fl.length))out.push(state.me);fl.forEach(id=>{if(id!==state.me&&person(id)&&!out.includes(id))out.push(id)});if(!out.length&&state.me)out.push(state.me);return out}
   return state.people.filter(p=>duty.has(p.id)).map(p=>p.id)}
 function rCanEdit(owner){return state.role==="admin"||owner===state.me}
 function rDueOn(d,dateStr){const dt=new Date(dateStr+"T12:00:00");const dow=dt.getDay();
@@ -2162,13 +2166,14 @@ function renderRoutine(){
   if(owner&&rScope(owner).kind==="guards")subs.splice(3,0,["shift","جدول المناوبة"]);
   if(admin)subs.push(["sites","المواقع"]);
   if(!subs.some(s=>s[0]===state.rTab))state.rTab="today";
-  const sel=(admin||owners.length>1)?`<label class="st-wrap">${admin?"المشرف":"الأعمال"}<select id="rOwnSel">${admin?`<option value="" ${owner===""?"selected":""}>الملخص — كل المشرفين</option>`:""}${owners.map(id=>{const p=person(id);return `<option value="${esc(id)}" ${owner===id?"selected":""}>${esc(p?p.name:id)}${id!==state.me&&!admin?" (إشراف)":""}</option>`}).join("")}</select></label>`:"";
+  const sel=!admin?((owners.length>1||owners[0]!==state.me)?`<div class="filters" role="group" aria-label="الأعمال">${owners.map(id=>{const p=person(id);return `<button type="button" class="chip" data-rown="${esc(id)}" aria-pressed="${owner===id}">${id===state.me?"أعمالي — "+esc(p?p.name:""):"متابعة: "+esc(p?p.name:id)}</button>`}).join("")}</div>`:""):(admin||owners.length>1)?`<label class="st-wrap">${admin?"المشرف":"الأعمال"}<select id="rOwnSel">${admin?`<option value="" ${owner===""?"selected":""}>الملخص — كل المشرفين</option>`:""}${owners.map(id=>{const p=person(id);return `<option value="${esc(id)}" ${owner===id?"selected":""}>${esc(p?p.name:id)}${id!==state.me&&!admin?" (إشراف)":""}</option>`}).join("")}</select></label>`:"";
   v.innerHTML=`<div class="phead"><div><h2>الأعمال الدورية</h2><div class="prole">${admin?"أعمال المشرفين الدورية: توزيع المسؤولين على الأدوار والبوابات، والسجل اليومي، والتقارير":"سجّل إنجاز أعمالك الدورية اليوم، ووزّع فريقك على الأدوار والبوابات"}</div></div>${sel?`<div class="filters">${sel}</div>`:""}</div>
    ${guardAlertHTML()}
    ${admin&&owner===""?`<div id="rtBody" class="panel"></div>`:`<div class="filters">${subs.map(([k,l])=>`<button type="button" class="chip" data-rtab="${k}" aria-pressed="${state.rTab===k}">${l}</button>`).join("")}</div>
    <div id="rtBody" class="panel"></div>`}`;
   wireGuardAlert(v);
   const os=v.querySelector("#rOwnSel");if(os)os.onchange=()=>{state.rOwner=os.value;state.rOpen={};render()};
+  v.querySelectorAll("[data-rown]").forEach(b=>b.onclick=()=>{state.rOwner=b.dataset.rown;state.rOpen={};render()});
   if(admin&&owner===""){rSummary(v.querySelector("#rtBody"));return}
   v.querySelectorAll("[data-rtab]").forEach(b=>b.onclick=()=>{state.rTab=b.dataset.rtab;state.confirm=null;render()});
   const B=v.querySelector("#rtBody");
@@ -2500,7 +2505,9 @@ function remindList(){
   if(canTab("events")||admin){const seeAll=evSeeAll();for(const e of state.events){if(!evOpen(e)||e.status==="postponed"||!e.date)continue;if(!(seeAll||e.requesterId===me||e.coordId===me||evPreps(e).some(p=>p.id===me)))continue;
     const st=evStartAt(e),left=st-now;const going=left<=0&&evEndAt(e)>now;if(!(going||(left>0&&left<=H24)))continue;const tm=/^\d\d:\d\d$/.test(e.from||"")?" الساعة "+e.from:"";
     out.push({kind:"evsoon",id:e.id,title:"مناسبة: "+e.title+(e.place?" — "+e.place:""),due:st,late:false,who:e.coordName||e.requesterName||"",phone:"",view:"events",txt:going?"جارية الآن"+(evEnd(e)!==e.date?" حتى "+fmtDate(evEnd(e)):""):(todayStr()===e.date?"تبدأ اليوم":"تبدأ غداً")+tm})}}
-  if(canTab("routine")){const today=todayStr();const owners=admin?[...new Set(state.routine.filter(x=>x.kind==="duty"&&!x.paused).map(x=>x.ownerId))]:[me];
+  if(canTab("routine")){const today=todayStr();const owners=admin?[...new Set(state.routine.filter(x=>x.kind==="duty"&&!x.paused).map(x=>x.ownerId))]:rOwners().filter(o=>o===me||state.routine.some(x=>x.kind==="duty"&&x.ownerId===o));
+    for(const o of owners){if(!o||!state.routine.some(x=>x.kind==="duty"&&x.ownerId===o&&!x.paused))continue;const p=person(o)||{};const sc=rScope(o);const gaps=rSitesFor(o).filter(s=>!rWorkerFor(o,s.id));
+      if(gaps.length)push("assign","asg:"+o,"استكمال توزيع "+(sc.kind==="guards"?"الحراس":"العاملات")+": "+num(gaps.length)+" موقع بدون مسؤول",atTime(today,"09:00"),p.name||"",p.phone||"","routine")}
     for(const o of owners){if(!o)continue;const p=person(o)||{};const by={};for(const r of rRows(o,today)){if(r.duty.mode==="guard3")continue;(by[r.duty.id]=by[r.duty.id]||{d:r.duty,rows:[]}).rows.push(r)}
       for(const {d,rows} of Object.values(by)){const left=rows.filter(r=>!(r.log&&(r.log.status==="done"||r.log.status==="miss"||(d.mode==="weekly5"&&r.log.status==="done")))).length;if(!left)continue;
         const due=d.mode==="weekly5"||d.freq==="weekly"?dayEnd(today):atTime(today,"13:00");push("duty",d.id+":"+o,"لم يُسجّل: "+d.title+(left<rows.length?` (${num(left)} من ${num(rows.length)})`:""),due,p.name||"",p.phone||"","routine")}}}
@@ -2770,6 +2777,16 @@ function unitsView(B){
     catch(e){toast("تعذر الحفظ — تأكد أنك شغّلت ملف upgrade-v33.sql")}};
 }
 function groupFilterOpts(sel){return `<option value="">كل الفرق</option>`+orderedGroups().map(({g,lvl})=>`<option value="${esc(g.id)}" ${sel===g.id?"selected":""}>${lvl?"— ":""}${esc(g.name)}</option>`).join("")}
+function followPicker(p){const cur=rFollow(p);const sups=[...new Set(state.routine.filter(x=>x.kind==="duty"&&x.ownerId).map(x=>x.ownerId))].filter(id=>id!==p.id&&person(id));
+  const ov=document.createElement("div");ov.className="rsn-ov";
+  ov.innerHTML=`<div class="rsn" role="dialog" aria-modal="true" aria-label="المتابعة في الأعمال الدورية"><h3>يتابع في الأعمال الدورية — ${esc(p.name)}</h3><div class="hint">يشوف أعمال من تختارهم (اطلاع ومتابعة فقط)، وتوصله تذكيرات التأخير وعدم التقييم واستكمال التوزيع لهم. لا تظهر له أسماء غيرهم.</div>
+   ${sups.length?sups.map(id=>{const s=person(id);return `<label class="sck"><input type="checkbox" data-fid="${esc(id)}" ${cur.includes(id)?"checked":""}> ${esc(s.name)} <span class="hint">${esc(titleOf(s))}</span></label>`}).join(""):`<div class="hint">لا يوجد مشرفون لهم أعمال دورية بعد.</div>`}
+   <div class="acts"><button class="btn" type="button" data-ok>حفظ</button><button class="linkbtn mute" type="button" data-no>إلغاء</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.onclick=async e=>{if(e.target===ov||e.target.closest("[data-no]")){ov.remove();return}
+    if(e.target.closest("[data-ok]")){const ids=[...ov.querySelectorAll("[data-fid]")].filter(b=>b.checked).map(b=>b.dataset.fid);ov.remove();
+      const tabs=Array.isArray(p.tabs)?p.tabs.slice():null;const patch={rtFollow:ids,updatedAt:Date.now()};if(ids.length&&tabs&&!tabs.includes("routine"))patch.tabs=tabs.concat("routine");
+      try{await db.doc("people/"+p.id).update(patch);toast(ids.length?p.name+" يتابع: "+ids.map(id=>person(id).name).join("، "):"أُلغيت متابعة "+p.name)}catch(err){toast("تعذر الحفظ")}}}}
 function scopePicker(p){const cur=scopesUI(p);const ov=document.createElement("div");ov.className="rsn-ov";
   ov.innerHTML=`<div class="rsn" role="dialog" aria-modal="true" aria-label="نطاق الاطلاع"><h3>يطّلع على — ${esc(p.name)}</h3><div class="hint">اختر قسماً أو أكثر، أو «كل الأقسام». يشوف في كل نافذة تحددها له بيانات هذه الأقسام فقط.</div>
    <label class="sck"><input type="checkbox" data-sc="all" ${cur.includes("all")?"checked":""}> <b>كل الأقسام</b></label>
@@ -2790,13 +2807,14 @@ function accessView(B){
   if(q)list=list.filter(p=>(p.name+" "+titleOf(p)).includes(q));
   B.innerHTML=`<div class="hint">الأقسام اللي ما تتأشر لشخص ما تظهر له في المنصة. وكل شخص يشوف داخل القسم بيانات فريقه فقط حسب صلاحيته: المدير يشوف كل الفرق المسجّل فيها (مثلاً مدير مجمع البنين يُسجَّل في «مجمع قسم البنين» ويُعطى صلاحية «مدير» وقسم «لوحة البيانات»، فيشوف أرقام مجمعه فقط).</div>
    <div class="filters"><select id="setGroup" style="width:auto" aria-label="الفريق">${groupFilterOpts(gsel)}</select><input type="search" id="setQ" placeholder="ابحث بالاسم أو المسمى" aria-label="بحث" value="${esc(q)}" style="max-width:260px"></div>
-   <div class="ptab"><table class="acc"><thead><tr><th>الاسم</th><th>الصلاحية</th><th>يطّلع على</th><th>يتبع قسم</th><th>تجهيز مقر المناسبات</th>${TAB_DEFS.map(([k,l])=>`<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>
+   <div class="ptab"><table class="acc"><thead><tr><th>الاسم</th><th>الصلاحية</th><th>يطّلع على</th><th>يتبع قسم</th><th>تجهيز مقر المناسبات</th><th>يتابع في الأعمال الدورية</th>${TAB_DEFS.map(([k,l])=>`<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>
    ${list.map(p=>{const t=tabsFor(p);const custom=Array.isArray(p.tabs);
      return `<tr data-pid="${esc(p.id)}"><td><b>${esc(p.name)}</b><span class="hint" style="display:block">${esc(titleOf(p))}${p._linked?"":" · لم يفعّل حسابه"}</span></td>
        <td><select data-acc aria-label="صلاحية ${esc(p.name)}">${Object.entries(ACC_TXT).map(([k,l])=>`<option value="${k}" ${(p.accessOverride||"")===k?"selected":""}>${l}${k===""?" ("+(ACC_TXT[accessOf(p)]||accessOf(p))+")":""}</option>`).join("")}</select></td>
        <td><button type="button" class="btn sm" data-vsb style="white-space:normal;max-width:200px;text-align:start" aria-label="نطاق اطلاع ${esc(p.name)}">${esc(scopesLabel(scopesUI(p)))} ▾</button></td>
        <td><select data-hg aria-label="القسم الذي يتبعه ${esc(p.name)}"><option value="">—</option>${VSCOPES.slice(2).map(([k,l])=>`<option value="${k}" ${(p.homeGroup||"")===k?"selected":""}>${l}</option>`).join("")}</select></td>
        <td><select data-evp aria-label="تجهيز مقر مناسبات ${esc(p.name)}"><option value="">—</option>${EV_SECS.map(x=>`<option ${(p.evPrep||"")===x?"selected":""}>${x}</option>`).join("")}</select></td>
+       <td>${p.access==="admin"?`<span class="hint">الكل</span>`:`<button type="button" class="btn sm ghost" data-flw style="white-space:normal;max-width:180px;text-align:start">${rFollow(p).length?esc(rFollow(p).map(id=>(person(id)||{}).name||id).join("، ")):"—"} ▾</button>`}</td>
        ${TAB_DEFS.map(([k,l])=>`<td class="ck"><input type="checkbox" data-tab="${k}" ${t.includes(k)?"checked":""} aria-label="${l} — ${esc(p.name)}"></td>`).join("")}
        <td>${custom?`<button class="linkbtn mute" type="button" data-reset>افتراضي</button>`:`<span class="hint">افتراضي</span>`}</td></tr>`}).join("")||`<tr><td colspan="16" class="hint">لا توجد نتائج.</td></tr>`}</tbody></table></div>
    <div class="hint">«إرسال طلب» يظهر للجميع. «افتراضي» يعني تظهر للشخص فقط الأقسام اللي هو مسؤول عنها: مسؤول المشتريات ← المشتريات، مسؤول النقل ومشرف الباص ← الحركة والنقل، أمين المستودع ← مستودعه، أمين البوفيه ← البوفيه، ومن له مهام أو أعمال دورية ← مهامه. الباقون (مثل رواد النشاط) يشوفون «إرسال طلب» وطلباتهم فقط.<br>«يطّلع على»: المدير العام ← كل الفرع، ومديرو الأقسام ← قسمهم؛ تظهر لهم كل الأقسام ولوحة البيانات ببيانات نطاقهم فقط (اطلاع). «يتبع قسم»: لموظفي المرافق المرتبطين بقسم (مثل مشرفة العاملات) حتى تظهر طلباتهم لمدير ذلك القسم.</div>`;
@@ -2804,6 +2822,7 @@ function accessView(B){
   const qs=B.querySelector("#setQ");qs.oninput=()=>{state.setQ=qs.value;clearTimeout(accessView._t);accessView._t=setTimeout(()=>{render();const n=$("setQ");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},350)};
   B.querySelectorAll("tr[data-pid]").forEach(tr=>{const id=tr.dataset.pid;const p=person(id);
     tr.querySelector("[data-vsb]").onclick=()=>scopePicker(p);
+    const fb=tr.querySelector("[data-flw]");if(fb)fb.onclick=()=>followPicker(p);
     tr.querySelector("[data-evp]").onchange=async e=>{try{await db.doc("people/"+id).update({evPrep:e.target.value,updatedAt:Date.now()});toast(e.target.value?p.name+" تستلم طلبات مناسبات: "+e.target.value:"أُلغي تجهيز المقر لـ "+p.name)}catch(err){toast("تعذر الحفظ")}};
     tr.querySelector("[data-hg]").onchange=async e=>{try{await db.doc("people/"+id).update({homeGroup:e.target.value,updatedAt:Date.now()});toast("حُفظ القسم التابع له "+p.name)}catch(err){toast("تعذر الحفظ")}};
     tr.querySelector("[data-acc]").onchange=async e=>{try{await db.doc("people/"+id).update({accessOverride:e.target.value,updatedAt:Date.now()});toast("حُفظت صلاحية "+p.name)}catch(err){toast("تعذر الحفظ")}};
