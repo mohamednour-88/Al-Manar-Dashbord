@@ -11,8 +11,7 @@ tr.eq-full td{background:#fdecec;color:#9b1c1c}.eq-red{color:#c0262d;font-weight
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%231C5B4A%27/%3E%3Cpath d=%27M18 33l9 9 19-20%27 stroke=%27white%27 stroke-width=%277%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar.css">
 <!-- ===================== الإعداد =====================
      ضع هنا رابط مشروع Supabase والمفتاح العام (anon public)
      من: Project Settings ← API
@@ -31,8 +30,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_4KHvoUKfTJ-0J5OWmVRP-A_PPMFXpjQ";
   --fg:#16211D; --muted:#5B6964; --accent:#1C5B4A; --accent-soft:#DCEAE5; --on-accent:#FFFFFF;
   --late:#B3261E; --late-soft:#FBE4E2; --warn:#9A5B00; --warn-soft:#FBEED7; --ok:#2E6B3A; --ok-soft:#E0F0E3; --info:#2C5A8C; --info-soft:#E1EAF5;
   --wa:#1F7A4A;
-  --f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;
-  --f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --f-display:"Somar","Readex Pro",Tahoma,sans-serif;
+  --f-body:"Somar",Tahoma,"Segoe UI",sans-serif;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -483,7 +482,7 @@ function daysLate(it){return Math.round((new Date(todayStr()+"T00:00:00")-new Da
 function isLate(it){return it.status!=="done" && it.due && it.due < todayStr()}
 function isToday(it){return it.status!=="done" && it.due===todayStr()}
 /* الإصدار 42: التحقق من وجود إصدار أحدث وتحديث الصفحة تلقائياً */
-const APP_VER="47";
+const APP_VER="48";
 async function checkUpdate(force){const now=Date.now();if(!force&&checkUpdate._t&&now-checkUpdate._t<180000)return;checkUpdate._t=now;
   try{const base=location.pathname.replace(/[^/]*$/,"");const t=await fetch(base+"index.html?u="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/const APP_VER="(\d+)"/);if(!m||Number(m[1])<=Number(APP_VER))return;
     const v=m[1];let tried="";try{tried=sessionStorage.getItem("manar-upd")||""}catch(e){}
@@ -2064,8 +2063,8 @@ function shPrint(owner,keys){
   const parts=keys.map(k=>{const s=shSec(owner,k);const W=shWeek(s,owner);return W.pool.length?`<section><h2>${esc(s.name)}</h2>${shGrid(s,W,true)}</section>`:""}).filter(Boolean);
   if(!parts.length){toast("لا توجد أقسام مكتملة للطباعة");return}
   const p=person(owner);
-  const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جدول مناوبة الحراس</title><style>
-   @page{size:A4 landscape;margin:10mm}body{font-family:Arial,Tahoma,sans-serif;color:#111;font-size:10.5pt;margin:0}
+  const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جدول مناوبة الحراس</title><link rel="stylesheet" href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar.css"><style>
+   @page{size:A4 landscape;margin:10mm}body{font-family:"Somar",Tahoma,sans-serif;color:#111;font-size:10.5pt;margin:0}
    .hd{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #242482;padding-bottom:8px;margin-bottom:10px}
    .br{display:grid;color:#242482;line-height:1.2}.br b{font-size:20pt}.br span{font-size:9pt}.hd .t{text-align:left;font-size:9.5pt;color:#444}
    h1{font-size:16pt;text-align:center;margin:4px 0 8px;color:#242482}h2{font-size:13pt;color:#242482;margin:6px 0}
@@ -2079,7 +2078,7 @@ function shPrint(owner,keys){
    ${parts.join("")}
    <div class="sig"><span>مشرف الحراس: ${esc(p?p.name:"")} — التوقيع: ............</span><span>الاعتماد: م. محمد نور عمر — التوقيع: ............</span></div>
    <div class="ft">${SCHOOLS?`<img src="${SCHOOLS}" style="height:34px;display:block;margin:0 auto 6px" alt="">`:""}صدر من منصة متابعات المنار</div>
-   <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
+   <script>window.onload=()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>window.print(),400))<\/script></body></html>`;
   const w=window.open("","_blank");if(!w){toast("اسمح بالنوافذ المنبثقة للطباعة");return}
   w.document.open();w.document.write(html);w.document.close();
 }
@@ -2707,7 +2706,7 @@ async function accountsView(B){
      <td>${ph&&(!p._linked||!ok)?`<a class="linkbtn" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(p._linked?mailMsg(p):teamMsg().replace("السلام عليكم ورحمة الله وبركاته","السلام عليكم ورحمة الله وبركاته\n"+p.name))}">${p._linked?"طلب إضافة البريد":"إرسال رابط التفعيل"}</a>`:""}</td></tr>`}).join("")}</tbody></table></div></section>`;
   B.querySelector("[data-tcopy]").onclick=()=>{try{navigator.clipboard.writeText(teamLink());toast("نُسخ الرابط")}catch(e){}};
   B.querySelector("[data-qprint]").onclick=()=>{const c=B.querySelector("#qrbox canvas,#qrbox img");const src=c?(c.tagName==="CANVAS"?c.toDataURL():c.src):"";if(!src){toast("الباركود غير متاح — استخدم الرابط");return}
-    const w=window.open("","_blank");if(!w){toast("اسمح بالنوافذ المنبثقة");return}w.document.write(`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>باركود تفعيل الحسابات</title><style>body{font-family:Tahoma,sans-serif;text-align:center;padding:30px}img{width:300px;height:300px}h1{color:#242482}</style></head><body>${LOGO?`<img src="${LOGO}" style="height:70px;width:auto">`:""}<h1>منصة متابعات المنار</h1><p>امسح الباركود لتفعيل حسابك</p><img src="${src}"><p dir="ltr">${esc(teamLink())}</p><script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()};
+    const w=window.open("","_blank");if(!w){toast("اسمح بالنوافذ المنبثقة");return}w.document.write(`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>باركود تفعيل الحسابات</title><link rel="stylesheet" href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar.css"><style>body{font-family:"Somar",Tahoma,sans-serif;text-align:center;padding:30px}img{width:300px;height:300px}h1{color:#242482}</style></head><body>${LOGO?`<img src="${LOGO}" style="height:70px;width:auto">`:""}<h1>منصة متابعات المنار</h1><p>امسح الباركود لتفعيل حسابك</p><img src="${src}"><p dir="ltr">${esc(teamLink())}</p><script>onload=()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>print(),400))<\/script></body></html>`);w.document.close()};
   loadQR().then(ok=>{const q=B.querySelector("#qrbox");if(!q)return;if(ok){q.innerHTML="";new QRCode(q,{text:teamLink(),width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}else q.innerHTML='<span class="hint">تعذر تحميل الباركود — أرسل الرابط</span>'});
   const J=B.querySelector("#jrq");
   try{const {data,error}=await sb.from("join_requests").select("uid,person_id,login,status,created_at");if(error)throw error;const pend=(data||[]).filter(r=>r.status==="pending");
@@ -3797,8 +3796,8 @@ function printForm(l,kind,win){
   const showRet=!deliver&&!isIn;
   const rows=(l.rows||[]).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.unit||"")}</td><td>${showRet?(r.returnedQty||0):r.qty}</td>${showRet?`<td>${esc(r.condition||"")}</td>`:"<td></td>"}</tr>`).join("");
   const d=new Date(when||Date.now());
-  const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)} ${no}</title><style>
-   @page{size:A4;margin:14mm}body{font-family:Arial,Tahoma,sans-serif;color:#111;font-size:12pt;margin:0}
+  const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)} ${no}</title><link rel="stylesheet" href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar.css"><style>
+   @page{size:A4;margin:14mm}body{font-family:"Somar",Tahoma,sans-serif;color:#111;font-size:12pt;margin:0}
    .hd{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #242482;padding-bottom:10px;margin-bottom:14px}
    .hd img{height:58px}.br{display:grid;color:#242482;line-height:1.2}.br b{font-size:22pt;letter-spacing:.02em}.br span{font-size:10pt}.hd .t{text-align:left;font-size:10pt;color:#444}
    h1{font-size:17pt;text-align:center;margin:6px 0 14px;color:#242482}
@@ -3819,7 +3818,7 @@ function printForm(l,kind,win){
    <div class="sig"><div><p><b>${esc(p1[0])}</b></p><p>الاسم: ${esc(p1[1])||'<span class="line"></span>'}</p><p>التوقيع: <span class="line"></span></p></div>
     <div><p><b>${esc(p2[0])}</b></p><p>الاسم: ${esc(p2[1])||'<span class="line"></span>'}</p><p>التوقيع: <span class="line"></span></p></div></div>
    <div class="ft">${SCHOOLS?`<img src="${SCHOOLS}" style="height:34px;display:block;margin:0 auto 6px" alt="">`:""}صدر من منصة متابعات المنار — ${no}</div>
-   <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
+   <script>window.onload=()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>window.print(),400))<\/script></body></html>`;
   const w2=win||window.open("","_blank");if(!w2){toast("اسمح بالنوافذ المنبثقة لطباعة النموذج");return}
   w2.document.open();w2.document.write(html);w2.document.close();
 }
@@ -3963,8 +3962,8 @@ function openReport(keys,per,from,to){const U=unitDefs().filter(u=>keys.includes
     <h3>نسبة الإنجاز حسب الوحدة</h3><div class="hb">${rows.map(([u,s])=>`<div class="hbr"><span>${esc(u.label)}</span><span class="hbt"><span style="width:${s.rate||0}%;background:${(MODC[u.k]||MODC[u.mod])||"#2F6B57"}"></span></span><b>${s.rate==null?"—":num(s.rate)+"%"}</b></div>`).join("")}</div></section>`:"";
   const title=multi?"التقرير الشامل":"تقرير "+U[0].label;
   const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)} — ${esc(r.label)}</title>
-   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mada:wght@400;500;700&display=swap">
-   <style>@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:"SF Mada","Mada",Tahoma,sans-serif;color:#1d2328;font-size:11pt;margin:0;line-height:1.55}
+   <link rel="stylesheet" href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar.css">
+   <style>@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:"Somar",Tahoma,sans-serif;color:#1d2328;font-size:11pt;margin:0;line-height:1.55}
    .hd{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #242482;padding-bottom:8px;margin-bottom:12px}.hd img{height:54px}.hd .t{text-align:left;font-size:9.5pt;color:#444;line-height:1.5}
    h1{font-size:17pt;margin:4px 0 2px;color:#242482;text-align:center}.per{text-align:center;color:#555;margin-bottom:14px;font-size:10pt}
    h2{font-size:13pt;margin:0 0 8px;border-inline-start:5px solid #242482;padding-inline-start:8px}h3{font-size:10.5pt;margin:12px 0 6px;color:#333}
