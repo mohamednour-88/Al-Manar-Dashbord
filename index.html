@@ -488,7 +488,7 @@ function daysLate(it){return Math.round((new Date(todayStr()+"T00:00:00")-new Da
 function isLate(it){return it.status!=="done" && it.due && it.due < todayStr()}
 function isToday(it){return it.status!=="done" && it.due===todayStr()}
 /* الإصدار 42: التحقق من وجود إصدار أحدث وتحديث الصفحة تلقائياً */
-const APP_VER="52";
+const APP_VER="53";
 async function checkUpdate(force){const now=Date.now();if(!force&&checkUpdate._t&&now-checkUpdate._t<180000)return;checkUpdate._t=now;
   try{const base=location.pathname.replace(/[^/]*$/,"");const t=await fetch(base+"index.html?u="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/const APP_VER="(\d+)"/);if(!m||Number(m[1])<=Number(APP_VER))return;
     const v=m[1];let tried="";try{tried=sessionStorage.getItem("manar-upd")||""}catch(e){}
@@ -1737,12 +1737,12 @@ const EV_LEAD="رائد نشاط",EV_ADM="إداري";
 function evOpen(e){return !["done","cancelled","rejected"].includes(e.status)}
 /* الإصدار 24: الاطلاع على كل طلبات المناسبات لأشخاص محددين فقط (evAll) */
 function evSeeAll(){if(state.role==="admin")return true;const m=person(state.me);return !!(m&&m.evAll)}
-function evVisible(list){if(evSeeAll())return list;const me=state.me||"__";const ss=evSecs();return list.filter(e=>e.requesterId===me||e.coordId===me||ss.includes(e.section))}
+function evVisible(list){if(evSeeAll()||myScopes().includes("all")||(!myScopes().length&&vaMgr()))return list;const me=state.me||"__";const ss=evSecs();return list.filter(e=>e.requesterId===me||e.coordId===me||ss.includes(e.section))}
 function evCanRoute(){return state.role==="admin"||((state.role==="supervisor"||state.role==="manager")&&evSeeAll())}
 function evCoords(){return state.people.filter(p=>!p.selfReg&&(p.evPrep||(p.groups||[]).includes("g-facilities")||["supervisor","manager"].includes(accessOf(p))))}
 /* الإصدار 42: مشرفة العاملات تستلم طلبات مناسبات قسمها لتجهيز المقر، والاطلاع حسب نطاق القسم */
 function evPreps(e){return state.people.filter(p=>p.evPrep&&p.evPrep===e.section)}
-const SCOPE_EV={"g-boys":["قسم البنين"],"g-girls":["المنار 1 — قسم البنات","العالمي"],"g-girls-ahli":["المنار 1 — قسم البنات"],"g-girls-intl":["العالمي"],"g-kg":["المنار 2 — قسم البنات"]};
+const SCOPE_EV={"g-admin":["الإدارة"],"g-boys":["قسم البنين"],"g-girls":["المنار 1 — قسم البنات","العالمي"],"g-girls-ahli":["المنار 1 — قسم البنات"],"g-girls-intl":["العالمي"],"g-kg":["المنار 2 — قسم البنات"]};
 function evSecs(){const m=person(state.me)||{};const out=[];const sc=myScope();if(sc&&sc!=="all")myScopes().forEach(k=>out.push(...(SCOPE_EV[k]||[])));if(m.evPrep)out.push(m.evPrep);return [...new Set(out)]}
 function scopeHit(x){const sc=myScope();if(!sc||sc==="all")return true;const ids=[].concat(...myScopes().map(groupIds));if(x.groupId&&ids.includes(x.groupId))return true;const rp=person(x.requesterId);return !!(rp&&(inGroup(rp,sc)||rp.homeGroup===sc))}
 function evGuess(name){const n=String(name||"").trim();if(!n)return{wh:"",item:""};
@@ -2130,8 +2130,9 @@ const RKIND={workers:"مشرف عمال",guards:"مشرف حراس"};
 const RCAT_K={workers:["ترشيد الكهرباء والإنارة","النظافة","الضيافة","السلامة","الصيانة","أخرى"],guards:["الأمن والبوابات","السلامة","ترشيد الكهرباء والإنارة","أخرى"]};
 const RWT_K={workers:{fworker:"عاملة",worker:"عامل",other:"أخرى"},guards:{guard:"حارس",other:"أخرى"}};
 function rBuildings(){return [...new Set(rSites().map(s=>s.building))]}
+function scopeBldsOf(p){const sc=scopesOf(p);if(!sc.length||sc.includes("all"))return null;const hit=g=>sc.some(s=>s===g||(s==="g-girls"&&(g==="g-girls-ahli"||g==="g-girls-intl")));return Object.keys(BLD_SEC).filter(b=>BLD_SEC[b].some(hit))}
 function rScope(owner){const p=person(owner)||{};const kind=RKIND[p.rtKind]?p.rtKind:(/حراس/.test(titleOf(p))?"guards":"workers");const all=rBuildings();
-  const b=Array.isArray(p.rtBuildings)&&p.rtBuildings.length?p.rtBuildings:(kind==="guards"?all.filter(x=>/بواب/.test(x)):all);return {kind,buildings:b,set:Array.isArray(p.rtBuildings)&&p.rtBuildings.length>0}}
+  const sb=scopeBldsOf(p);const b=Array.isArray(p.rtBuildings)&&p.rtBuildings.length?p.rtBuildings:sb?all.filter(x=>sb.includes(x)):(kind==="guards"?all.filter(x=>/بواب/.test(x)):all);return {kind,buildings:b,set:Array.isArray(p.rtBuildings)&&p.rtBuildings.length>0}}
 function rSitesFor(owner){const b=rScope(owner).buildings;return rSites().filter(s=>b.includes(s.building))}
 function rCats(owner){return RCAT_K[rScope(owner).kind]}
 function rScopeView(B){if(state.role!=="admin")return;const owners=rOwners();const all=rBuildings();
@@ -4198,6 +4199,25 @@ async function enterViewAs(pid){const p=person(pid);if(!REAL_ME||!REAL_ME.admin|
   state.sel=state.role==="staff"?pid:"";state.view=(myTabs().filter(t=>t!=="settings")[0])||"send";state.filter&&(state.filter="all");
   vaBar();render();window.scrollTo({top:0});toast("أنت الآن في حساب "+p.name)}
 async function exitViewAs(){await vaFlush();const n=VIEWAS&&VIEWAS.name;VIEWAS=null;setIdentity(REAL_ME);state.sel="";state.view="dash";vaBar();render();window.scrollTo({top:0});if(n)toast("خرجت من حساب "+n)}
+/* ===== الإصدار 53: «الدخول كأي شخص» يطابق صلاحيات القسم كما في الخادم ===== */
+function vaSecHit(gid){const sc=myScopes();if(!sc.length||!gid)return false;if(sc.includes("all"))return true;
+  return sc.some(s=>s===gid||(s==="g-girls"&&(gid==="g-girls-ahli"||gid==="g-girls-intl"))||(gid==="g-girls"&&(s==="g-girls-ahli"||s==="g-girls-intl")))}
+function vaBlds(){const sc=myScopes();return Object.keys(BLD_SEC).filter(b=>sc.includes("all")||BLD_SEC[b].some(vaSecHit))}
+function vaMgr(){return state.role==="manager"||state.role==="supervisor"}
+function vaTeam(pid){if(!pid)return false;if(pid===state.me)return true;if(!vaMgr())return false;const g=(person(state.me)||{}).groups||[];const p=person(pid);return !!(p&&(p.groups||[]).some(x=>g.includes(x)))}
+function vaInScope(pid){const sc=myScopes();if(!sc.length||!pid)return false;if(sc.includes("all"))return true;const p=person(pid);if(!p)return false;return (p.groups||[]).some(g=>sc.includes(g)||sc.includes((groupOf(g)||{}).parent))||sc.includes(p.homeGroup)}
+function vaFilters(){const me=state.me,ns=!myScopes().length,all=myScopes().includes("all"),bl=vaBlds(),secs=evSecs();
+  const itemB={};(state.safety||[]).forEach(i=>{if(i.kind==="item")itemB[i.id]=i.building});
+  return{
+    purchases:x=>x.requesterId===me||isBuyer()||vaSecHit(x.groupId)||(ns&&vaTeam(x.requesterId)),
+    transReqs:x=>x.requesterId===me||canTrans()||(x.vehicleId&&state.myVehicles.includes(x.vehicleId))||vaSecHit(x.groupId)||(ns&&vaTeam(x.requesterId)),
+    loans:x=>x.requesterId===me||state.myStores.includes(x.warehouseId)||vaSecHit(x.groupId)||(ns&&vaTeam(x.requesterId)),
+    items:x=>x.personId===me||vaTeam(x.personId)||vaInScope(x.personId),
+    events:x=>all||x.requesterId===me||x.coordId===me||evSeeAll()||secs.includes(x.section)||(ns&&vaMgr()),
+    safety:x=>all||(ns&&vaMgr())||bl.includes(x.building)||bl.includes(itemB[x.itemId])}}
+const _render52=render;render=function(){if(!VIEWAS||state.role==="admin")return _render52();
+  const F=vaFilters(),keep={};for(const k in F){if(Array.isArray(state[k])){keep[k]=state[k];state[k]=keep[k].filter(F[k])}}
+  try{_render52()}finally{for(const k in keep)state[k]=keep[k]}};
 function topGroupOf(p){for(const g0 of (p.groups||[])){let g=groupOf(g0);let n=0;while(g&&g.parent&&groupOf(g.parent)&&n++<5)g=groupOf(g.parent);if(g)return g}return null}
 function viewAsDialog(){if(!REAL_ME||!REAL_ME.admin)return;$("acctMenu").hidden=true;
   const ov=document.createElement("div");ov.className="rsn-ov";
