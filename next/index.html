@@ -1737,7 +1737,7 @@ const EV_LEAD="رائد نشاط",EV_ADM="إداري";
 function evOpen(e){return !["done","cancelled","rejected"].includes(e.status)}
 /* الإصدار 24: الاطلاع على كل طلبات المناسبات لأشخاص محددين فقط (evAll) */
 function evSeeAll(){if(state.role==="admin")return true;const m=person(state.me);return !!(m&&m.evAll)}
-function evVisible(list){if(evSeeAll())return list;const me=state.me||"__";const ss=evSecs();return list.filter(e=>e.requesterId===me||e.coordId===me||ss.includes(e.section))}
+function evVisible(list){if(evSeeAll()||myScopes().includes("all")||(!myScopes().length&&vaMgr()))return list;const me=state.me||"__";const ss=evSecs();return list.filter(e=>e.requesterId===me||e.coordId===me||ss.includes(e.section))}
 function evCanRoute(){return state.role==="admin"||((state.role==="supervisor"||state.role==="manager")&&evSeeAll())}
 function evCoords(){return state.people.filter(p=>!p.selfReg&&(p.evPrep||(p.groups||[]).includes("g-facilities")||["supervisor","manager"].includes(accessOf(p))))}
 /* الإصدار 42: مشرفة العاملات تستلم طلبات مناسبات قسمها لتجهيز المقر، والاطلاع حسب نطاق القسم */
