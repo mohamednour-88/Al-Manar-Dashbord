@@ -483,7 +483,7 @@ function daysLate(it){return Math.round((new Date(todayStr()+"T00:00:00")-new Da
 function isLate(it){return it.status!=="done" && it.due && it.due < todayStr()}
 function isToday(it){return it.status!=="done" && it.due===todayStr()}
 /* الإصدار 42: التحقق من وجود إصدار أحدث وتحديث الصفحة تلقائياً */
-const APP_VER="46";
+const APP_VER="47";
 async function checkUpdate(force){const now=Date.now();if(!force&&checkUpdate._t&&now-checkUpdate._t<180000)return;checkUpdate._t=now;
   try{const base=location.pathname.replace(/[^/]*$/,"");const t=await fetch(base+"index.html?u="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/const APP_VER="(\d+)"/);if(!m||Number(m[1])<=Number(APP_VER))return;
     const v=m[1];let tried="";try{tried=sessionStorage.getItem("manar-upd")||""}catch(e){}
@@ -509,7 +509,7 @@ $("today").textContent = new Date().toLocaleDateString("ar-SA-u-ca-gregory-nu-la
 
 /* ---------- task fields (add + edit) ---------- */
 /* الإصدار 44: إضافة المهام لمسؤولي الخدمات المساندة فقط، كلٌّ لمشرفيه */
-const TASK_TO={__admin:["u-716d4d9d9aad","p02","p03","p-durra-motasem","y6m8gqtamvt4oat6","kbm6v58fqhdov7id0u86","py9ivc5z0857bj31q6e8","p04"],"u-716d4d9d9aad":["p-durra-motasem"],"p02":["y6m8gqtamvt4oat6"]};
+const TASK_TO={__admin:["u-716d4d9d9aad","u-30c19446c86d","p03","p-durra-motasem","y6m8gqtamvt4oat6","kbm6v58fqhdov7id0u86","py9ivc5z0857bj31q6e8","p04"],"u-716d4d9d9aad":["p-durra-motasem"],"u-30c19446c86d":["y6m8gqtamvt4oat6"]};
 function taskTargets(){return state.role==="admin"?TASK_TO.__admin:(TASK_TO[state.me]||[])}
 function canAddTask(){return taskTargets().length>0}
 function personOpts(selId,only){if(only){const opt=p=>`<option value="${esc(p.id)}" ${p.id===selId?"selected":""}>${esc(p.name)}${p.role?" — "+esc(p.role):""}</option>`;return `<option value="">— اختر المسؤول —</option>`+only.map(id=>person(id)).filter(Boolean).map(opt).join("")}
