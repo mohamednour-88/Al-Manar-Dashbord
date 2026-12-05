@@ -488,7 +488,7 @@ function daysLate(it){return Math.round((new Date(todayStr()+"T00:00:00")-new Da
 function isLate(it){return it.status!=="done" && it.due && it.due < todayStr()}
 function isToday(it){return it.status!=="done" && it.due===todayStr()}
 /* الإصدار 42: التحقق من وجود إصدار أحدث وتحديث الصفحة تلقائياً */
-const APP_VER="51";
+const APP_VER="52";
 async function checkUpdate(force){const now=Date.now();if(!force&&checkUpdate._t&&now-checkUpdate._t<180000)return;checkUpdate._t=now;
   try{const base=location.pathname.replace(/[^/]*$/,"");const t=await fetch(base+"index.html?u="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/const APP_VER="(\d+)"/);if(!m||Number(m[1])<=Number(APP_VER))return;
     const v=m[1];let tried="";try{tried=sessionStorage.getItem("manar-upd")||""}catch(e){}
@@ -1346,6 +1346,12 @@ function renderTabs(){
 }
 
 /* ---------- المشتريات ---------- */
+/* الإصدار 52: «القسم» إلزامي في المشتريات والنقل والمستودعات */
+function mySecDefault(){const ids=myGroupIds();const s=SC_OPTS.map(x=>x[0]).find(k=>ids.includes(k));return s||""}
+function secOpts(sel){return `<option value="">— اختر القسم —</option>`+SC_OPTS.map(([k,l])=>`<option value="${k}" ${sel===k?"selected":""}>${esc(l)}</option>`).join("")}
+function secLabel(k){const o=SC_OPTS.find(x=>x[0]===k);if(o)return o[1];const g=groupOf(k);return g?g.name:""}
+/* ربط المباني بالأقسام (الأعمال الدورية والأمن والسلامة) */
+const BLD_SEC={"المنار 1 بنات":["g-girls-ahli","g-girls-intl"],"البنين":["g-boys"],"المنار 2 بنات":["g-kg"],"البوابات":["g-admin"]};
 function myGroupIds(){const m=person(state.me);return m?(m.groups||[]):[]}
 function renderPurchases(){
   const v=$("purView");if(state.view!=="purchases"){v.innerHTML="";return}
@@ -1399,7 +1405,7 @@ function newPurHTML(){
   return `<details class="newreq" ${state.newPurOpen?"open":""}><summary>+ طلب شراء جديد</summary>
    <form id="purform" class="fgrid" style="margin-top:10px" novalidate>
     <label class="full">عنوان الطلب<input id="pu-title" required value="${esc(d.title||"")}" placeholder="مثال: أدوات نظافة للمبنى أ"></label>
-    <label>القسم<select id="pu-group">${gopts}</select></label>
+    <label>القسم<select id="pu-group" required>${secOpts(d.groupId==null?mySecDefault():d.groupId)}</select></label>
     <label>مطلوب قبل (اختياري)<input id="pu-need" type="date" value="${esc(d.neededBy||"")}"></label>
     <div class="full hint" id="pu-due-hint">موعد الإنجاز: ${fmtTs(purDue(Date.now()))} — خلال 72 ساعة عمل (الطلب بعد 2:30 م يُحسب من 7:00 ص اليوم التالي، والجمعة لا تُحتسب).</div>
     <div class="full"><div class="hint" style="margin-bottom:4px">الأصناف: الصنف ← الكمية ← وحدة القياس ← المقاس أو المواصفات ← الملاحظات</div><div class="prows">${d.rows.map((r,i)=>`<div class="prow3">
@@ -1435,6 +1441,7 @@ function wireNewPur(v){
     if(!d.title.trim()){toast("اكتب عنوان الطلب");return}if(!used.length){toast("أضف صنفاً واحداً على الأقل");return}
     if(bad){toast(!bad.name.trim()?"اكتب اسم الصنف":!(Number(bad.qty)>0)?"اكتب كمية صحيحة للصنف «"+bad.name+"»":"اختر وحدة القياس للصنف «"+bad.name+"» — الوحدة إلزامية");return}
     const rows=used.map(r=>({name:r.name.trim(),qty:Number(r.qty)||0,unit:r.unit,spec:(r.spec||"").trim(),note:(r.note||"").trim(),...(PACKU.includes(r.unit)&&(r.pack||"").trim()?{pack:r.pack.trim()}:{})}));
+    if(!d.groupId){toast("اختر القسم — الطلب ما يكتمل بدونه");f.querySelector("#pu-group").focus();return}
     if(!d.category){toast("اختر بند المصروف — الطلب ما يكتمل بدونه");f.querySelector("#pu-cat").focus();return}
     const g=groupOf(d.groupId);const now=Date.now();
     const doc={requesterId:state.me||null,requesterName:myName(),groupId:d.groupId||"",groupName:g?g.name:"",title:d.title.trim(),items:rows,category:d.category,neededBy:d.neededBy||"",dueAt:purDue(now),reason:(d.reason||"").trim(),status:"new",createdAt:now,updatedAt:now,...(d.buffetId?{buffetId:d.buffetId}:{})};
@@ -3089,7 +3096,7 @@ function newTrHTML(){
    <form id="trform" class="fgrid" style="margin-top:10px">
     <label class="full">الغرض من المشوار<input id="tr-title" required value="${esc(d.title||"")}" placeholder="مثال: رحلة طلاب الصف الخامس إلى المتحف"></label>
     <label>نوع الطلب<select id="tr-type">${TRT.map(t=>`<option ${d.type===t?"selected":""}>${esc(t)}</option>`).join("")}</select></label>
-    <label>القسم<select id="tr-group">${gopts}</select></label>
+    <label>القسم<select id="tr-group" required>${secOpts(d.groupId==null?mySecDefault():d.groupId)}</select></label>
     ${f("tr-date","التاريخ",'type="date" required',d.date||todayStr())}
     ${f("tr-out","وقت الانطلاق",'type="time" required',d.timeOut)}
     ${f("tr-back","وقت العودة (اختياري)",'type="time"',d.timeBack)}
@@ -3107,7 +3114,7 @@ function wireNewTr(B){
   const sync=()=>Object.assign(d,{title:g("tr-title"),type:g("tr-type"),groupId:g("tr-group"),date:g("tr-date"),timeOut:g("tr-out"),timeBack:g("tr-back"),pax:g("tr-pax"),from:g("tr-from"),to:g("tr-to"),note:g("tr-note")});
   f.querySelectorAll("input,select,textarea").forEach(x=>x.addEventListener("input",sync));
   f.onsubmit=async e=>{e.preventDefault();sync();
-    if(!d.title.trim()){toast("اكتب الغرض من المشوار");return}if(!d.date||!d.timeOut){toast("حدّد التاريخ ووقت الانطلاق");return}if(!d.to.trim()){toast("اكتب الوجهة");return}
+    if(!d.title.trim()){toast("اكتب الغرض من المشوار");return}if(!d.groupId){toast("اختر القسم");return}if(!d.date||!d.timeOut){toast("حدّد التاريخ ووقت الانطلاق");return}if(!d.to.trim()){toast("اكتب الوجهة");return}
     const gr=groupOf(d.groupId),now=Date.now();
     const doc={requesterId:state.me||null,requesterName:myName(),groupId:d.groupId||"",groupName:gr?gr.name:"",title:d.title.trim(),type:d.type||TRT[0],date:d.date,timeOut:d.timeOut,timeBack:d.timeBack||"",pax:Number(d.pax)||0,from:(d.from||"").trim(),to:d.to.trim(),note:(d.note||"").trim(),status:"new",createdAt:now,updatedAt:now};
     const ref=db.collection("transreqs").doc();
@@ -3692,24 +3699,25 @@ function pickSummary(w){const pick=state.whPick||{};const rows=Object.entries(pi
   return rows.length?`<b>الأصناف المختارة:</b> ${rows.join("، ")}`:`<span class="hint">اكتب الكمية المطلوبة بجانب كل صنف في الجدول، ثم أكمل الطلب هنا.</span>`}
 function loanReqHTML(w){const d=state.ldDraft=state.ldDraft||{type:"loan"};
   return `<section class="dcard"><h3>طلب من ${esc(w.name)}</h3><div id="ldsum">${pickSummary(w)}</div>
-   <form id="ldform" class="fgrid"><label>نوع الطلب<select id="ld-type"><option value="loan" ${d.type==="loan"?"selected":""}>إعارة (تُرجع بعد الاستخدام)</option><option value="issue" ${d.type==="issue"?"selected":""}>صرف (مواد تُستهلك)</option></select></label>
+   <form id="ldform" class="fgrid"><label>القسم<select id="ld-group" required>${secOpts(d.groupId==null?mySecDefault():d.groupId)}</select></label><label>نوع الطلب<select id="ld-type"><option value="loan" ${d.type==="loan"?"selected":""}>إعارة (تُرجع بعد الاستخدام)</option><option value="issue" ${d.type==="issue"?"selected":""}>صرف (مواد تُستهلك)</option></select></label>
     <label>مطلوب بتاريخ<input id="ld-need" type="date" value="${esc(d.neededBy||todayStr())}"></label>
     <label ${d.type==="issue"?"hidden":""}>تاريخ الإرجاع<input id="ld-ret" type="date" value="${esc(d.returnBy||"")}"></label>
     <label class="full">الغرض<input id="ld-purpose" value="${esc(d.purpose||"")}" placeholder="مثال: حفل اليوم الوطني — المسرح"></label>
     <label class="full">أصناف غير موجودة في القائمة (اختياري) — كل صنف في سطر: الاسم، الكمية<textarea id="ld-extra" rows="2" placeholder="مثال: كيبل HDMI 10 متر، 2">${esc(d.extra||"")}</textarea><span class="hint">يراجعها أمين المستودع، وله الموافقة أو الاعتذار مع التوجيه.</span></label>
     <div class="full"><button class="btn" type="submit">إرسال الطلب لأمين المستودع</button></div></form></section>`}
 function wireLoanReq(B,w){const f=B.querySelector("#ldform");if(!f)return;const d=state.ldDraft;
-  const sync=()=>{d.type=f.querySelector("#ld-type").value;d.neededBy=f.querySelector("#ld-need").value;d.returnBy=f.querySelector("#ld-ret").value;d.purpose=f.querySelector("#ld-purpose").value;d.extra=f.querySelector("#ld-extra").value};
+  const sync=()=>{d.groupId=f.querySelector("#ld-group").value;d.type=f.querySelector("#ld-type").value;d.neededBy=f.querySelector("#ld-need").value;d.returnBy=f.querySelector("#ld-ret").value;d.purpose=f.querySelector("#ld-purpose").value;d.extra=f.querySelector("#ld-extra").value};
   f.querySelectorAll("input,select,textarea").forEach(x=>x.addEventListener("input",sync));
   f.querySelector("#ld-type").addEventListener("change",()=>{sync();render()});
   f.onsubmit=async e=>{e.preventDefault();sync();
     const rows=Object.entries(state.whPick||{}).map(([id,q])=>{const i=state.stockItems.find(x=>x.id===id);return i?{itemId:id,name:i.name,unit:i.unit||"",qty:Number(q)||0}:null}).filter(r=>r&&r.qty>0);
     (d.extra||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(ln=>{const [nm,qq]=ln.split(/[،,]/).map(x=>(x||"").trim());if(nm)rows.push({itemId:"",name:nm,unit:"",qty:Number(qq)||1,unregistered:true})});
     if(!rows.length){toast("اكتب الكمية المطلوبة بجانب الصنف في الجدول، أو اكتب الصنف غير الموجود");return}
+    if(!d.groupId){toast("اختر القسم");return}
     if(!d.purpose.trim()){toast("اكتب الغرض من الطلب");return}
     if(d.type==="loan"&&!d.returnBy){toast("حدّد تاريخ الإرجاع");return}
     const m=person(state.me);const gr=m&&(m.groups||[]).map(groupOf).filter(Boolean)[0];
-    const doc={type:d.type,warehouseId:w.id,warehouseName:w.name,requesterId:state.me||null,requesterName:myName(),groupName:gr?gr.name:"",...(techAssignee(w,gr?gr.name:"")||{}),rows,purpose:d.purpose.trim(),neededBy:d.neededBy||"",returnBy:d.type==="loan"?d.returnBy:"",status:"requested",createdAt:Date.now(),updatedAt:Date.now()};
+    const doc={type:d.type,warehouseId:w.id,warehouseName:w.name,requesterId:state.me||null,requesterName:myName(),groupId:d.groupId,secName:secLabel(d.groupId),groupName:gr?gr.name:"",...(techAssignee(w,gr?gr.name:"")||{}),rows,purpose:d.purpose.trim(),neededBy:d.neededBy||"",returnBy:d.type==="loan"?d.returnBy:"",status:"requested",createdAt:Date.now(),updatedAt:Date.now()};
     const ref=db.collection("loans").doc();
     try{await ref.set(doc);state.whPick={};state.ldDraft=null;state.whTab="loans";state.ldNotify=ref.id;state.ldStatus="open";toast("أُرسل الطلب لأمين المستودع — نبّهه على الواتساب");render()}catch(err){toast("تعذر إرسال الطلب")}};
 }
