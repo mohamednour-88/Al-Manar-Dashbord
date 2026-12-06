@@ -92,6 +92,8 @@ body.docopen{overflow:hidden}
 .dpage .dl thead th{background:#202E85;color:#fff}.dpage .n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;direction:ltr}.dpage .disc td{color:#2E6B3A}.dpage tfoot td{font-weight:600}.dpage .tot td{background:#EEF0F7;font-weight:800}
 .dpage .dnote{font-size:.85rem;color:#555;margin:6px 0}.dpage .dp{font-weight:600;margin:14px 0 4px}.dpage .dol li{margin-bottom:6px}.dpage .dol b{color:#B3261E}
 @media (max-width:600px){#docv .dpage{padding:18px 14px;font-size:12.5px}.dpage .dh img{height:44px}}
+/* html2pdf في صفحة RTL يزيح إطار الالتقاط فيقص عرض السعر — نثبّت اتجاه الإطار */
+.html2pdf__overlay{direction:ltr!important}.html2pdf__container{direction:rtl}
 @media print{body.docopen>*:not(#docv){display:none!important}#docv{position:static;padding:0;background:#fff;overflow:visible}#docv .dbar{display:none}#docv .dpage{box-shadow:none;max-width:none;padding:0}@page{size:A4;margin:14mm}}
 .price{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
 table.t{width:100%;border-collapse:collapse;font-size:.92rem}
