@@ -258,14 +258,11 @@ const DEFAULTS={vatNo:"3002197652100003",bank:{name:"البنك الأهلي ا�
   capacity:{rooms:[{n:1,t:"st",beds:10},{n:2,t:"st",beds:10},{n:3,t:"st",beds:12},{n:4,t:"st",beds:8},{n:5,t:"sup",beds:3},{n:6,t:"st",beds:10},{n:7,t:"st",beds:10},{n:8,t:"sup",beds:1},{n:9,t:"sup",beds:4}]},
   packages:[{key:"main",label:"القسم الرئيسي",rooms:[1,2,3,4,5,6,9],areas:"الصالة الرئيسية ومنطقة الألعاب والمصلى",price:{wd:1550,we:1550},active:false},
     {key:"suite",label:"الجناح المستقل",rooms:[7,8],areas:"الصالة الصغيرة",price:{wd:400,we:400},active:false}],
-  presets:[
-    {key:"trip",t:"الرحلة المدرسية",who:"للمدارس · ليلتان",nights:2,mode:"main",inc:["القسم الرئيسي بغرفه وصالاته والمصلى","4 ساعات ملاعب وساعتان مسبح","مشواران بالباص","إعاشة كاملة: 3 وجبات يومياً"],addons:{field:4,pool:2,bus:2},meals:true,hosp:false,classPerDay:0,gold:false,active:false},
-    {key:"camp",t:"المعسكر الصيفي",who:"للمعسكرات والأندية · أسبوع",nights:7,mode:"whole",inc:["المبنى كاملاً بخصم على المرافق والخدمات","10 ساعات ملاعب و6 مسبح و6 صالة رياضية","إعاشة كاملة وركن ضيافة يومي","نظافة إضافية يومين"],addons:{field:10,pool:6,gym:6,clean:2},meals:true,hosp:true,classPerDay:0,gold:true,active:false},
-    {key:"program",t:"البرنامج الإثرائي",who:"للبرامج التعليمية والدورات · 3 ليالٍ",nights:3,mode:"rooms",inc:["المبيت في الغرف التي تختارها","فصلان دراسيان يومياً ومصادر التعلم","المجلس الرئيسي بشاشة العرض للافتتاح والختام","إعاشة كاملة وركن ضيافة"],addons:{lrc:6,majlis:4},meals:true,hosp:true,classPerDay:2,gold:false,active:false}],
+  presets:[],
   checkIn:"16:00", checkOut:"14:00", minNights:1, maxNights:60, ratio:15, pricingV4:true, maxManualDisc:20,
   roomsNotice:"يقتصر حجز الغرف المحددة على الغرف والخدمات المثبتة في تأكيد الحجز، ويحق للمدرسة تأجير الغرف الأخرى لمستفيدين آخرين خلال الفترة نفسها. ولا يمنح هذا الحجز حق الاستخدام الحصري للمقر أو المناطق المشتركة.",
   wholeInc:"جميع الغرف التسع، والصالة الرئيسية مع منطقة الترفيه والمصلى، والصالة الصغيرة.",
-  wholeExtra:"المرافق (الملاعب والمسبح والصالة الرياضية ومصادر التعلم والفصول وغرفة الاجتماعات والمجلس) والنقل والخدمات الإضافية برسوم إضافية.",
+  wholeExtra:"المرافق (مصادر التعلم والفصول وغرفة الاجتماعات والمجلس) والنقل والخدمات الإضافية برسوم إضافية. أما المرافق الرياضية (المسبح والملاعب والصالة الرياضية) فتتبع المستثمر.",
   weekendNights:[4,5],
   prices:{whole:{wd:2450,we:2450,unit:"night",label:"استئجار المقر كاملاً",desc:"جميع الغرف التسع والصالتان ومنطقة الترفيه والمصلى",show:true},
     roomSt:{wd:250,we:250,unit:"night",label:"غرفة الطلاب",desc:"",show:true},roomSup:{wd:200,we:200,unit:"night",label:"غرفة المشرفين",desc:"",show:true},
@@ -273,9 +270,6 @@ const DEFAULTS={vatNo:"3002197652100003",bank:{name:"البنك الأهلي ا�
     common:{wd:250,we:250,unit:"day",label:"استخدام الصالة ومنطقة الترفيه (مشتركة)",desc:"لحجوزات الغرف المحددة، مرة واحدة لكل يوم مهما كان عدد الغرف",show:true}},
   service:{price:450,basis:"booking",label:"رسوم الخدمة"},
   addons:[
-    {key:"field",label:"الملاعب",desc:"",unit:"ساعة",price:150,group:"المرافق",show:true,active:true},
-    {key:"pool",label:"المسبح",desc:"",unit:"ساعة",price:250,group:"المرافق",show:true,active:true},
-    {key:"gym",label:"الصالة الرياضية",desc:"",unit:"ساعة",price:150,group:"المرافق",show:true,active:true},
     {key:"lrc",label:"مصادر التعلم",desc:"",unit:"ساعة",price:100,group:"المرافق",show:true,active:true},
     {key:"meet",label:"غرفة الاجتماعات",desc:"",unit:"ساعة",price:100,group:"المرافق",show:true,active:true},
     {key:"class",label:"الفصل الدراسي",desc:"",unit:"ساعة",price:null,group:"المرافق",show:true,active:true},
@@ -497,7 +491,7 @@ function vFacility(){const c=cfg(),cap=capInfo();const beds=cap.stBeds+cap.supBe
   <section class="sec" style="text-align:center"><h2>جولة مصورة في الفرع</h2><p class="muted" style="margin:0">المدخل والاستقبال الرئيسي ومرافق فرع المنار.</p><video class="tour" controls playsinline preload="metadata" poster="media/tour.jpg"><source src="media/tour.mp4" type="video/mp4">متصفحك لا يدعم عرض الفيديو.</video></section>
   <section class="sec"><h2>صور من بيت الطالب</h2><div class="gal">${[["majlis","الصالة الرئيسية",1],["majlis2","المجلس",1],["entrance","مدخل بيت الطالب",0],["billiards","منطقة الألعاب: البلياردو",0],["waiting","ركن الاستراحة",1],["coffee","ركن القهوة والضيافة",1],["ps","بلايستيشن",0],["pingpong","تنس الطاولة والفوسبول",0],["arcade","غرفة الألعاب (Arcade)",1],["lounge","صالة جلوس صغيرة",1]].map(([f,t,w])=>`<figure class="${w?"wide":""}" data-zoom="img/${f}.jpg" data-cap="${t}" tabindex="0" role="button" aria-label="عرض صورة ${t}"><img src="img/${f}.jpg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("")}</div>
   <div class="chips" style="margin-top:10px">${["بلياردو","تنس طاولة","فوسبول","هوكي هوائي","بلايستيشن","ركن قهوة"].map(x=>`<span class="chip">${x}</span>`).join("")}</div><p class="muted" style="margin:6px 0 0;font-size:.85rem">ألعاب منطقة الترفيه وركن القهوة متاحة للنزلاء ضمن الإقامة.</p></section>
-    <section class="sec"><h2>مرافق المبنى المتاحة للمستأجر</h2><div class="chips">${["الملاعب","المسبح","الصالة الرياضية","مصادر التعلم","غرفة الاجتماعات","الفصل الدراسي","المجلس الرئيسي للورش واللقاءات"].map(x=>`<span class="chip">${x}</span>`).join("")}</div><p class="muted">تُحجز بالساعة مع طلب الإقامة.</p></section>
+    <section class="sec"><h2>مرافق المبنى المتاحة للمستأجر</h2><div class="chips">${["مصادر التعلم","غرفة الاجتماعات","الفصل الدراسي","المجلس الرئيسي للورش واللقاءات"].map(x=>`<span class="chip">${x}</span>`).join("")}</div><p class="muted">تُحجز بالساعة مع طلب الإقامة.</p><div class="note info">${INVESTOR_NOTE}</div></section>
   <section class="sec"><h2>الخدمات</h2><div class="grid g3">
     <div class="card"><h3>النظافة</h3><p class="muted">نظافة يومية للغرف والمرافق المشتركة ضمن رسوم الخدمة.</p></div>
     <div class="card"><h3>الحراسة</h3><p class="muted">حراسة على مدار الساعة لبوابات المجمع ضمن السعر، ومناوبات إضافية عند الحاجة.</p></div>
@@ -505,7 +499,7 @@ function vFacility(){const c=cfg(),cap=capInfo();const beds=cap.stBeds+cap.supBe
     <div class="card"><h3>الإعاشة <span class="demo">جديد</span></h3><p class="muted">ثلاث وجبات يومياً عبر مطعم متعاقد، بسعر الوجبة للشخص.</p></div>
     <div class="card"><h3>الضيافة وخدمات العمال</h3><p class="muted">خدمات الضيافة، وعامل للتحميل والتنزيل والترتيب، بسعر تحدده الإدارة حسب الطلب.</p></div></div></section>`}
 
-const INVESTOR_NOTE="المرافق الإضافية: إذا كان استخدامها عن طريق المستثمر أو في وقته فحسابها مع المستثمر مباشرة، وإذا كان عن طريق الفرع في الأوقات خارج وقت المستثمر فتُحجز وتُحاسب هنا بالأسعار أعلاه.";
+const INVESTOR_NOTE="المرافق الرياضية (المسبح والملاعب والصالة الرياضية) تتبع المستثمر، ويتم حجزها والاتفاق على أسعارها ومحاسبتها معه مباشرة، ولا تدخل ضمن حجز بيت الطالب.";
 const POOL_RULE="استخدام المسبح مشروط بوجود منقذ معتمد طوال وقت السباحة، أو بتعهد كتابي من المستأجر بتولي مسؤولية السلامة. ويتحمل الشخص الموقّع على العقد المسؤولية الكاملة عن أي حادث أو ضرر يقع أثناء استخدام المسبح، لا سمح الله.";
 function vPrices(){const c=cfg(),P=c.prices;const show=k=>P[k]&&P[k].show!==false&&PR(k)>0;
   const rowA=a=>`<tr><td>${esc(a.label)}${a.desc?`<small class="muted" style="display:block">${esc(a.desc)}</small>`:""}</td><td>${esc(a.unit)}</td><td class="price">${priced(a)?sar(a.price):"يُحدد عند الطلب"}</td></tr>`;
@@ -580,7 +574,7 @@ function vBook(){const f=S.form,c=cfg();if(S.isAdmin&&S.fullForm&&!S.sent)setTim
       </div>
       <label class="f">${dayMode(f)?"نوع اللقاء":"الغرض من الإقامة"}<input type="text" id="purpose" value="${esc(f.purpose)}" placeholder="مثال: معسكر تدريبي، مسابقة، رحلة مدرسية"></label>
       <label class="f">ملاحظات <small>اختياري</small><textarea id="notes">${esc(f.notes)}</textarea></label>
-      <label class="check"><input type="checkbox" id="agree" ${f.agree?"checked":""}><span>اطلعت على <a href="#policies">الشروط والسياسات</a> وأوافق عليها، ومنها سياسة الإلغاء والتأمين المسترد، و<b style="color:var(--bad,#C0392B)">شرط السلامة في المسبح ومسؤولية الموقّع على العقد</b>.</span></label>
+      <label class="check"><input type="checkbox" id="agree" ${f.agree?"checked":""}><span>اطلعت على <a href="#policies">الشروط والسياسات</a> وأوافق عليها، ومنها سياسة الإلغاء والتأمين المسترد، ومسؤولية الموقّع على العقد.</span></label>
     </fieldset>
    </div>
    <aside class="summary card" aria-live="polite"><div class="lbl">عرض السعر التقديري (يُعتمد من الخادم عند الإرسال)</div>
@@ -667,7 +661,7 @@ function vBookSimple(){const f=S.form,c=cfg();
      <div class="errs" id="errs">${errsHTML(v)}</div>
      <button class="btn" type="submit" id="send" style="width:100%;margin-top:10px" ${S.online?"":"disabled"}>${S.editId?"حفظ التعديل وتحديث عرض السعر":"حفظ وإصدار عرض السعر"}</button></fieldset>`:`<fieldset><legend>الشروط والسياسات</legend>
      <div class="polbox">${vPolicies().replace(/^\s*<div class="grid">[\s\S]*?<\/h2><\/div>/,"")}</div>
-     <label class="check"><input type="checkbox" id="agree" ${f.agree?"checked":""}><span>قرأت الشروط والسياسات وأوافق عليها، ومنها سياسة الإلغاء والتأمين المسترد، و<b style="color:var(--bad,#C0392B)">شرط السلامة في المسبح ومسؤولية الموقّع على العقد</b>.</span></label>
+     <label class="check"><input type="checkbox" id="agree" ${f.agree?"checked":""}><span>قرأت الشروط والسياسات وأوافق عليها، ومنها سياسة الإلغاء والتأمين المسترد، ومسؤولية الموقّع على العقد.</span></label>
      <div class="errs" id="errs">${errsHTML(v)}</div>
      <button class="btn" type="submit" id="send" style="width:100%;margin-top:10px" ${S.online?"":"disabled"}>موافق، أرسل طلب الحجز</button>
      <p class="muted" style="font-size:.8rem;margin:8px 0 0">يُعد الطلب مبدئياً حتى تعتمده الإدارة ويُدفع العربون.</p></fieldset>`}
@@ -768,7 +762,7 @@ function shortQuoteMsg(b){const q=b.quote||{},c=cfg(),f=b.form||{},bk=c.bank||{}
   else L.push("","*نرجو مراجعة العرض وتأكيد الحجز على هذا الرقم.*");
   L.push("",c.contact.name);return L.join("\n")}
 /* ===================== طلب عرض السعر (الرابط العام) ===================== */
-const REQ_SVC=[["bus","النقل بالباص مع السائق"],["pickup","النقل بالوانيت مع السائق"],["buffet","عامل بوفيه (قهوة وشاي وضيافة)"],["gym","الصالة الرياضية"],["field","الملعب الخارجي"],["pool","المسبح"],["lrc","مصادر التعلم"],["meet","غرفة الاجتماعات"]];
+const REQ_SVC=[["bus","النقل بالباص مع السائق"],["pickup","النقل بالوانيت مع السائق"],["buffet","عامل بوفيه (قهوة وشاي وضيافة)"],["lrc","مصادر التعلم"],["meet","غرفة الاجتماعات"]];
 const REQ_SRC=[["client","عميل سابق أو توصية","اسم العميل أو الشخص (اختياري)"],["social","وسائل التواصل الاجتماعي","أي منصة؟ سناب، تيك توك، إكس، انستقرام…"],["branch","فرع من فروع الأندلس","أي فرع؟"],["staff","من منسوبي شركة الأندلس","اسم الموظف (اختياري)"],["tourism","هيئة السياحة",""],["web","البحث في الإنترنت أو خرائط قوقل",""],["other","أخرى","اذكرها"]];
 const svcName=k=>(REQ_SVC.find(x=>x[0]===k)||[k,k])[1];const srcName=k=>(REQ_SRC.find(x=>x[0]===k)||[k,k])[1];
 const tm12=t=>{const [h,m]=String(t||"").split(":").map(Number);if(isNaN(h))return t||"";return `${h%12||12}:${String(m||0).padStart(2,"0")} ${h<12?"ص":"م"}`};
@@ -909,7 +903,7 @@ const pubUrl=()=>location.origin+location.pathname;
 function introMsg(){const c=cfg();return ["السلام عليكم ورحمة الله وبركاته","","يسعدنا اهتمامكم بـ *بيت الطالب الأندلسي* – شركة الأندلس التعليمية، فرع المنار.","مقر متكامل لاستضافة المعسكرات والرحلات المدرسية والبرامج والمسابقات، داخل مجمع مدارس الأندلس بفرع المنار.","",
   "*المقر:*","• الطاقة الاستيعابية 68 شخصاً","• 9 غرف مبيت: 6 للطلاب (60 سريراً) و3 للمشرفين (8 أسرّة)","• دورات مياه للطلاب وأخرى للمشرفين","• الصالة الرئيسية مع منطقة الترفيه والمصلى، والصالة الصغيرة، والمجلس الرئيسي مع شاشة عرض","• منطقة ألعاب: بلياردو، تنس طاولة، فوسبول، هوكي هوائي، بلايستيشن","• ركن القهوة والاستراحة","• الحراسة والنظافة","",
   "*مواعيد الإقامة:* الدخول الساعة 4:00 م، والخروج الساعة 2:00 م","",
-  "*خدمات إضافية مع تأجير المقر* (كل خدمة مدفوعة بشكل مستقل وتُسعّر في عرض السعر بعد اختيارها):","النقل بالباص أو الوانيت مع السائق، عامل بوفيه (قهوة وشاي وضيافة)، الصالة الرياضية، الملعب الخارجي، المسبح، مصادر التعلم، غرفة الاجتماعات","",
+  "*خدمات إضافية مع تأجير المقر* (كل خدمة مدفوعة بشكل مستقل وتُسعّر في عرض السعر بعد اختيارها):","النقل بالباص أو الوانيت مع السائق، عامل بوفيه (قهوة وشاي وضيافة)، مصادر التعلم، غرفة الاجتماعات","المرافق الرياضية (المسبح والملاعب والصالة الرياضية) تتبع المستثمر ويتم التنسيق معه مباشرة.","",
   "*خطوات الحجز:* تعبئة نموذج الطلب ← استلام عرض السعر على واتساب ← سداد العربون وتأكيد الحجز","",
   `🎬 فيديو المقر: ${pubUrl()}#video`,`📝 نموذج طلب عرض السعر: ${pubUrl()}#req`,"","*نرجو تعبئة نموذج الطلب، ونرسل لكم عرض السعر بالتفاصيل على واتساب.*","",c.contact.name].join("\n")}
 async function introFile(){if(S.introF)return S.introF;const r=await fetch("intro.pdf",{cache:"no-cache"});if(!r.ok)throw new Error("intro");const b=await r.blob();return S.introF=new File([b],"بيت الطالب الأندلسي - ملف تعريفي.pdf",{type:"application/pdf"})}
@@ -1197,14 +1191,14 @@ function settingsForm(){const c=cfg(),P=c.prices;const n=(id,l,v)=>`<label class
      <label class="f">رقم الآيبان<input type="text" id="s-iban" dir="ltr" value="${esc((c.bank||{}).iban||"")}" placeholder="SA00 0000 0000 0000 0000 0000"></label>
      <label class="check" style="align-self:end"><input type="checkbox" id="s-demo" ${c.demo?"checked":""}><span>إظهار شارة «نسخة تجريبية»</span></label></div></fieldset>
    <fieldset><legend>الشروط والسياسات</legend>
-     <p class="muted" style="margin:0 0 6px;font-size:.85rem">كل قسم يبدأ بـ <b>#</b> ثم عنوانه، وكل سطر بعده بند. ابدأ السطر بـ <b>!</b> ليظهر بالأحمر. تنبيه المسبح ثابت أعلى السياسات.</p>
+     <p class="muted" style="margin:0 0 6px;font-size:.85rem">كل قسم يبدأ بـ <b>#</b> ثم عنوانه، وكل سطر بعده بند. ابدأ السطر بـ <b>!</b> ليظهر بالأحمر. تنبيه المرافق الرياضية (تتبع المستثمر) ثابت أعلى السياسات.</p>
      <textarea id="s-pol" rows="18" style="width:100%;font-family:inherit;line-height:1.7">${esc(c.policyText||defaultPolicyText())}</textarea>
      <div class="btns"><button class="btn sm ghost" type="button" id="polReset">استرجاع النص الافتراضي</button></div></fieldset>
    <div class="btns"><button class="btn" type="submit">حفظ الإعدادات</button><span class="muted" style="font-size:.85rem">تُطبّق على الطلبات الجديدة فقط.</span></div></form>`}
 
 function vPolicies(){const c=cfg();
   return `<div class="grid"><div class="lbl">تُقرأ قبل إرسال طلب الحجز ${demoTag()}</div><h2 class="big">الشروط والسياسات</h2></div>
-  <div class="card pool-rule" role="note"><h2>تنبيه مهم: السلامة في المسبح</h2><p><b>${POOL_RULE}</b></p></div>
+  <div class="note info" role="note">${INVESTOR_NOTE}</div>
   ${policyBody()}`}
 /* نص السياسات قابل للتعديل من الإعدادات: كل قسم يبدأ بـ # ثم العنوان، وكل سطر بند، والسطر الذي يبدأ بـ ! يظهر بالأحمر */
 function defaultPolicyText(){const d=document.createElement("div");d.innerHTML=defaultPolicyHTML();
@@ -1221,7 +1215,7 @@ function defaultPolicyHTML(){const c=cfg();const t12=x=>{const [h,m]=String(x||"
    <div class="card"><h2>4. الحجز والتأكيد والسداد</h2><ul><li>يُعد الطلب مبدئياً حتى تعتمده الإدارة كتابياً.</li><li>يتأكد الحجز بعد سداد عربون ${fmt(c.depositPct)}% من الإجمالي خلال 3 أيام عمل من الاعتماد، وإلا يُلغى الاعتماد.</li><li>يُسدد المبلغ المتبقي قبل الدخول بـ 3 أيام على الأقل.</li><li>تُحتسب رسوم الخدمة مرة واحدة لكل حجز مهما كانت مدته.</li><li>يُقدَّم كشف بأسماء النزلاء وأرقام هويات المشرفين قبل الوصول بيومين.</li><li>أقصى مدة للحجز الواحد ${fmt(c.maxNights)} ليلة، والمدد الأطول باتفاق خاص.</li></ul></div>
    <div class="card"><h2>5. الإلغاء والتعديل والاسترداد</h2><ul><li>الإلغاء قبل الوصول بـ ${fmt(c.cancel.freeDays)} يوماً أو أكثر: استرداد العربون كاملاً.</li><li>الإلغاء قبل الوصول بـ ${fmt(c.cancel.halfDays)} إلى ${fmt(c.cancel.freeDays-1)} يوماً: استرداد 50% من العربون.</li><li>الإلغاء قبل الوصول بأقل من ${fmt(c.cancel.halfDays)} أيام: لا يُسترد العربون.</li><li>تعديل التواريخ أو العدد مرة واحدة بدون رسوم، حسب التوفر.</li><li>يحق للإدارة إلغاء الحجز لظروف قاهرة أو متطلبات تشغيلية للمدرسة، مع استرداد كامل المبلغ.</li></ul></div>
    <div class="card"><h2>6. الإشراف والسلوك</h2><ul><li>مشرف واحد على الأقل لكل ${fmt(c.ratio)} طالباً طوال مدة الإقامة.</li><li>الجهة المستأجرة مسؤولة عن سلوك نزلائها وسلامتهم داخل المرفق.</li><li>يُمنع التدخين وإشعال النار والطبخ داخل الغرف.</li><li>أوقات الهدوء من 11 مساءً حتى 6 صباحاً.</li><li>يُلتزم بالفصل بين البنين والبنات حسب أنظمة المدرسة.</li><li>دخول الزوار بإذن مسبق من الإدارة وبمرافقة المشرف.</li></ul></div>
-   <div class="card"><h2>7. المرافق والخدمات</h2><ul><li><b class="red">المسبح بحضور منقذ معتمد، أو بتعهد المستأجر بمسؤولية السلامة، وفي الأوقات المحددة فقط.</b></li><li>${INVESTOR_NOTE}</li><li>تُحجز المرافق والخدمات الإضافية مع الطلب أو قبل الاستخدام بـ 48 ساعة، وتُحتسب بالوحدة الموضحة في قائمة الأسعار.</li><li>تُحتسب الأضرار والتلفيات على الجهة المستأجرة حسب تقدير الصيانة.</li></ul></div>
+   <div class="card"><h2>7. المرافق والخدمات</h2><ul><li>${INVESTOR_NOTE}</li><li>تُحجز المرافق والخدمات الإضافية مع الطلب أو قبل الاستخدام بـ 48 ساعة، وتُحتسب بالوحدة الموضحة في قائمة الأسعار.</li><li>تُحتسب الأضرار والتلفيات على الجهة المستأجرة حسب تقدير الصيانة.</li></ul></div>
    <div class="card"><h2>8. السلامة والخصوصية</h2><ul><li>يُلتزم بتعليمات الإخلاء ونقاط التجمع المعلنة في المبنى.</li><li>تُبلَّغ الإدارة فوراً عن أي حالة صحية أو طارئة.</li><li>تُستخدم بيانات الطلب لإدارة الحجز فقط، ولا يطلع عليها إلا الإدارة.</li><li>يُمنع التصوير في غرف المبيت والمرافق الخاصة.</li></ul></div>
   </div>`}
 
@@ -1338,10 +1332,12 @@ async function saveSettings(e){e.preventDefault();const c=structuredClone(cfg())
   const {data:res,error}=await S.sb.rpc("bait_save_config",{p_cfg:c});if(error||!res||!res.ok){toast((res&&res.error)||"تعذر حفظ الإعدادات");return}S.cfg=mergeCfg(res.config);toast("حُفظت الإعدادات");keepScroll(render)}
 
 /* ===================== البيانات ===================== */
+/* المرافق الرياضية تتبع المستثمر: لا تُحجز ولا تُسعّر من بيت الطالب */
+const SPORTS=["field","pool","gym"];
 function mergeCfg(x){const c=structuredClone(DEFAULTS);if(!x)return c;
   if(!x.pricingV4){x={...x};["prices","service","addons","durationTiers","orgDisc","earlyPct","promos","wholeAddonDisc","staffAddons","checkIn","pricingV4","maxManualDisc"].forEach(k=>delete x[k])}
   for(const k of Object.keys(x))if(x[k]!==undefined)c[k]=x[k];
-  for(const k of Object.keys(c.prices)){const p=c.prices[k];if(typeof p==="number")c.prices[k]={wd:p,we:p}}c.orgDisc={...DEFAULTS.orgDisc,...(x.orgDisc||{})};if(!c.capacity||!Array.isArray(c.capacity.rooms))c.capacity=structuredClone(DEFAULTS.capacity);if(!c.prices.roomSt||!c.prices.hallMain)c.prices=structuredClone(DEFAULTS.prices);for(const k of Object.keys(DEFAULTS.prices))c.prices[k]={...DEFAULTS.prices[k],...(c.prices[k]||{})};if(!c.service)c.service=structuredClone(DEFAULTS.service);c.addons=(c.addons||[]).filter(a=>!["guard","clean"].includes(a.key));if(!Array.isArray(c.packages))c.packages=structuredClone(DEFAULTS.packages);if(!Array.isArray(c.presets))c.presets=structuredClone(DEFAULTS.presets);return c}
+  for(const k of Object.keys(c.prices)){const p=c.prices[k];if(typeof p==="number")c.prices[k]={wd:p,we:p}}c.orgDisc={...DEFAULTS.orgDisc,...(x.orgDisc||{})};if(!c.capacity||!Array.isArray(c.capacity.rooms))c.capacity=structuredClone(DEFAULTS.capacity);if(!c.prices.roomSt||!c.prices.hallMain)c.prices=structuredClone(DEFAULTS.prices);for(const k of Object.keys(DEFAULTS.prices))c.prices[k]={...DEFAULTS.prices[k],...(c.prices[k]||{})};if(!c.service)c.service=structuredClone(DEFAULTS.service);c.addons=(c.addons||[]).filter(a=>!["guard","clean",...SPORTS].includes(a.key));if(Array.isArray(c.presets))c.presets.forEach(p=>{if(p&&p.addons)SPORTS.forEach(k=>delete p.addons[k])});if(typeof c.wholeExtra==="string"&&/المسبح|الملاعب/.test(c.wholeExtra))c.wholeExtra=DEFAULTS.wholeExtra;if(!Array.isArray(c.packages))c.packages=structuredClone(DEFAULTS.packages);if(!Array.isArray(c.presets))c.presets=structuredClone(DEFAULTS.presets);return c}
 async function loadCfg(){const {data,error}=await S.sb.from("bait_config").select("data").eq("id","main").maybeSingle();if(error)throw error;S.cfg=mergeCfg(data&&data.data)}
 async function loadBlocks(){const {data,error}=await S.sb.rpc("bait_availability");if(!error&&Array.isArray(data))S.blocks=data}
 async function track(ref,phone){const {data,error}=await S.sb.rpc("bait_track",{p_ref:ref,p_phone:phone});if(error||!Array.isArray(data)||!data.length)return null;return data}
