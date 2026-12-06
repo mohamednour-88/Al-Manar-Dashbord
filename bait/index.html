@@ -282,7 +282,7 @@ const DEFAULTS={vatNo:"3002197652100003",bank:{name:"البنك الأهلي ا�
   ],
   wholeAddonDisc:0,
   durationTiers:[],
-  orgDisc:{internal:0,staff:0,school:0,gov:0,charity:0,company:0,other:0},
+  orgDisc:{internal:0,hq:0,staff:0,school:0,gov:0,charity:0,company:0,other:0},
   internal:{insurance:2000,facilitiesFree:true,ops:[{key:"sec",label:"رسوم الأمن والحراسة",price:150},{key:"cln",label:"رسوم النظافة",price:150},{key:"utl",label:"رسوم تشغيلية (كهرباء ومياه وتكييف)",price:100}]},
   staffAddons:false, staffVat:true,
   earlyDays:30, earlyPct:0, promos:{},
@@ -290,13 +290,14 @@ const DEFAULTS={vatNo:"3002197652100003",bank:{name:"البنك الأهلي ا�
   cancel:{freeDays:14,halfDays:7},
   contact:{phone:"0545967881",name:"م. محمد نور عمر"}
 };
-const ORG={internal:"قسم من أقسام الفرع (برنامج داخلي)",staff:"منسوبو شركة الأندلس",school:"مدرسة أو جهة تعليمية",gov:"جهة حكومية",charity:"جمعية أو جهة خيرية",company:"شركة أو جهة خاصة",other:"أفراد أو أخرى"};
+const ORG={internal:"قسم من أقسام الفرع (برنامج داخلي)",hq:"برنامج لشركة الأندلس مستضاف في الفرع",staff:"منسوبو شركة الأندلس",school:"مدرسة أو جهة تعليمية",gov:"جهة حكومية",charity:"جمعية أو جهة خيرية",company:"شركة أو جهة خاصة",other:"أفراد أو أخرى"};
 const ST={new:["بانتظار المراجعة","p-new"],approved:["معتمد، بانتظار العربون","p-warn"],confirmed:["مؤكد","p-ok"],checkedin:["داخل المرفق","p-gold"],done:["مكتمل","p-mute"],rejected:["معتذر عنه","p-bad"],cancelled:["ملغي","p-mute"]};
 const MODE={whole:"المقر كاملاً",main:"القسم الرئيسي",suite:"الجناح المستقل",rooms:"غرف محددة",beds:"حسب العدد"};
 const UNIT={night:"ليلة",day:"يوم"};const unitName=k=>UNIT[(cfg().prices[k]||{}).unit]||"ليلة";
 const priced=a=>a&&a.active!==false&&a.price!==null&&a.price!==""&&+a.price>0;
 const visAddons=()=>(cfg().addons||[]).filter(a=>a.active!==false&&(S.isAdmin||a.show!==false));
-const orgList=()=>Object.entries(ORG).filter(([k])=>S.isAdmin||k!=="internal");
+const ADM_ORG=["internal","hq"];
+const orgList=()=>Object.entries(ORG).filter(([k])=>S.isAdmin||!ADM_ORG.includes(k));
 const DAYN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 
 /* ===================== أدوات ===================== */
@@ -361,6 +362,10 @@ const roomPrice=r=>PR(r.t==="st"?"roomSt":"roomSup");
 const AREAS=[{k:"main",p:"hallMain",label:"الصالة الرئيسية",inc:"مع منطقة الترفيه والمصلى"},{k:"small",p:"hallSmall",label:"الصالة الصغيرة",inc:""}];
 const areasOf=f=>f.mode==="whole"?AREAS.map(a=>a.k):f.mode==="rooms"?[...new Set((f.areas||[]).filter(k=>AREAS.some(a=>a.k===k)))]:[];
 const dayMode=f=>f.mode==="rooms"&&!(f.roomIds||[]).length&&areasOf(f).length>0;
+/* حجز الصالة مع منطقة الترفيه فقط (بدون غرف) */
+const hallOnly=f=>f.mode==="rooms"&&!(f.roomIds||[]).length&&areasOf(f).join()==="main"&&f.hallOnly!==false;
+/* مواعيد الحجز الدوري الأسبوعي */
+const repDates=f=>f.from?Array.from({length:Math.min(52,Math.max(2,+f.repN||4))},(_,k)=>addDays(f.from,7*k)):[];
 const unitOf=f=>dayMode(f)?"يوم":"ليلة";
 const SVC=()=>Object.assign({price:450,basis:"booking",label:"رسوم الخدمة"},cfg().service||{});
 const svcTxt="النظافة والحراسة والإنترنت والكهرباء والماء";
@@ -394,7 +399,7 @@ function autoPlan(f){const st=+f.students||0,sup=+f.supervisors||0,R=ROOMS(),W=W
   const stIds=(a||[]).map(r=>r.n).sort((x,y)=>x-y),supIds=(b||[]).map(r=>r.n).sort((x,y)=>x-y),ids=[...stIds,...supIds];
   const allSt=R.filter(r=>r.t==="st").every(r=>stIds.includes(r.n)),wingN=W.filter(n=>supIds.includes(n)).length;
   const P={stIds,supIds,ids,okSt:!!a,okSup:!!b,areas:[]};return P}
-function applyPlan(f){f.auto=true;f.addons=f.addons||{};if(f.mode==="whole"){f.roomIds=[];f.areas=[];return null}f.mode="rooms";const P=autoPlan(f);f.roomIds=P.ids;f.areas=[];return P}
+function applyPlan(f){f.auto=true;f.addons=f.addons||{};if(f.mode==="whole"){f.roomIds=[];f.areas=[];return null}if(f.hallOnly){f.mode="rooms";f.roomIds=[];f.areas=["main"];return null}f.mode="rooms";const P=autoPlan(f);f.roomIds=P.ids;f.areas=[];return P}
 function roomsNeeded(f){const R=ROOMS();const ids=f.mode==="whole"?R.map(r=>r.n):(f.mode==="rooms"||isPkg(f.mode))?selIds(f):(allocate(f).ids||[]);const t=n=>(R.find(r=>r.n===n)||{}).t;return{ids,st:ids.filter(n=>t(n)==="st").length,sup:ids.filter(n=>t(n)==="sup").length}}
 function quote(f){const c=cfg(),P=c.prices;const n=nightsBetween(f.from,f.to);const L=[],D=[];
   if(n<=0)return{n,L,D,acc:0,addons:0,disc:0,sub:0,vat:0,total:0,deposit:0};
@@ -405,16 +410,18 @@ function quote(f){const c=cfg(),P=c.prices;const n=nightsBetween(f.from,f.to);co
     if(f.shared&&!day&&!areasOf(f).includes("main")){const v=n*PR("common");if(v){L.push([`${P.common.label}: ${fmt(n)} يوم × ${sar(PR("common"))}`,v]);acc+=v}}}
   let add=0;for(const a of c.addons){const q=+(f.addons||{})[a.key]||0;if(q>0&&priced(a)){const v=Math.round(q*a.price*100)/100;add+=v;L.push([`${a.label}: ${fmt(q)} ${a.unit} × ${sar(a.price)}`,v])}}
   for(const x of (Array.isArray(f.extras)?f.extras:[])){const qq=+x.qty||0,pp=+x.price||0,v=Math.round(qq*pp*100)/100;if(v>0&&String(x.label||"").trim()){add+=v;L.push([`خدمة إضافية - ${x.label}: ${fmt(qq)} × ${sar(pp)}`,v])}}
-  const internal=f.org==="internal";let addDisc=0,accDisc=0,ops=0,over=false;
+  const hq=f.org==="hq",internal=f.org==="internal"||hq;let addDisc=0,accDisc=0,ops=0,over=false;
   let svc=0;const sv=SVC();if(!internal&&acc>0&&sv.price>0){svc=+sv.price;L.push([`${sv.label||"رسوم الخدمة"} (مرة واحدة للحجز)`,svc])}
-  if(internal){const I=c.internal;accDisc=acc;if(acc)D.push(["إعفاء من رسوم الإيجار للبرامج الداخلية",accDisc]);
+  if(hq){accDisc=acc;if(acc)D.push(["استضافة برنامج الشركة بدون رسوم",acc]);let facv=0,svcv=0;for(const a of c.addons){const q=+(f.addons||{})[a.key]||0;if(q>0&&priced(a)){const v=Math.round(q*a.price*100)/100;if(a.group==="المرافق")facv+=v;else svcv+=v}}for(const x of (Array.isArray(f.extras)?f.extras:[])){const v=Math.round((+x.qty||0)*(+x.price||0)*100)/100;if(v>0&&String(x.label||"").trim())svcv+=v}
+    addDisc=facv+(f.hqSvc?0:svcv);if(addDisc)D.push([f.hqSvc?"إعفاء من رسوم المرافق لبرامج الشركة":"إعفاء من رسوم المرافق والخدمات لبرامج الشركة",addDisc])}
+  else if(internal){const I=c.internal;accDisc=acc;if(acc)D.push(["إعفاء من رسوم الإيجار للبرامج الداخلية",accDisc]);
     if(I.facilitiesFree){const fac=c.addons.filter(a=>a.group==="المرافق"&&priced(a)).reduce((s,a)=>s+(+(f.addons||{})[a.key]||0)*a.price,0);if(fac){addDisc=fac;D.push(["إعفاء من رسوم المرافق للبرامج الداخلية",fac])}}
     for(const o of I.ops){const v=o.price*n;if(v){ops+=v;L.push([`${o.label}: ${fmt(n)} ليلة × ${sar(o.price)}`,v])}}}
   else{const base=acc+add+svc,cap=Math.round(base*(c.maxManualDisc||20))/100;let man=0;
     for(const d of (Array.isArray(f.discounts)?f.discounts:[])){if(!String(d.name||"").trim())continue;const val=Math.max(0,+d.value||0);const v=d.type==="amt"?val:Math.round(base*val)/100;if(v>0){man+=v;D.push([`خصم: ${d.name}${d.type==="amt"?"":" "+fmt(val)+"%"}`,v])}}
     over=man>cap+0.001;accDisc=Math.min(man,cap)}
-  const disc=addDisc+accDisc,sub=acc+add+ops+svc-disc;const vatOn=!internal&&!(f.vatEx&&f.vatEx.on);const vat=vatOn?sub*c.vat/100:0,total=sub+vat,deposit=internal?0:total*c.depositPct/100,insurance=internal?c.internal.insurance:c.insurance;
-  return{n,L,D,acc,addons:add,ops,svc,disc,sub,vat,vatOn,vatEx:vatOn?null:f.vatEx,total,deposit,insurance,internal,discOver:over}}
+  const disc=addDisc+accDisc,sub=acc+add+ops+svc-disc;const vatOn=!internal&&!(f.vatEx&&f.vatEx.on);const vat=vatOn?sub*c.vat/100:0,total=sub+vat,deposit=internal?0:total*c.depositPct/100,insurance=hq?(+f.hqIns||0):internal?c.internal.insurance:c.insurance;
+  return{n,L,D,acc,addons:add,ops,svc,disc,sub,vat,vatOn,vatEx:vatOn?null:f.vatEx,total,deposit,insurance,internal,hq,discOver:over}}
 
 /* ===================== التوفر ===================== */
 function usageOn(day,excludeId){const occ=occupiedOn(day,excludeId),R=ROOMS();return{n:occ.size,st:R.filter(r=>r.t==="st"&&occ.has(r.n)).length,sup:R.filter(r=>r.t==="sup"&&occ.has(r.n)).length,whole:occ.size>=R.length}}
@@ -438,11 +445,12 @@ function validate(f,{forSubmit}={}){const c=cfg(),cap=c.capacity,E=[],W=[];const
   if(!f.supWithSt&&sup>maxSup)E.push(sel?(isPkg(f.mode)?`عدد المشرفين (${fmt(sup)}) أكبر من أسرّة المشرفين في ${modeLabel(f.mode)} (${fmt(maxSup)}).`:`عدد المشرفين (${fmt(sup)}) أكبر من أسرّة غرف المشرفين المختارة (${fmt(maxSup)}). أضف غرفة مشرفين.`):`السعة القصوى للمشرفين ${fmt(maxSup)} مشرف.`);
   if(st>0&&sup<Math.ceil(st/c.ratio))E.push(`يلزم مشرف واحد على الأقل لكل ${fmt(c.ratio)} طالباً، أي ${fmt(Math.ceil(st/c.ratio))} مشرف لهذا العدد.`);
   if(n>0&&!E.length){const bad=checkAvail(f,S.editId);if(bad.length)E.push(allocate(f,S.editId).area?`الصالة المختارة محجوزة في ${dfmt(bad[0])}. اختر تاريخاً آخر.`:`لا توجد سعة كافية في ${fmt(bad.length)} ليلة، أولها ${dfmt(bad[0])}. اختر تواريخ أو غرفاً أخرى.`)}
-  const q=quote(f);if(q.discOver)E.push(`مجموع الخصومات يتجاوز ${fmt(c.maxManualDisc||20)}% من قيمة الحجز قبل الضريبة. خفّض الخصم.`);
+  const q=quote(f);if(S.isAdmin&&!S.editId&&f.rep){q.repN=f.repN||4;if(n>6)E.push("الحجز الدوري الأسبوعي لمدة 6 أيام أو أقل في كل مرة.")}if(q.discOver)E.push(`مجموع الخصومات يتجاوز ${fmt(c.maxManualDisc||20)}% من قيمة الحجز قبل الضريبة. خفّض الخصم.`);
   if(f.vatEx&&f.vatEx.on&&!String(f.vatEx.reason||"").trim())E.push("اكتب سبب الإعفاء أو المعالجة الضريبية ومرجع المستند.");
   if(f.org==="internal")W.push("البرامج الداخلية معفاة من الإيجار، وتُحسب رسوم التشغيل والخدمات وتأمين مسترد.");
-  if(forSubmit){if(!f.orgName.trim())E.push(f.org==="staff"?"اكتب جهة عملك في الشركة (المدرسة أو الإدارة).":f.org==="internal"?"اكتب اسم القسم المنظّم للبرنامج.":"اكتب اسم الجهة.");if(!f.contact.trim())E.push("اكتب اسم المسؤول.");
-    if(!S.isAdmin&&f.mode==="rooms"&&!f.ackRooms)E.push("اقرأ ملاحظة حجز الغرف المحددة وأشّر على الموافقة.");
+  if(f.org==="hq")W.push("برنامج للشركة مستضاف بدون رسوم"+(f.hqSvc?"، وتُحسب الخدمات الإضافية المختارة":"، والخدمات الإضافية مجانية")+(+f.hqIns?"، مع تأمين مسترد "+sar(+f.hqIns):"، بدون تأمين")+".");
+  if(forSubmit){if(!f.orgName.trim())E.push(f.org==="staff"?"اكتب جهة عملك في الشركة (المدرسة أو الإدارة).":f.org==="internal"?"اكتب اسم القسم المنظّم للبرنامج.":f.org==="hq"?"اكتب اسم البرنامج والجهة المنظّمة.":"اكتب اسم الجهة.");if(!f.contact.trim())E.push("اكتب اسم المسؤول.");
+    if(!S.isAdmin&&f.mode==="rooms"&&!dayMode(f)&&!f.ackRooms)E.push("اقرأ ملاحظة حجز الغرف المحددة وأشّر على الموافقة.");
     if(!/^05\d{8}$/.test(normPhone(f.phone)))E.push("اكتب رقم جوال سعودي صحيح يبدأ بـ 05 ومن 10 أرقام.");
     if(f.email&&!/^\S+@\S+\.\S+$/.test(f.email))E.push("البريد الإلكتروني غير صحيح.");
     if(!f.agree)E.push("وافق على الشروط والسياسات لإرسال الطلب.");
@@ -546,11 +554,12 @@ function vBook(){const f=S.form,c=cfg();if(S.isAdmin&&S.fullForm&&!S.sent)setTim
         <label class="f">عدد الأيام<input type="number" id="hdays" inputmode="numeric" min="1" max="${esc(c.maxNights)}" value="${esc(Math.max(1,nightsBetween(f.from,f.to)||1))}"><small>اليوم الواحد لأي لقاء أو فعالية</small></label>`:`<label class="f">تاريخ الوصول<input type="date" id="from" min="${today()}" value="${esc(f.from)}"><small>${hijri(f.from)} · الدخول ${esc(c.checkIn)}</small></label>
         <label class="f">تاريخ المغادرة<input type="date" id="to" min="${esc(addDays(f.from||today(),1))}" value="${esc(f.to)}"><small>${hijri(f.to)} · الخروج ${esc(c.checkOut)}</small></label>
         <div class="f"><span class="lbl">عدد الليالي</span><b class="num" style="font-size:1.5rem;color:var(--accent)">${fmt(q.n||0)}</b></div>`}
+        ${S.isAdmin&&!S.editId?`<div class="f" style="grid-column:1/-1"><label class="check"><input type="checkbox" id="repOn" ${f.rep?"checked":""}><span><b>حجز دوري:</b> يتكرر كل أسبوع في نفس اليوم</span></label>${f.rep?`<div class="fg" style="margin-top:6px"><label class="f">عدد المرات<input type="number" id="repN" inputmode="numeric" min="2" max="52" value="${esc(f.repN||4)}"><small>من 2 إلى 52 أسبوعاً</small></label><div class="f" style="grid-column:span 2"><span class="lbl">المواعيد (${esc(f.from?DAYN[parse(f.from).getDay()]:"")} من كل أسبوع)</span><small>${repDates(f).map(d=>dfmt(d)).join("، ")||"حدّد التاريخ أولاً"}</small></div></div>`:""}</div>`:""}
       </div>${availCal(f)}</fieldset>
     <fieldset><legend>2. طريقة التأجير</legend>
-      <div class="modes" role="radiogroup" aria-label="طريقة التأجير">${[["whole",c.prices.whole.label||"المقر كاملاً",`${sar(wholePrice())} لكل ${unitName("whole")} · ${c.prices.whole.desc||""}`],["rooms","غرف محددة أو صالة مستقلة",`غرفة الطلاب ${sar(PR("roomSt"))} · غرفة المشرفين ${sar(PR("roomSup"))} · الصالة الرئيسية ${sar(PR("hallMain"))} · الصالة الصغيرة ${sar(PR("hallSmall"))} (حجز مستقل)`]].map(([k,t,sx])=>`<label class="mode"><input type="radio" name="mode" value="${k}" ${f.mode===k?"checked":""}><b>${t}</b><span>${sx}</span></label>`).join("")}</div>
+      <div class="modes" role="radiogroup" aria-label="طريقة التأجير">${[["whole",c.prices.whole.label||"المقر كاملاً",`${sar(wholePrice())} لكل ${unitName("whole")} · ${c.prices.whole.desc||""}`],["rooms","غرف محددة أو صالة مستقلة",`غرفة الطلاب ${sar(PR("roomSt"))} · غرفة المشرفين ${sar(PR("roomSup"))} · الصالة الرئيسية ${sar(PR("hallMain"))} · الصالة الصغيرة ${sar(PR("hallSmall"))} (حجز مستقل)`],["hall","الصالة مع منطقة الترفيه فقط",`بدون غرف مبيت · الصالة الرئيسية مع منطقة الترفيه والمصلى · ${sar(PR("hallMain"))} لكل يوم`]].map(([k,t,sx])=>`<label class="mode"><input type="radio" name="mode" value="${k}" ${(k==="hall"?hallOnly(f):k==="rooms"?(f.mode==="rooms"&&!hallOnly(f)):f.mode===k)?"checked":""}><b>${t}</b><span>${sx}</span></label>`).join("")}</div>
       <div class="fg">
-        ${f.mode==="rooms"?`<div class="f" style="grid-column:1/-1"><span class="lbl">الغرف</span><div class="roompick">${(()=>{const fr=new Set(f.from&&f.to>f.from?freeRooms(f).map(r=>r.n):ROOMS().map(r=>r.n)),sel=selIds(f);return ROOMS().map(r=>{const busy=!fr.has(r.n),on=sel.includes(r.n);return `<label class="rp ${r.t}${busy?" busy":""}"><input type="checkbox" data-room="${r.n}" ${on?"checked":""} ${busy&&!on?"disabled":""}><b>غرفة ${r.n}</b><span>${r.t==="st"?"طلاب":"مشرفين"} · ${bedsTxt(r.beds)}</span>${busy?"<em>محجوزة في تواريخك</em>":""}</label>`}).join("")})()}</div>
+        ${hallOnly(f)?`<div class="note ok" style="grid-column:1/-1"><b>المشمول:</b> الصالة الرئيسية مع منطقة الترفيه والمصلى، حجز حصري باليوم بدون غرف مبيت. للقاءات والفعاليات والبرامج النهارية.</div>`:f.mode==="rooms"?`<div class="f" style="grid-column:1/-1"><span class="lbl">الغرف</span><div class="roompick">${(()=>{const fr=new Set(f.from&&f.to>f.from?freeRooms(f).map(r=>r.n):ROOMS().map(r=>r.n)),sel=selIds(f);return ROOMS().map(r=>{const busy=!fr.has(r.n),on=sel.includes(r.n);return `<label class="rp ${r.t}${busy?" busy":""}"><input type="checkbox" data-room="${r.n}" ${on?"checked":""} ${busy&&!on?"disabled":""}><b>غرفة ${r.n}</b><span>${r.t==="st"?"طلاب":"مشرفين"} · ${bedsTxt(r.beds)}</span>${busy?"<em>محجوزة في تواريخك</em>":""}</label>`}).join("")})()}</div>
           <span class="lbl" style="margin-top:8px">الصالات</span><div class="roompick">${(()=>{const busy=new Set();if(f.from&&f.to>f.from)blocksOver(f).forEach(b=>{if(b.whole)AREAS.forEach(a=>busy.add(a.k));(b.areas||[]).forEach(k=>busy.add(k))});const sel=areasOf(f);return AREAS.map(a=>{const bz=busy.has(a.k),on=sel.includes(a.k);return `<label class="rp sup${bz?" busy":""}"><input type="checkbox" data-area="${a.k}" ${on?"checked":""} ${bz&&!on?"disabled":""}><b>${a.label}</b><span>${a.inc||"جلسات صغيرة"} · ${sar(PR(a.p))}</span>${bz?"<em>محجوزة في تواريخك</em>":""}</label>`}).join("")})()}</div>
           <small class="muted">الصالات هنا حجز مستقل وحصري. للقاءات والفعاليات بدون مبيت اختر الصالة فقط، ويُحسب الحجز باليوم.</small>
           ${(f.roomIds||[]).length&&!areasOf(f).includes("main")?`<label class="check"><input type="checkbox" id="shared" ${f.shared?"checked":""}><span>${esc(c.prices.common.label)}: ${sar(PR("common"))} لكل يوم (غير حصري)</span></label>`:""}
@@ -566,8 +575,9 @@ function vBook(){const f=S.form,c=cfg();if(S.isAdmin&&S.fullForm&&!S.sent)setTim
     </fieldset>
     ${S.isAdmin?adminFinHTML(f)+(S.editId?`<div class="note">تعديل عرض السعر ${esc((findBk(S.editId)||{}).ref||"")}. <button class="btn sm ghost" type="button" id="cancelEdit">إلغاء التعديل</button></div>`:""):""}
     <fieldset><legend>4. بيانات الجهة</legend><div class="fg">
-        <label class="f">نوع الجهة<select id="org">${orgList().map(([k,t])=>`<option value="${k}" ${f.org===k?"selected":""}>${t}${k==="internal"?" (معفى من الإيجار)":""}</option>`).join("")}</select></label>
-        <label class="f">${f.org==="staff"?"جهة العمل في الشركة":f.org==="internal"?"القسم المنظّم للبرنامج":"اسم الجهة"}<input type="text" id="orgName" value="${esc(f.orgName)}" autocomplete="organization" placeholder="${f.org==="staff"?"مثال: مدارس الأندلس - فرع المنار":""}"></label>
+        <label class="f">نوع الجهة<select id="org">${orgList().map(([k,t])=>`<option value="${k}" ${f.org===k?"selected":""}>${t}${k==="internal"?" (معفى من الإيجار)":k==="hq"?" (بدون رسوم)":""}</option>`).join("")}</select></label>
+        <label class="f">${f.org==="staff"?"جهة العمل في الشركة":f.org==="internal"?"القسم المنظّم للبرنامج":f.org==="hq"?"اسم البرنامج والجهة المنظّمة في الشركة":"اسم الجهة"}<input type="text" id="orgName" value="${esc(f.orgName)}" autocomplete="organization" placeholder="${f.org==="staff"?"مثال: مدارس الأندلس - فرع المنار":""}"></label>
+        ${f.org==="hq"&&S.isAdmin?`<div class="note ok" style="grid-column:1/-1"><b>برنامج للشركة مستضاف بدون رسوم:</b> لا إيجار ولا رسوم مرافق أو تشغيل أو ضريبة أو عربون.<div class="fg" style="margin-top:8px"><label class="check" style="grid-column:1/-1"><input type="checkbox" id="hqSvc" ${f.hqSvc?"checked":""}><span>احتساب رسوم الخدمات الإضافية المختارة (الإعاشة والنقل والضيافة وغيرها)</span></label><label class="f">التأمين المسترد (ر.س)<input type="number" id="hqIns" inputmode="numeric" min="0" value="${esc(f.hqIns||0)}"><small>اتركه 0 إذا لم يُطلب تأمين</small></label></div></div>`:""}
         <label class="f">اسم المسؤول<input type="text" id="contact" value="${esc(f.contact)}" autocomplete="name"></label>
         <label class="f">جوال المسؤول<input type="tel" id="phone" dir="ltr" value="${esc(f.phone)}" placeholder="05xxxxxxxx" autocomplete="tel"></label>
         <label class="f">البريد الإلكتروني <small>اختياري</small><input type="email" id="email" dir="ltr" value="${esc(f.email)}" autocomplete="email"></label>
@@ -617,7 +627,7 @@ function planHTML(P){const R=ROOMS(),b=n=>(R.find(r=>r.n===n)||{}).beds||0;
 `}
 function vBookSimple(){const f=S.form,c=cfg();
   if(S.sent)return vBook();
-  if(!["whole","rooms"].includes(f.mode))f.mode="whole";const P=applyPlan(f);const v=validate(f),q=v.q;const W=f.mode==="whole";
+  if(!["whole","rooms"].includes(f.mode))f.mode="whole";if(f.mode==="whole")f.hallOnly=false;const P=applyPlan(f);const v=validate(f),q=v.q;const W=f.mode==="whole",H=!W&&!!f.hallOnly;
   const num=(id,lbl,val,max,hint)=>`<label class="f">${lbl}<input type="number" id="${id}" inputmode="numeric" min="0" max="${max}" value="${esc(val)}">${hint?`<small>${hint}</small>`:""}</label>`;
   const A=S.isAdmin;if(A)f.agree=true;
   const ED=S.editId?findBk(S.editId):null;
@@ -627,8 +637,9 @@ function vBookSimple(){const f=S.form,c=cfg();
   ${!S.online?`<div class="note bad">تعذر الاتصال بالخادم الآن. تقدر تحسب السعر، وللإرسال تحقق من الاتصال وأعد فتح الصفحة.</div>`:""}
   <form class="book simple" id="bookForm" novalidate><div class="grid">
    <fieldset><legend>1. بيانات الجهة</legend><div class="fg">
-     <label class="f">نوع الجهة<select id="org">${orgList().map(([k,t])=>`<option value="${k}" ${f.org===k?"selected":""}>${t}</option>`).join("")}</select></label>
-     <label class="f">${f.org==="staff"?"جهة العمل في الشركة":f.org==="internal"?"القسم المنظّم للبرنامج":"اسم الجهة"}<input type="text" id="orgName" value="${esc(f.orgName)}" autocomplete="organization"></label>
+     <label class="f">نوع الجهة<select id="org">${orgList().map(([k,t])=>`<option value="${k}" ${f.org===k?"selected":""}>${t}${k==="hq"?" (بدون رسوم)":""}</option>`).join("")}</select></label>
+     <label class="f">${f.org==="staff"?"جهة العمل في الشركة":f.org==="internal"?"القسم المنظّم للبرنامج":f.org==="hq"?"اسم البرنامج والجهة المنظّمة في الشركة":"اسم الجهة"}<input type="text" id="orgName" value="${esc(f.orgName)}" autocomplete="organization"></label>
+     ${f.org==="hq"&&A?`<div class="note ok" style="grid-column:1/-1"><b>برنامج للشركة مستضاف بدون رسوم:</b> لا إيجار ولا رسوم مرافق أو تشغيل أو ضريبة أو عربون.<div class="fg" style="margin-top:8px"><label class="check" style="grid-column:1/-1"><input type="checkbox" id="hqSvc" ${f.hqSvc?"checked":""}><span>احتساب رسوم الخدمات الإضافية المختارة (الإعاشة والنقل والضيافة وغيرها)</span></label><label class="f">التأمين المسترد (ر.س)<input type="number" id="hqIns" inputmode="numeric" min="0" value="${esc(f.hqIns||0)}"><small>اتركه 0 إذا لم يُطلب تأمين</small></label></div></div>`:""}
      <label class="f">اسم المسؤول<input type="text" id="contact" value="${esc(f.contact)}" autocomplete="name"></label>
      <label class="f">جوال المسؤول<input type="tel" id="phone" dir="ltr" value="${esc(f.phone)}" placeholder="05xxxxxxxx" autocomplete="tel"></label>
      <label class="f">البريد الإلكتروني <small>اختياري</small><input type="email" id="email" dir="ltr" value="${esc(f.email)}" autocomplete="email"></label>
@@ -638,23 +649,29 @@ function vBookSimple(){const f=S.form,c=cfg();
    <fieldset><legend>2. نوع الحجز</legend>
      <div class="modes" role="radiogroup" aria-label="نوع الحجز">
        <label class="mode"><input type="radio" name="scope" value="whole" ${W?"checked":""}><b>${esc(c.prices.whole.label||"استئجار المقر كاملاً")}</b><span>${sar(PR("whole"))} لكل ${unitName("whole")} · ${esc(c.prices.whole.desc||"")}</span></label>
-       <label class="mode"><input type="radio" name="scope" value="rooms" ${!W?"checked":""}><b>غرف محددة</b><span>غرفة الطلاب ${sar(PR("roomSt"))} · غرفة المشرفين ${sar(PR("roomSup"))} لكل ${unitName("roomSt")}، بحسب التوفر</span></label></div>
-     ${W?`<div class="note ok"><b>المشمول:</b> ${esc(c.wholeInc)}<br><b>برسوم إضافية:</b> ${esc(c.wholeExtra)}</div>`:`<div class="note info">${esc(c.roomsNotice)}</div>`}
+       <label class="mode"><input type="radio" name="scope" value="rooms" ${!W&&!H?"checked":""}><b>غرف محددة</b><span>غرفة الطلاب ${sar(PR("roomSt"))} · غرفة المشرفين ${sar(PR("roomSup"))} لكل ${unitName("roomSt")}، بحسب التوفر</span></label>
+       <label class="mode"><input type="radio" name="scope" value="hall" ${H?"checked":""}><b>الصالة مع منطقة الترفيه فقط</b><span>بدون غرف مبيت · ${sar(PR("hallMain"))} لكل يوم · للقاءات والفعاليات والبرامج النهارية</span></label></div>
+     ${W?`<div class="note ok"><b>المشمول:</b> ${esc(c.wholeInc)}<br><b>برسوم إضافية:</b> ${esc(c.wholeExtra)}</div>`:H?`<div class="note ok"><b>المشمول:</b> الصالة الرئيسية مع منطقة الترفيه والمصلى، حجز حصري باليوم بدون غرف مبيت.</div>`:`<div class="note info">${esc(c.roomsNotice)}</div>`}
    </fieldset>
    <fieldset><legend>3. العدد والمواعيد</legend><div class="fg">
-     ${num("students","عدد الطلاب",f.students,capInfo().stBeds,"")}
+     ${H?`${num("guests","عدد الحضور التقريبي",f.guests,500,"اختياري")}
+     <label class="f">تاريخ اللقاء<input type="date" id="from" min="${today()}" value="${esc(f.from)}"><small>${hijri(f.from)}${f.from?" · "+DAYN[parse(f.from).getDay()]:""}</small></label>
+     <label class="f">عدد الأيام<input type="number" id="hdays" inputmode="numeric" min="1" max="${esc(c.maxNights)}" value="${esc(Math.max(1,nightsBetween(f.from,f.to)||1))}"></label>
+     <label class="f">وقت البداية<input type="time" id="inTime" value="${esc(f.inTime||"08:00")}"></label>
+     <label class="f">وقت النهاية<input type="time" id="outTime" value="${esc(f.outTime||"14:00")}"></label>`:`${num("students","عدد الطلاب",f.students,capInfo().stBeds,"")}
      ${num("supervisors","عدد المشرفين",f.supervisors,capInfo().supBeds,`مشرف لكل ${fmt(c.ratio)} طالباً على الأقل`)}
      <label class="f">تاريخ الدخول<input type="date" id="from" min="${today()}" value="${esc(f.from)}"><small>${hijri(f.from)}</small></label>
      <label class="f">وقت الدخول<input type="time" id="inTime" value="${esc(f.inTime||c.checkIn)}"></label>
      <label class="f">تاريخ الخروج<input type="date" id="to" min="${esc(addDays(f.from||today(),1))}" value="${esc(f.to)}"><small>${hijri(f.to)}</small></label>
-     <label class="f">وقت الخروج<input type="time" id="outTime" value="${esc(f.outTime||c.checkOut)}"></label>
-     ${W?"":`<label class="check" style="grid-column:1/-1"><input type="checkbox" id="supWithSt" ${f.supWithSt?"checked":""}><span>المشرفون يقيمون مع الطلاب في نفس الغرف (بدون حجز غرف للمشرفين)</span></label>`}
-     <div class="f"><span class="lbl">عدد الليالي</span><b class="num" style="font-size:1.5rem;color:var(--accent)">${fmt(q.n||0)}</b></div>
+     <label class="f">وقت الخروج<input type="time" id="outTime" value="${esc(f.outTime||c.checkOut)}"></label>`}
+     ${W||H?"":`<label class="check" style="grid-column:1/-1"><input type="checkbox" id="supWithSt" ${f.supWithSt?"checked":""}><span>المشرفون يقيمون مع الطلاب في نفس الغرف (بدون حجز غرف للمشرفين)</span></label>`}
+     ${H?"":`<div class="f"><span class="lbl">عدد الليالي</span><b class="num" style="font-size:1.5rem;color:var(--accent)">${fmt(q.n||0)}</b></div>`}
+     ${A&&!S.editId?`<div class="f" style="grid-column:1/-1"><label class="check"><input type="checkbox" id="repOn" ${f.rep?"checked":""}><span><b>حجز دوري:</b> يتكرر كل أسبوع في نفس اليوم</span></label>${f.rep?`<div class="fg" style="margin-top:6px"><label class="f">عدد المرات<input type="number" id="repN" inputmode="numeric" min="2" max="52" value="${esc(f.repN||4)}"><small>من 2 إلى 52 أسبوعاً</small></label><div class="f" style="grid-column:span 2"><span class="lbl">المواعيد${f.from?" ("+DAYN[parse(f.from).getDay()]+" من كل أسبوع)":""}</span><small>${repDates(f).map(d=>dfmt(d)).join("، ")||"حدّد التاريخ أولاً"}</small></div></div>`:""}</div>`:""}
    </div></fieldset>
-   ${W?"":`<fieldset><legend>4. الغرف المخصصة لك تلقائياً</legend><div id="planBox">${planHTML(P)}</div>
+   ${W||H?"":`<fieldset><legend>4. الغرف المخصصة لك تلقائياً</legend><div id="planBox">${planHTML(P)}</div>
      <label class="check"><input type="checkbox" id="shared" ${f.shared?"checked":""}><span>${esc(c.prices.common.label)}: ${sar(PR("common"))} لكل يوم، مرة واحدة للحجز مهما كان عدد الغرف (غير حصري)</span></label>
      ${A?"":`<label class="check"><input type="checkbox" id="ackRooms" ${f.ackRooms?"checked":""}><span>قرأت ملاحظة حجز الغرف المحددة وأوافق عليها.</span></label>`}</fieldset>`}
-   <fieldset><legend>${W?"4":"5"}. المرافق والخدمات الإضافية <small>اختياري</small></legend>${addonsHTML(f)}</fieldset>
+   <fieldset><legend>${W||H?"4":"5"}. المرافق والخدمات الإضافية <small>اختياري</small></legend>${addonsHTML(f)}</fieldset>
    ${A?adminFinHTML(f):""}
    <fieldset><legend>الفاتورة</legend><div class="q" id="quote">${quoteHTML(q)}</div></fieldset>
    ${A?`<fieldset><legend>ملاحظة للمستأجر <small>اختياري</small></legend><textarea id="notes" rows="2" placeholder="تظهر في الطلب">${esc(f.notes||"")}</textarea>
@@ -672,10 +689,10 @@ function quoteHTML(q){const c=cfg();if(!q||!q.n)return `<p class="muted">حدّ�
   return `${q.L.map(([t,v])=>`<div class="row"><span>${esc(t)}</span><span>${sar(v)}</span></div>`).join("")}
    ${q.D.map(([t,v])=>`<div class="row disc"><span>${esc(t)}</span><span>− ${sar(v)}</span></div>`).join("")}
    <hr><div class="row"><span>المجموع قبل الضريبة</span><span>${sar(q.sub)}</span></div>
-   <div class="row"><span>${q.vatOn===false?(q.internal?"ضريبة القيمة المضافة (لا تُطبق على البرامج الداخلية)":`ضريبة القيمة المضافة (معالجة خاصة${q.vatEx&&q.vatEx.reason?": "+esc(q.vatEx.reason):""})`):`ضريبة القيمة المضافة ${fmt(c.vat)}%`}</span><span>${sar(q.vat)}</span></div>
+   <div class="row"><span>${q.vatOn===false?(q.hq?"ضريبة القيمة المضافة (لا تُطبق على برامج الشركة)":q.internal?"ضريبة القيمة المضافة (لا تُطبق على البرامج الداخلية)":`ضريبة القيمة المضافة (معالجة خاصة${q.vatEx&&q.vatEx.reason?": "+esc(q.vatEx.reason):""})`):`ضريبة القيمة المضافة ${fmt(c.vat)}%`}</span><span>${sar(q.vat)}</span></div>
    <div class="row tot"><span>الإجمالي</span><span>${sar(q.total)}</span></div>
    ${q.internal?"":`<div class="row muted"><span>العربون لتأكيد الحجز ${fmt(c.depositPct)}%</span><span>${sar(q.deposit)}</span></div>`}
-   <div class="row muted"><span>تأمين مسترد عند الدخول</span><span>${sar(q.insurance??c.insurance)}</span></div>`}
+   ${q.hq&&!q.insurance?`<div class="row muted"><span>تأمين مسترد</span><span>غير مطلوب</span></div>`:`<div class="row muted"><span>تأمين مسترد عند الدخول</span><span>${sar(q.insurance??c.insurance)}</span></div>`}${q.repN?`<div class="row muted"><span>حجز دوري: ${fmt(q.repN)} مرات (السعر أعلاه لكل مرة)، الإجمالي</span><span>${sar(q.total*q.repN)}</span></div>`:""}`}
 
 function availCal(f){const base=parse(f.from||today());if(!S.calMonth)S.calMonth=ymd(new Date(base.getFullYear(),base.getMonth(),1,12));
   const m=parse(S.calMonth),y=m.getFullYear(),mo=m.getMonth();const first=new Date(y,mo,1,12),days=new Date(y,mo+1,0).getDate();const off=(first.getDay()+1)%7;
@@ -696,7 +713,7 @@ function bookingCard(b,admin){const s=ST[b.status]||["—","p-mute"];const q=b.q
   const canCancel=!admin&&["new","approved"].includes(b.status);
   const chk=admin?(()=>{const r=quote({...f});return Math.abs((r.total||0)-(q.total||0))>1?`<div class="note bad">تنبيه: السعر المحفوظ (${sar(q.total)}) يختلف عن الحساب بالأسعار الحالية (${sar(r.total)}). راجع قبل الاعتماد.</div>`:""})():"";
   return `<article class="card bk" data-bid="${esc(b.id)}">
-   <div class="head"><b>${esc(b.ref)}</b><span class="pill ${s[1]}">${s[0]}</span><span class="pill p-mute">${modeLabel(f.mode)}</span>${f.org==="staff"?`<span class="pill p-gold">منسوب</span>`:""}${admin&&["approved","confirmed","checkedin"].includes(b.status)?readyPill(b):""}${admin?`<span class="muted" style="font-size:.85rem">${esc(f.orgName)}</span>`:""}<span class="price" style="margin-inline-start:auto">${sar(q.total)}</span></div>
+   <div class="head"><b>${esc(b.ref)}</b><span class="pill ${s[1]}">${s[0]}</span><span class="pill p-mute">${dayMode(f)?"الصالة فقط":modeLabel(f.mode)}</span>${f.series?`<span class="pill p-gold">دوري ${fmt(f.series.i)} من ${fmt(f.series.n)}</span>`:""}${f.org==="hq"?`<span class="pill p-ok">برنامج الشركة</span>`:""}${f.org==="staff"?`<span class="pill p-gold">منسوب</span>`:""}${admin&&["approved","confirmed","checkedin"].includes(b.status)?readyPill(b):""}${admin?`<span class="muted" style="font-size:.85rem">${esc(f.orgName)}</span>`:""}<span class="price" style="margin-inline-start:auto">${sar(q.total)}</span></div>
    <div class="meta">${dayMode(f)?`<span>تاريخ اللقاء: <b>${dfmt(f.from)}</b></span><span>الأيام: <b class="num">${fmt(q.n)}</b></span>${f.guests?`<span>الحضور: <b class="num">${fmt(f.guests)}</b></span>`:""}`:`<span>الوصول: <b>${dfmt(f.from)}</b></span><span>المغادرة: <b>${dfmt(f.to)}</b></span><span>الليالي: <b class="num">${fmt(q.n)}</b></span><span>الطلاب: <b class="num">${fmt(f.students)}</b></span><span>المشرفون: <b class="num">${fmt(f.supervisors)}</b></span>`}${areasOf(f).length?`<span>الصالات: <b>${AREAS.filter(a=>areasOf(f).includes(a.k)).map(a=>a.label).join("، ")}</b></span>`:""}<span>الفئة: <b>${esc(f.gender)}</b></span></div>
    ${admin?`<div class="meta"><span>المسؤول: <b>${esc(f.contact)}</b></span><span>الجوال: <b dir="ltr">${esc(f.phone)}</b></span>${f.email?`<span>البريد: <b dir="ltr">${esc(f.email)}</b></span>`:""}<span>الجهة: <b>${ORG[f.org]||""}</b></span>${f.empNo?`<span>الرقم الوظيفي: <b dir="ltr">${esc(f.empNo)}</b></span>`:""}${f.purpose?`<span>الغرض: <b>${esc(f.purpose)}</b></span>`:""}</div>`:""}
    ${f.notes?`<div class="muted" style="font-size:.88rem">ملاحظات: ${esc(f.notes)}</div>`:""}
@@ -774,7 +791,7 @@ function vReq(){const d=reqDraft(),c=cfg();
   ${!S.online?`<div class="note bad">تعذر الاتصال بالخادم الآن. تحقق من الاتصال وأعد فتح الصفحة.</div>`:""}
   <form class="book simple" id="reqForm" novalidate><div class="grid">
    <fieldset><legend>1. بيانات الجهة</legend><div class="fg">
-     <label class="f">نوع الجهة<select id="rq-org">${Object.entries(ORG).filter(([k])=>k!=="internal").map(([k,t])=>`<option value="${k}" ${d.org===k?"selected":""}>${t}</option>`).join("")}</select></label>
+     <label class="f">نوع الجهة<select id="rq-org">${Object.entries(ORG).filter(([k])=>!ADM_ORG.includes(k)).map(([k,t])=>`<option value="${k}" ${d.org===k?"selected":""}>${t}</option>`).join("")}</select></label>
      <label class="f">اسم الجهة<input type="text" id="rq-orgName" value="${esc(d.orgName)}" autocomplete="organization" maxlength="120"></label>
      <label class="f">اسم المسؤول<input type="text" id="rq-contact" value="${esc(d.contact)}" autocomplete="name" maxlength="80"></label>
      <label class="f">جوال المسؤول (واتساب)<input type="tel" id="rq-phone" dir="ltr" value="${esc(d.phone)}" placeholder="05xxxxxxxx" autocomplete="tel" maxlength="16"></label>
@@ -1098,7 +1115,7 @@ function docInvoice(b,kind){const f=b.form||{},q=b.quote||{},c=cfg(),paid=paidOf
   return docHead(fin?"الفاتورة النهائية":b.status==="new"?"عرض سعر":"فاتورة مبدئية",b)+`
   <table class="dt2"><tr><th>الجهة</th><td>${esc(f.orgName||"")}</td><th>المسؤول</th><td>${esc(f.contact||"")}</td></tr><tr><th>الجوال</th><td dir="ltr">${esc(f.phone||"")}</td><th>البريد</th><td dir="ltr">${esc(f.email||"—")}</td></tr>
    <tr><th>${day?"تاريخ اللقاء":"الوصول"}</th><td>${dfmt(f.from)}${f.inTime?" · الساعة "+esc(f.inTime):""}</td><th>${day?"الأيام":"المغادرة"}</th><td>${day?fmt(q.n):dfmt(f.to)+(f.outTime?" · الساعة "+esc(f.outTime):"")}</td></tr>
-   <tr><th>طريقة التأجير</th><td>${esc(modeLabel(f.mode))}</td><th>${day?"الحضور":"العدد"}</th><td>${day?fmt(f.guests||0):`${fmt(f.students)} طالباً و${fmt(f.supervisors)} مشرفين`}</td></tr></table>
+   <tr><th>طريقة التأجير</th><td>${esc(dayMode(f)?"الصالة مع منطقة الترفيه (بدون غرف)":modeLabel(f.mode))}</td><th>${day?"الحضور":"العدد"}</th><td>${day?fmt(f.guests||0):`${fmt(f.students)} طالباً و${fmt(f.supervisors)} مشرفين`}</td></tr></table>
   <table class="dl"><thead><tr><th>البيان</th><th>المبلغ (ر.س)</th></tr></thead><tbody>
    ${(q.L||[]).map(([t,v])=>`<tr><td>${esc(t)}</td><td class="n">${fmt(v,2)}</td></tr>`).join("")}
    ${(q.D||[]).map(([t,v])=>`<tr class="disc"><td>${esc(t)}</td><td class="n">− ${fmt(v,2)}</td></tr>`).join("")}</tbody>
@@ -1223,15 +1240,17 @@ function defaultPolicyHTML(){const c=cfg();const t12=x=>{const [h,m]=String(x||"
 function readForm(){const f=S.form;const v=id=>{const e=document.getElementById(id);return e?e.value:undefined};
   ["from","to","inTime","outTime","gender","age","org","orgName","empNo","contact","phone","email","promo","purpose","notes"].forEach(k=>{const x=v(k);if(x!==undefined)f[k]=x});
   ["stRooms","supRooms","students","supervisors","guests"].forEach(k=>{const x=v(k);if(x!==undefined)f[k]=x===""?"":Math.max(0,Math.floor(+x||0))});
-  const m=document.querySelector('input[name="mode"]:checked');if(m)f.mode=m.value;
+  const m=document.querySelector('input[name="mode"]:checked');let hallPick=false;if(m){if(m.value==="hall")hallPick=true;else{if(m.value==="rooms"&&hallOnly(f)){f.hallOnly=false;f.areas=[]}f.mode=m.value}}
   const hd=document.getElementById("hdays");if(hd&&f.from)f.to=addDays(f.from,Math.min(cfg().maxNights,Math.max(1,Math.floor(+hd.value||1))));
-  if(f.mode==="beds")f.mode="rooms";if(f.mode==="hall"){f.mode="rooms";f.roomIds=[];f.areas=["main"]}
-  const rb=document.querySelectorAll("[data-room]");if(rb.length)f.roomIds=[...rb].filter(x=>x.checked).map(x=>+x.dataset.room);
-  const ab=document.querySelectorAll("[data-area]");if(ab.length)f.areas=[...ab].filter(x=>x.checked).map(x=>x.dataset.area);
+  if(f.mode==="beds")f.mode="rooms";if(f.mode==="hall"||hallPick){f.mode="rooms";f.roomIds=[];f.areas=["main"];f.hallOnly=true}
+  const rb=document.querySelectorAll("[data-room]");if(rb.length&&!hallPick)f.roomIds=[...rb].filter(x=>x.checked).map(x=>+x.dataset.room);
+  const ab=document.querySelectorAll("[data-area]");if(ab.length&&!hallPick)f.areas=[...ab].filter(x=>x.checked).map(x=>x.dataset.area);
   document.querySelectorAll("[data-ad]").forEach(e=>{const q=Math.max(0,Math.round((+e.value||0)*100)/100);if(q)f.addons[e.dataset.ad]=q;else delete f.addons[e.dataset.ad]});
+  {const hs=document.getElementById("hqSvc");if(hs)f.hqSvc=hs.checked;const hi=document.getElementById("hqIns");if(hi)f.hqIns=Math.max(0,+hi.value||0);if(f.org!=="hq"){delete f.hqSvc;delete f.hqIns}}
+  {const rp=document.getElementById("repOn");if(rp){f.rep=rp.checked;const rn=document.getElementById("repN");if(rn)f.repN=Math.min(52,Math.max(2,Math.floor(+rn.value||4)))}}
   const a=document.getElementById("agree");if(a)f.agree=a.checked;
   const sw=document.getElementById("supWithSt");if(sw)f.supWithSt=sw.checked;
-  const sc=document.querySelector('input[name="scope"]:checked');if(sc)f.mode=sc.value;
+  const sc=document.querySelector('input[name="scope"]:checked');if(sc){if(sc.value==="hall"){if(!f.hallOnly){f.inTime="08:00";f.outTime="14:00"}f.mode="rooms";f.roomIds=[];f.areas=["main"];f.hallOnly=true}else{if(f.hallOnly){f.inTime=cfg().checkIn;f.outTime=cfg().checkOut}f.mode=sc.value;f.hallOnly=false}}
   const sh=document.getElementById("shared");if(sh)f.shared=sh.checked;const ak=document.getElementById("ackRooms");if(ak)f.ackRooms=ak.checked;
   const dcs=document.querySelectorAll("[data-dc]");if(dcs.length||document.getElementById("dcAdd")){const X=[];dcs.forEach(e=>{const i=+e.dataset.i;X[i]=X[i]||{};X[i][e.dataset.dc]=e.dataset.dc==="value"?(e.value===""?"":+e.value):e.value});f.discounts=X.filter(Boolean)}
   const vo=document.getElementById("vxOn");if(vo){f.vatEx={on:vo.checked,reason:(document.getElementById("vxReason")||{}).value||(f.vatEx||{}).reason||"",doc:(document.getElementById("vxDoc")||{}).value||(f.vatEx||{}).doc||""}}
@@ -1246,7 +1265,7 @@ function wire(v){
   if(v==="admin"){wireInq();wireCal()}
   if(v==="book"){const nb=$("#newReq");if(nb)nb.onclick=()=>{S.sent=null;render()};const qc=$("#qCopy");if(qc)qc.onclick=()=>copyText($("#qMsg").value);if(S.sent&&S.isAdmin)quotePdf(S.sent).catch(()=>{});const cp=$("#cpRef");if(cp)cp.onclick=()=>copyText(S.sent.ref);
     const F=$("#bookForm");if(!F)return;
-    const structural=e=>e.target.matches('input[name="mode"],input[name="scope"],#vxOn,#from,#to,#hdays,#org,[data-room],[data-area]'+(S.fullForm?',#students,#supervisors':''));
+    const structural=e=>e.target.matches('input[name="mode"],input[name="scope"],#vxOn,#from,#to,#hdays,#org,#hqSvc,#repOn,#repN,[data-room],[data-area]'+(S.fullForm?',#students,#supervisors':''));
     const iqc=$("#inqCancel");if(iqc)iqc.onclick=()=>{S.fromInq=null;render()};
     document.querySelectorAll("[data-inqfill]").forEach(b=>b.onclick=()=>{const x=(S.inq||[]).find(i=>String(i.id)===b.dataset.inqfill);if(!x)return;inqToForm(x);render();window.scrollTo({top:0})});
     const ff=$("#fullForm");if(ff)ff.onclick=()=>{readForm();S.fullForm=!S.fullForm;render()};
@@ -1267,13 +1286,15 @@ function wire(v){
       if(vv.E.length){$("#errs").innerHTML=errsHTML(vv);$("#errs").scrollIntoView({behavior:"smooth",block:"center"});return}
       const btn=$("#send");btn.disabled=true;btn.textContent="جارٍ الإرسال…";
       const form=structuredClone(S.form);form.phone=normPhone(form.phone);
-      try{/* الخادم يتحقق ويحسب السعر النهائي ويولّد رقم الطلب */const {data:res,error}=S.editId?await S.sb.rpc("bait_update",{p_id:S.editId,p_form:form}):await S.sb.rpc("bait_submit",{p_form:form});if(error)throw error;
+      try{/* الخادم يتحقق ويحسب السعر النهائي ويولّد رقم الطلب */const series=!S.editId&&S.isAdmin&&S.form.rep;delete form.rep;delete form.repN;delete form.hallOnly;
+        let {data:res,error}=S.editId?await S.sb.rpc("bait_update",{p_id:S.editId,p_form:form}):series?await S.sb.rpc("bait_submit_series",{p_form:form,p_count:S.form.repN||4}):await S.sb.rpc("bait_submit",{p_form:form});if(error)throw error;
+        if(series&&res&&res.ok){res={ok:true,booking:res.bookings[0],count:res.bookings.length};S.form.rep=false}
         if(!res||!res.ok){btn.disabled=false;btn.textContent="إرسال طلب الحجز";$("#errs").innerHTML=errsHTML({E:(res&&res.errors)||["تعذر الإرسال"],W:[]});$("#errs").scrollIntoView({behavior:"smooth",block:"center"});return}
         const rec=res.booking;
         if(S.fromInq&&!S.editId){try{await S.sb.rpc("bait_inq_set",{p_id:S.fromInq.id,p_status:"quoted",p_booking:rec.ref});await loadInq()}catch(x){}S.fromInq=null}
         if(S.editId){S.editId=null;S.editFrom=null;S.fullForm=false;S.sent=rec;S.form={...S.form,extras:[],discounts:[],vatEx:{on:false},addons:{},notes:"",orgName:"",contact:"",phone:"",email:"",purpose:"",supWithSt:false,shared:false};await loadAdmin();render();window.scrollTo({top:0});toast("حُفظ التعديل وتحدّث عرض السعر");return}
         const mine=lsGet("bait-mine",[]);mine.push({ref:rec.ref,phone:rec.form.phone});lsSet("bait-mine",mine);S.mine.push(rec);
-        S.sent=rec;S.form={...S.form,addons:{},notes:"",agree:false,promo:"",extras:[],supWithSt:false};if(S.isAdmin){await loadAdmin();S.form={...S.form,orgName:"",contact:"",phone:"",email:"",purpose:""}}render();window.scrollTo({top:0});toast(S.isAdmin?"تم حفظ عرض السعر":"أُرسل طلب الحجز")}
+        S.sent=rec;S.form={...S.form,addons:{},notes:"",agree:false,promo:"",extras:[],supWithSt:false};if(S.isAdmin){await loadAdmin();S.form={...S.form,orgName:"",contact:"",phone:"",email:"",purpose:""}}render();window.scrollTo({top:0});toast(res.count?`أُنشئت ${fmt(res.count)} حجوزات دورية أسبوعية (بانتظار المراجعة)`:S.isAdmin?"تم حفظ عرض السعر":"أُرسل طلب الحجز")}
       catch(err){console.error("bait_submit",err);btn.disabled=false;btn.textContent="إرسال طلب الحجز";toast("تعذر الإرسال. تحقق من الاتصال وأعد المحاولة")}}}
   if(v==="mine"){const T=$("#trackForm");T.onsubmit=async e=>{e.preventDefault();const ref=$("#tRef").value.trim().toUpperCase(),ph=normPhone($("#tPhone").value);if(!ref||!ph){toast("اكتب رقم الطلب ورقم الجوال");return}
       const r=await track(ref,ph);if(!r){toast("لم نجد طلباً بهذا الرقم والجوال");return}const mine=lsGet("bait-mine",[]);if(!mine.some(m=>m.ref===ref))mine.push({ref,phone:ph});lsSet("bait-mine",mine);mergeMine(r);render()};
