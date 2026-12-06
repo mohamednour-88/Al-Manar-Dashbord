@@ -373,7 +373,7 @@ async function loadData(){
     S.marks={};for(const m of (mk&&mk.data)||[]){(S.marks[m.item_id]??={})[m.size]=m}
     S.items=Object.fromEntries(items.filter(i=>i.active!==false).map(i=>[i.id,i]));
     S.entries=entries.map(r=>({id:r.id,kind:r.kind,code:r.item_id,supplier:r.supplier,section:r.section,utype:r.utype,sizes:r.sizes||{},date:r.entry_date,receiver:r.receiver,ref:r.ref,note:r.note,deduct:r.deduct,byName:r.created_by_name,at:r.created_at,
-      reason:r.reason||"",dest:r.dest_type||"",job:r.receiver_job||"",phone:r.receiver_phone||"",doc:r.doc_no||"",sig:r.signature||"",sigName:r.signed_name||"",sigAt:r.signed_at||null}));
+      reason:r.reason||"",dest:r.dest_type||"",job:r.receiver_job||"",phone:r.receiver_phone||"",doc:r.doc_no||"",sig:r.signature||"",sigName:r.signed_name||"",sigAt:r.signed_at||null,revOf:r.reversal_of||null,revAt:r.reversed_at||null,revWhy:r.reverse_reason||""}));
     S.online=true;S.loaded=true;
   }catch(e){S.online=false}
   const st=$("#status");
@@ -497,11 +497,12 @@ function entryCard(e){
    <div class="s num" style="margin-top:4px">${esc(sz)}</div>
    ${meta?`<div class="s">${esc(meta)}</div>`:""}
    ${e.note?`<div class="s">ملاحظة: ${esc(e.note)}</div>`:""}
+   ${e.revOf?`<div class="s"><span class="pill mute">حركة عكسية</span></div>`:""}${e.revAt?`<div class="s"><span class="pill bad">معكوسة</span> السبب: ${esc(e.revWhy)}</div>`:""}
    ${e.deduct===false&&e.kind==="out"?`<div class="s">صرف سابق للجرد، لم يُخصم من المخزون</div>`:""}
    <div class="s">${esc(e.date||"")}${e.byName?" · "+esc(e.byName):""}</div></div>
    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><b class="num">${fmt(entryQty(e))}</b>
    ${e.kind==="out"?`<button class="chip sm" type="button" data-doc="${esc(e.doc||"old:"+e.id)}">النموذج</button>`:""}
-   <button class="chip sm o-only" type="button" data-del="${esc(e.id)}">حذف</button></div></div>`;
+   ${e.revOf||e.revAt?"":`<button class="chip sm o-only" type="button" data-del="${esc(e.id)}">عكس الحركة</button>`}</div></div>`;
 }
 function vLog(){
   const kinds=["الكل","in","out","need","adjust","opening"];
@@ -997,6 +998,8 @@ async function afterAuth(){await loadMe();await redeemInvite();await loadMe();aw
 /* ============ أدوات ============ */
 function openSheet(title,body,foot){$("#sheetTitle").textContent=title;$("#sheetBody").innerHTML=body;$("#sheetFoot").innerHTML=foot||"";$("#sheetFoot").hidden=!foot;$("#sheetBack").hidden=false;document.body.style.overflow="hidden"}
 function closeSheet(){$("#sheetBack").hidden=true;document.body.style.overflow=""}
+/* ZAY 2.0 البند 3: لا حذف نهائي للحركات؛ «عكس الحركة» ينشئ حركة معاكسة موثقة بالسبب */
+function reverseBox(id){openSheet("عكس الحركة",`<p style="margin:0 0 8px">تُنشأ حركة بالكميات المعاكسة، وتبقى الحركة الأصلية في السجل مع سبب العكس. الحذف النهائي غير متاح.</p><label style="display:grid;gap:6px">سبب العكس<textarea id="revWhy" rows="3" placeholder="مثال: خطأ في الكمية"></textarea></label>`,`<button class="btn ghost" type="button" style="flex:1" id="cNo">رجوع</button><button class="btn danger" type="button" style="flex:1" id="cYes">عكس الحركة</button>`);$("#cNo").onclick=closeSheet;$("#cYes").onclick=async()=>{const why=$("#revWhy").value.trim();if(why.length<3){toast("اكتب سبب العكس");return}closeSheet();const {data,error}=await S.sb.rpc("zay_reverse_entry",{p_id:id,p_reason:why});toast(error||!data||!data.ok?((data&&data.error)||"تعذّر عكس الحركة"):"تم عكس الحركة");refresh()}}
 function confirmBox(msg,onYes,yes="حذف"){openSheet("تأكيد",`<p style="margin:0">${esc(msg)}</p>`,`<button class="btn ghost" type="button" style="flex:1" id="cNo">رجوع</button><button class="btn danger" type="button" style="flex:1" id="cYes">${esc(yes)}</button>`);$("#cNo").onclick=closeSheet;$("#cYes").onclick=async()=>{closeSheet();await onYes()}}
 async function copy(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){openSheet("انسخ النص",`<textarea style="min-height:240px" readonly>${esc(txt)}</textarea>`,`<button class="btn" type="button" style="flex:1" id="okT">تم</button>`);$("#okT").onclick=closeSheet}}
 function exportCsv(){
@@ -1027,7 +1030,7 @@ document.addEventListener("click",async e=>{
   else if(d.docf){filt.doc=d.docf;vDocs()}
   else if(d.logk){filt.logKind=d.logk;vLog()}
   else if(!isOwner())return;
-  else if(d.del)confirmBox("حذف هذه الحركة نهائياً؟ سيتغير المخزون تبعاً لها.",async()=>{const {error}=await S.sb.from("zay_entries").delete().eq("id",d.del);toast(error?"تعذّر الحذف":"تم الحذف");refresh()});
+  else if(d.del)reverseBox(d.del);
   else if(d.adur!==undefined){acc.dur=Number(d.adur);t.parentElement.querySelectorAll("[data-adur]").forEach(x=>x.setAttribute("aria-pressed",x===t))}
   else if(d.ldur!==undefined){acc.linkDur=Number(d.ldur);t.parentElement.querySelectorAll("[data-ldur]").forEach(x=>x.setAttribute("aria-pressed",x===t))}
   else if(d.lh!==undefined){acc.linkH=Number(d.lh);t.parentElement.querySelectorAll("[data-lh]").forEach(x=>x.setAttribute("aria-pressed",x===t))}
