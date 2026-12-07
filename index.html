@@ -1,6 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset=utf8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* الإصدار 32: الوضع الفاتح/الداكن */(function(){var K="manar-theme",L={auto:"تلقائي",light:"فاتح",dark:"داكن"},I={auto:"◐",light:"☀︎",dark:"☾"};function g(){try{return localStorage.getItem(K)||"auto"}catch(e){return "auto"}}function a(t){var d=document.documentElement;if(t==="light"||t==="dark")d.dataset.theme=t;else delete d.dataset.theme;var b=document.getElementById("themeBtn");if(b){b.textContent=I[t]+" "+L[t];b.title="المظهر: "+L[t]+" (اضغط للتغيير)"}}a(g());document.addEventListener("DOMContentLoaded",function(){a(g());var b=document.getElementById("themeBtn");if(b)b.onclick=function(){var o=["auto","light","dark"],t=o[(o.indexOf(g())+1)%3];try{localStorage.setItem(K,t)}catch(e){}a(t);if(typeof toast==="function")toast("المظهر: "+L[t])}})})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.eqtrack{border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 12px;margin:6px 0;background:#fff}.eqtrack summary{cursor:pointer;list-style:none}.eqtrack summary::-webkit-details-marker{display:none}.eqic{font-size:1.2rem}
 tr.eq-full td{background:#fdecec;color:#9b1c1c}.eq-red{color:#c0262d;font-weight:700}.eqbox{border:1px dashed var(--line,#ccc);border-radius:12px;padding:10px 12px}
 #vabar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:#BC9C42;color:#1a1a40;padding:8px 12px;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15)}#vabar button{background:#212178;color:#fff;border:0;border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}#vabar #vaOther{background:rgba(33,33,120,.15);color:#212178}.valist{display:grid;gap:6px;max-height:55vh;overflow:auto;margin-top:8px}.vapick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;border:1px solid var(--line,#ddd);background:transparent;border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;color:inherit}.vapick:hover{border-color:#0099DD}.vapick span{font-size:12px;opacity:.75}.ntc{border-right:3px solid #BC9C42;padding:6px 10px;margin:8px 0;background:rgba(188,156,66,.08);border-radius:6px}.ntc b{display:block}
+/* خط سومر بحجم مناسب للشاشة: جوال وكمبيوتر */html{font-size:clamp(16px,calc(15px + .25vw),17px)}@media (max-width:520px){header h1{font-size:1.2rem}header .sub{font-size:.8rem}.hlogo{min-width:68px}}
 </style>
 <title>متابعات المنار اليومية</title>
 <meta name="theme-color" content="#1C5B4A">
@@ -12,6 +13,7 @@ tr.eq-full td{background:#fdecec;color:#9b1c1c}.eq-red{color:#c0262d;font-weight
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%231C5B4A%27/%3E%3Cpath d=%27M18 33l9 9 19-20%27 stroke=%27white%27 stroke-width=%277%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 
 <link rel="stylesheet" href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar.css">
+<link rel="stylesheet" href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar-ui.css">
 <!-- ===================== الإعداد =====================
      ضع هنا رابط مشروع Supabase والمفتاح العام (anon public)
      من: Project Settings ← API
@@ -30,8 +32,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_4KHvoUKfTJ-0J5OWmVRP-A_PPMFXpjQ";
   --fg:#16211D; --muted:#5B6964; --accent:#1C5B4A; --accent-soft:#DCEAE5; --on-accent:#FFFFFF;
   --late:#B3261E; --late-soft:#FBE4E2; --warn:#9A5B00; --warn-soft:#FBEED7; --ok:#2E6B3A; --ok-soft:#E0F0E3; --info:#2C5A8C; --info-soft:#E1EAF5;
   --wa:#1F7A4A;
-  --f-display:"Somar","Readex Pro",Tahoma,sans-serif;
-  --f-body:"Somar",Tahoma,"Segoe UI",sans-serif;
+  --f-display:"Somar UI","Somar","Readex Pro",Tahoma,sans-serif;
+  --f-body:"Somar UI","Somar",Tahoma,"Segoe UI",sans-serif;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -1316,10 +1318,9 @@ function permPending(){if(state.role==="admin")return false;const m=person(state
   if(state.routine.some(x=>x.ownerId===m.id&&x.kind!=="site")||state.buffets.some(b=>b.keeperId===m.id)||state.warehouses.some(w=>w.keeperId===m.id||(w.keeperIds||[]).includes(m.id)||(w.managers||[]).includes(m.id)))return false;
   return true}
 function applyPending(){const on=permPending();let B=$("permWait");
-  if(!on){if(B){B.remove();$("tabs").hidden=false}return}
-  ["tabs","tstats","qstats","itemform","tasksView","remind","sendView","reqView","purView","dashView","feedView","trView","whView","bfView","setView","rtView","evView","sfView"].forEach(id=>{const e=$(id);if(e)e.hidden=true});
-  if(!B){B=document.createElement("div");B.id="permWait";B.className="panel";B.style.cssText="text-align:center;padding:28px 18px";
-    B.innerHTML=`<h2 style="margin:0 0 8px">تم تسجيل حسابك</h2><p style="margin:0;color:var(--muted)">حسابك بانتظار منح الصلاحيات من مدير المنصة. ستظهر لك الأقسام المسموحة بعد منحها مباشرة.</p>`;
+  if(!on){if(B)B.remove();$("tabs").hidden=false;return}
+  if(!B){B=document.createElement("div");B.id="permWait";B.className="panel";B.style.cssText="padding:12px 16px;margin-bottom:12px";
+    B.innerHTML=`<b>تم تسجيل حسابك.</b> <span style="color:var(--muted)">يمكنك الآن رفع طلباتك من «إرسال طلب»، وستظهر لك بقية الأقسام بعد أن يمنحك مدير المنصة الصلاحيات.</span>`;
     $("banner").after(B)}}
 const _render48=render;render=function(){_render48();applyPending()};
 function renderTabs(){
@@ -2728,7 +2729,7 @@ function renderSettings(){
   if(state.setTab==="access")accessView(B);else if(state.setTab==="units")unitsView(B);else if(state.setTab==="routing")routingView(B);else if(state.setTab==="accounts")accountsView(B);else orderView(B);
 }
 const teamLink=()=>here()+"?team=1";
-const INST=/@as\.edu\.sa$/i;
+const INST=/@(as\.edu\.sa|as\.sch\.sa)$/i;
 function teamMsg(){return ["السلام عليكم ورحمة الله وبركاته","","نرجو تفعيل حسابكم في منصة متابعات المنار من الرابط التالي:",teamLink(),"","1) أنشئ حسابك ببريدك المؤسسي @as.edu.sa وكلمة مرور.","2) بعد الدخول اختر اسمك من القائمة وأرسل طلب التفعيل.","3) بعد الموافقة تظهر لك المنصة.","","*نرجو إكمال التفعيل اليوم*","","م. محمد نور عمر"].join("\n")}
 function mailMsg(p){return ["السلام عليكم ورحمة الله وبركاته",p.name,"","نرجو إكمال بيانات حسابكم في منصة متابعات المنار بإضافة بريدكم المؤسسي:","ادخل المنصة ← «الحساب» أعلى الصفحة ← «إضافة بريدك المؤسسي» واكتب بريدك المنتهي بـ @as.edu.sa.",here(),"","*نرجو إكمالها اليوم وتأكيد ذلك*","","م. محمد نور عمر"].join("\n")}
 function loadQR(){return new Promise(res=>{if(window.QRCode)return res(true);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";sc.onload=()=>res(!!window.QRCode);sc.onerror=()=>res(false);document.head.appendChild(sc)})}
@@ -4130,7 +4131,7 @@ function setAuthMode(m){authMode=m;$("a-title").textContent=AUTH_TXT[m][0];$("a-
   authMsg("")}
 function authMsg(t,ok){const m=$("a-msg");m.textContent=t;m.className="amsg"+(ok?" ok":"")}
 function showAuth(){$("app").hidden=true;$("auth").hidden=false}
-function trAuthErr(e){const m=(e&&e.message)||"";
+function trAuthErr(e){const m=(e&&e.message)||"";if(/Database error saving new user|المؤسسي فقط/i.test(m))return"التسجيل بالبريد المؤسسي فقط (@as.edu.sa أو @as.sch.sa)، أو برقم الجوال.";
   if(/Invalid login/i.test(m))return"البريد أو كلمة المرور غير صحيحة.";
   if(/not confirmed/i.test(m))return"لم يتم تأكيد البريد بعد. افتح رسالة التأكيد اللي وصلتك ثم سجّل الدخول.";
   if(/already registered|already been registered|already exists/i.test(m))return"هذا البريد مسجّل مسبقاً بكلمة مرور مختلفة. سجّل الدخول بكلمة مرورك أو استعدها.";
@@ -4149,7 +4150,7 @@ async function redeemPending(){
   if(error)throw error;
 }
 $("authform").onsubmit=async e=>{e.preventDefault();const rawId=$("a-email").value.trim(),email=loginEmail(rawId),pass=$("a-pass").value;
-  if(authMode==="reset"&&email.endsWith(PHONE_DOMAIN)){authMsg("استعادة كلمة المرور بالجوال غير متاحة. اطلب من م. محمد نور عمر رابط دعوة جديد.");return}const go=$("a-go");go.disabled=true;authMsg("");
+  if(authMode==="reset"&&email.endsWith(PHONE_DOMAIN)){authMsg("استعادة كلمة المرور بالجوال غير متاحة. اطلب من م. محمد نور عمر رابط دعوة جديد.");return}if((authMode==="up"||authMode==="invite")&&!email.endsWith(PHONE_DOMAIN)&&!/@(as\.edu\.sa|as\.sch\.sa)$/i.test(email)){authMsg("التسجيل بالبريد المؤسسي فقط (@as.edu.sa أو @as.sch.sa)، أو برقم الجوال.");return}const go=$("a-go");go.disabled=true;authMsg("");
   try{
     if(authMode==="in"){const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;await redeemPending().catch(x=>{});await startApp(data.user)}
     else if(authMode==="invite"){
@@ -4169,7 +4170,7 @@ $("a-forgot").onclick=()=>setAuthMode("reset");
 $("acctBtn").onclick=e=>{e.stopPropagation();const m=$("acctMenu");m.hidden=!m.hidden;$("acctBtn").setAttribute("aria-expanded",String(!m.hidden));
   if(!m.hidden){m.style.left="0";m.style.right="auto";const r=m.getBoundingClientRect();if(r.right>innerWidth-8){m.style.left="auto";m.style.right="0"}const r2=m.getBoundingClientRect();if(r2.left<8){m.style.left=(8-r2.left)+"px"}}};
 document.addEventListener("click",e=>{const m=$("acctMenu");if(m&&!m.hidden&&!e.target.closest(".hacct")){m.hidden=true;$("acctBtn").setAttribute("aria-expanded","false")}});
-$("m-mail").onclick=async()=>{$("acctMenu").hidden=true;const e=await askReason("إضافة بريدك المؤسسي","مثال: name@as.edu.sa");if(e===null)return;
+$("m-mail").onclick=async()=>{$("acctMenu").hidden=true;const e=await askReason("إضافة بريدك المؤسسي","مثال: name@as.edu.sa أو name@as.sch.sa");if(e===null)return;
   const {data,error}=await sb.rpc("set_my_email",{p_email:e});if(error||!data||!data.ok){toast((data&&data.error)||"تعذر الحفظ");return}
   try{await sb.auth.updateUser({email:e.trim().toLowerCase()})}catch(x){}
   toast("سُجّل بريدك المؤسسي. إذا وصلك بريد تأكيد افتحه، وبعدها تقدر تدخل بالبريد");db.refreshAll()};
