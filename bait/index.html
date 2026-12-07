@@ -11,6 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <script>/* الوضع الفاتح/الداكن قبل الرسم (نفس الإعداد مع منصة متابعات المنار) */try{var t=localStorage.getItem("manar-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar.css">
+<link rel="stylesheet" href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar-ui.css">
 <style>
 /* نفس هوية منصة متابعات المنار: شعار الأندلس أعلى، تبويبات بخط سفلي، وشعارات المدارس في التذييل */
 :root{
@@ -18,8 +19,8 @@
   --fg:#16211D; --muted:#5B6964; --accent:#1C5B4A; --accent-soft:#DCEAE5; --on-accent:#FFFFFF;
   --late:#B3261E; --late-soft:#FBE4E2; --warn:#9A5B00; --warn-soft:#FBEED7; --ok:#2E6B3A; --ok-soft:#E0F0E3; --info:#2C5A8C; --info-soft:#E1EAF5;
   --gold:#9A6410; --gold-soft:#F7ECD8; --brand:#202E85; --brand2:#4459C9; --ink:#3A3D42;
-  --f-display:"Somar",Tahoma,sans-serif;
-  --f-body:"Somar",Tahoma,"Segoe UI",sans-serif;
+  --f-display:"Somar UI","Somar",Tahoma,sans-serif;
+  --f-body:"Somar UI","Somar",Tahoma,"Segoe UI",sans-serif;
   --r:10px; color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -219,6 +220,7 @@ dialog.lb button{position:absolute;top:8px;inset-inline-start:8px;width:36px;hei
 .pedit{display:grid;gap:6px}.pedit .ph,.pedit .pr{display:grid;grid-template-columns:1.2fr 1.6fr 90px 110px 90px;gap:6px;align-items:center}.pedit .ph{font-size:.8rem;color:var(--muted)}
 .pedit .ph.ad,.pedit .pr.ad{grid-template-columns:1.2fr 1.3fr 100px 90px 90px 70px 70px auto}.pedit input,.pedit select{min-width:0}
 @media(max-width:760px){.pedit .ph{display:none}.pedit .pr,.pedit .pr.ad{grid-template-columns:1fr 1fr;border-bottom:1px dashed var(--line);padding-bottom:8px}}
+/* خط سومر بحجم مناسب للشاشة */html{font-size:clamp(16px,calc(15px + .25vw),17px)}
 </style></head><body>
 <div class="wrap">
   <header class="top">
