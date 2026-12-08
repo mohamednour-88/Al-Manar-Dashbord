@@ -8,12 +8,11 @@
 <title>[نسخة تجريبية] خرائط الإخلاء والسلامة — مدارس الأندلس</title>
 <meta name="theme-color" content="#212178">
 <link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="خرائط الإخلاء">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mada:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar.css" rel="stylesheet"><link href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar-ui.css" rel="stylesheet">
 <style>
 :root{--n:#212178;--n2:#2e2e95;--b:#0099DD;--g:#BC9C42;--gr:#BBBDBE;--ink:#20233f;--mut:#676b82;--line:#e3e4ee;--bg:#f4f5fa;--card:#fff;--ok:#1E8E3E;--warn:#C47F00;--bad:#C62828;--sel:#0099DD;--r:14px}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
-body{font-family:Mada,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;-webkit-tap-highlight-color:transparent}
+body{font-family:"Somar UI","Somar","Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
@@ -585,10 +584,10 @@ class Editor{
   this.cv.classList.toggle("mode-place",this.mode.startsWith("place"));this.cv.classList.toggle("mode-route",this.mode==="route")}
  sz(m){return this.base*(m.s||1)}
  renderMarkers(){const g=$("#gM");g.innerHTML=this.data.markers.filter(m=>!this.hidden.has(m.t==="txt"?"text":SYM[m.t]?SYM[m.t].c:"x")&&!this.hidden.has("t:"+m.t)).map(m=>{const s=this.sz(m),sel=this.sel.has(m.id);
-  if(m.t==="txt"){const fs=s*.62,tx=m.name||"نص",tw=fs*Math.max(2,tx.length*.55);return `<g data-m="${m.id}" transform="translate(${m.x},${m.y})" style="cursor:${this.ro?"default":"move"}">${sel?`<rect x="${-tw/2-fs*.3}" y="${-fs*.85}" width="${tw+fs*.6}" height="${fs*1.7}" rx="${fs*.2}" fill="rgba(0,153,221,.18)" stroke="#0099DD" stroke-width="${fs*.07}"/>`:""}<text text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="${m.col||"#212178"}" stroke="#fff" stroke-width="${fs*.18}" paint-order="stroke" font-family="Mada,sans-serif">${esc(tx)}</text></g>`}
+  if(m.t==="txt"){const fs=s*.62,tx=m.name||"نص",tw=fs*Math.max(2,tx.length*.55);return `<g data-m="${m.id}" transform="translate(${m.x},${m.y})" style="cursor:${this.ro?"default":"move"}">${sel?`<rect x="${-tw/2-fs*.3}" y="${-fs*.85}" width="${tw+fs*.6}" height="${fs*1.7}" rx="${fs*.2}" fill="rgba(0,153,221,.18)" stroke="#0099DD" stroke-width="${fs*.07}"/>`:""}<text text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="${m.col||"#212178"}" stroke="#fff" stroke-width="${fs*.18}" paint-order="stroke" font-family="Somar,sans-serif">${esc(tx)}</text></g>`}
   return `<g data-m="${m.id}" transform="translate(${m.x},${m.y})" style="cursor:${this.ro?"default":"move"}">${sel?`<rect x="${-s/2-s*.14}" y="${-s/2-s*.14}" width="${s*1.28}" height="${s*1.28}" rx="${s*.2}" fill="rgba(0,153,221,.18)" stroke="#0099DD" stroke-width="${s*.06}"/>`:""}<use href="#s-${m.t}" x="${-s/2}" y="${-s/2}" width="${s}" height="${s}"/></g>`}).join("")}
  renderPoints(){const g=$("#gP");if(this.hidden.has("here")){g.innerHTML="";return}g.innerHTML=this.data.points.map(p=>{const s=this.base*1.15*(p.s||1),sel=this.sel.has(p.id);const fs=s*.42;
-  return `<g data-p="${p.id}" transform="translate(${p.x},${p.y})" style="cursor:${this.ro?"pointer":"move"}">${sel?`<circle r="${s*.68}" fill="rgba(0,153,221,.2)" stroke="#0099DD" stroke-width="${s*.06}"/>`:""}<use href="#s-here" x="${-s/2}" y="${-s/2}" width="${s}" height="${s}"/><g transform="translate(0,${s*.5+fs*1.1})"><rect x="${-fs*Math.max(3,p.name.length*.33)}" y="${-fs*.9}" width="${fs*2*Math.max(3,p.name.length*.33)}" height="${fs*1.35}" rx="${fs*.3}" fill="#fff" stroke="#D32F2F" stroke-width="${fs*.08}"/><text text-anchor="middle" y="${fs*.12}" font-size="${fs}" font-weight="700" fill="#B71C1C" font-family="Mada,sans-serif">${esc(p.name)}</text></g></g>`}).join("")}
+  return `<g data-p="${p.id}" transform="translate(${p.x},${p.y})" style="cursor:${this.ro?"pointer":"move"}">${sel?`<circle r="${s*.68}" fill="rgba(0,153,221,.2)" stroke="#0099DD" stroke-width="${s*.06}"/>`:""}<use href="#s-here" x="${-s/2}" y="${-s/2}" width="${s}" height="${s}"/><g transform="translate(0,${s*.5+fs*1.1})"><rect x="${-fs*Math.max(3,p.name.length*.33)}" y="${-fs*.9}" width="${fs*2*Math.max(3,p.name.length*.33)}" height="${fs*1.35}" rx="${fs*.3}" fill="#fff" stroke="#D32F2F" stroke-width="${fs*.08}"/><text text-anchor="middle" y="${fs*.12}" font-size="${fs}" font-weight="700" fill="#B71C1C" font-family="Somar,sans-serif">${esc(p.name)}</text></g></g>`}).join("")}
  routeW(){return Math.max(this.W,this.H)*0.0045}
  renderRoutes(){const g=$("#gR");const w=this.routeW();let h="";
   for(const r of this.data.routes){if(this.hidden.has("route:"+r.type))continue;const pts=r.rev?[...r.pts].reverse():r.pts;if(pts.length<2&&r!==this.route){continue}
@@ -780,12 +779,12 @@ const symImgCache={};function symImage(k){if(symImgCache[k])return symImgCache[k
 let logoImg=null;async function getLogo(white){const key=white?"w":"n";logoImg=logoImg||{};if(logoImg[key])return logoImg[key];
  let src=white?"logo-w.png":"logo-n.png";if(S.settings.logo_path&&!white){try{src=URL.createObjectURL(await DB.getFile(S.settings.logo_path))}catch(e){}}if(S.settings.logo_w_path&&white){try{src=URL.createObjectURL(await DB.getFile(S.settings.logo_w_path))}catch(e){}}
  logoImg[key]=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});return logoImg[key]}
-async function renderSheet(ctx,pointId,paper="A3",dpi=200){await document.fonts.ready;try{await document.fonts.load("700 20px Mada");await document.fonts.load("400 20px Mada")}catch(e){}
+async function renderSheet(ctx,pointId,paper="A3",dpi=200){await document.fonts.ready;try{await document.fonts.load("700 20px Somar");await document.fonts.load("400 20px Somar")}catch(e){}
  const d=ctx.data,pt=d.points.find(p=>p.id===pointId);const[mmW,mmH]=PAPER[paper];const land=ctx.plan.width>=ctx.plan.height*0.9;const Wmm=land?mmW:mmH,Hmm=land?mmH:mmW;
  const px=mm=>mm/25.4*dpi;const cw=Math.round(px(Wmm)),ch=Math.round(px(Hmm));const c=document.createElement("canvas");c.width=cw;c.height=ch;const x=c.getContext("2d");
  const U=Math.min(cw,ch)/210;// وحدة نسبية ≈ 1مم على A4
  const N="#212178",GOLD="#BC9C42",INK="#1d2033",MUT="#5d6178";x.fillStyle="#fff";x.fillRect(0,0,cw,ch);x.direction="rtl";x.textBaseline="middle";
- const F=(w,s)=>`${w} ${s}px Mada, "Segoe UI", Tahoma, sans-serif`;
+ const F=(w,s)=>`${w} ${s}px Somar, "Segoe UI", Tahoma, sans-serif`;
  const M=8*U;// هامش
  // الترويسة
  const hh=26*U;x.fillStyle=N;x.fillRect(0,0,cw,hh);x.fillStyle=GOLD;x.fillRect(0,hh,cw,1.4*U);
@@ -920,7 +919,7 @@ async function viewReady(){await loadAll();const m=$("#main");const inst=await D
 function statusReport(rows,k){const w=window.open("","_blank");if(!w){toast("اسمح بالنوافذ المنبثقة لعرض التقرير");return}
  const by={};rows.forEach(r=>{const key=r.branch.name;(by[key]=by[key]||[]).push(r)});
  const csv="﻿"+["رقم اللوحة,الموقع,الفرع,المبنى,الدور,الحالة,الإصدار,تاريخ الاعتماد,التركيب,تاريخ التركيب,المراجعة الدورية"].concat(rows.map(r=>[r.no,r.pt.name,r.branch.name,r.building.name,r.floor.name,STATUS[r.p.status],r.p.version,r.p.approved_at?r.p.approved_at.slice(0,10):"",r.ins&&r.ins.installed_on?(r.outdated?"إصدار قديم":"مركّبة"):"لم تُركّب",r.ins&&r.ins.installed_on||"",r.due?r.due.toISOString().slice(0,10):""].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(","))).join("\n");
- w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير حالة خرائط الإخلاء</title><link href="https://fonts.googleapis.com/css2?family=Mada:wght@400;700;800&display=swap" rel="stylesheet"><style>body{font-family:Mada,Tahoma,sans-serif;color:#1d2033;margin:24px}h1{color:#212178;margin:0}.k{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.k div{border:1px solid #ddd;border-radius:10px;padding:8px 14px}.k b{display:block;font-size:22px;color:#212178}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px}th{background:#212178;color:#fff;padding:6px;text-align:right}td{border-bottom:1px solid #e5e5ee;padding:6px}h2{color:#212178;font-size:17px;margin:18px 0 6px}.bad{color:#C62828;font-weight:700}.ok{color:#1E8E3E;font-weight:700}@media print{.np{display:none}}</style></head><body>
+ w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير حالة خرائط الإخلاء</title><link href="https://mohamednour-88.github.io/Al-Manar-Dashbord/fonts/somar.css" rel="stylesheet"><style>body{font-family:Somar,Tahoma,sans-serif;color:#1d2033;margin:24px}h1{color:#212178;margin:0}.k{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.k div{border:1px solid #ddd;border-radius:10px;padding:8px 14px}.k b{display:block;font-size:22px;color:#212178}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px}th{background:#212178;color:#fff;padding:6px;text-align:right}td{border-bottom:1px solid #e5e5ee;padding:6px}h2{color:#212178;font-size:17px;margin:18px 0 6px}.bad{color:#C62828;font-weight:700}.ok{color:#1E8E3E;font-weight:700}@media print{.np{display:none}}</style></head><body>
   <div class="np" style="margin-bottom:12px"><button onclick="print()">طباعة / حفظ PDF</button> <a id="csv" download="تقرير حالة خرائط الإخلاء.csv">تنزيل Excel (CSV)</a></div>
   <img src="${location.href.replace(/[^/]*$/,"")}logo-n.png" style="height:54px;float:left"><h1>تقرير حالة خرائط الإخلاء والسلامة</h1><div style="color:#666">${fmtDT(new Date())}</div>
   <div class="k"><div><b>${k.all}</b>إجمالي الخرائط</div><div><b>${k.ap}</b>معتمدة</div><div><b>${k.rv}</b>قيد المراجعة</div><div><b>${k.dr}</b>مسودة</div><div><b>${k.ins}</b>لوحات مركّبة</div><div><b>${k.od}</b>مراجعة مستحقة</div><div><b>${k.old}</b>مركّبة بإصدار قديم</div></div>
