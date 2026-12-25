@@ -195,6 +195,11 @@ header .hright{justify-self:end;justify-items:end}
 header .hright{display:grid;gap:6px;justify-items:end}
 @media (max-width:760px){header .hright{grid-column:auto;grid-row:1;justify-self:end;display:grid;justify-items:end}header{grid-template-columns:auto 1fr auto}header .hbrand>div{text-align:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.pur-tip{display:flex;gap:8px;align-items:center;background:#f7f4ea;border:1px solid #e6dcb9;border-inline-start:4px solid #BC9C42;border-radius:8px;padding:8px 12px;margin:6px 0 10px;color:#5b4a17;font-weight:600;font-size:.92em}
+.pur-tip svg{flex:0 0 18px;width:18px;height:18px;stroke:#BC9C42}
+.hold-bar{background:#fff4e5;border:1px solid #f0c48a;border-inline-start:4px solid #d9822b;border-radius:8px;padding:9px 12px;margin:6px 0 10px;color:#7a4510}
+.hold-bar b{color:#7a4510}.apprbox{border:1px dashed #d9822b;border-radius:8px;padding:10px;margin:8px 0;background:#fffaf2}
+.apprdone{background:#eef7f0;border:1px solid #bfe0c9;border-radius:8px;padding:8px 12px;margin:6px 0;color:#1d5e36}
 </style>
 <style>
 .auth{min-height:100vh;display:grid;place-items:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1200,7 +1205,7 @@ async function loadUnits(){try{const {data,error}=await sb.from("app_settings").
 const UPL={"حبة":["حبتان","حبات"],"قطعة":["قطعتان","قطع"],"زوج":["زوجان","أزواج"],"طقم":["طقمان","أطقم"],"علبة":["علبتان","علب"],"عبوة":["عبوتان","عبوات"],"رزمة":["رزمتان","رزم"],"كرتون":["كرتونان","كراتين"],"لفة":["لفتان","لفات"],"كيس":["كيسان","أكياس"],"متر":["متران","أمتار"]};
 function qtyTxt(q,u){q=Number(q)||0;if(!u)return num(q)+" (الوحدة غير محددة)";const f=UPL[u];if(!f)return num(q)+" "+u;if(q===1)return u+" واحد"+(/ة$/.test(u)?"ة":"");if(q===2)return f[0];if(q>=3&&q<=10)return num(q)+" "+f[1];return num(q)+" "+u}
 function purLine(r){return `${r.name}: ${qtyTxt(r.qty,r.unit)}${r.pack&&PACKU.includes(r.unit)?`، كل ${r.unit} ${r.pack}`:""}${r.spec?` — ${r.spec}`:""}`}
-const PST={new:"جديد",review:"قيد المراجعة",query:"بانتظار توضيح",approved:"معتمد",ordered:"تم الطلب من المورد",received:"تم الاستلام",rejected:"متعذر",cancelled:"ملغى"};
+const PST={new:"جديد",hold:"معلّق - بحاجة لاعتماد",review:"قيد المراجعة",query:"بانتظار توضيح",approved:"معتمد",ordered:"تم الطلب من المورد",received:"تم الاستلام",rejected:"متعذر",cancelled:"ملغى"};
 const MAX_FILE=20*1024*1024;
 function fmtSize(b){if(!b)return"";if(b<1024)return b+" B";if(b<1048576)return Math.round(b/1024)+" KB";return (b/1048576).toFixed(1)+" MB"}
 function isBuyer(){const m=person(state.me);const r=m&&roleOf(m.roleId);return !!(r&&r.purchasing)}
@@ -1248,7 +1253,18 @@ function purDue(created,hours){hours=hours||72;let t=created;let p=riyParts(t);
   while(left>0){p=riyParts(t);if(p.dow===5){t=p.day0+DAY;continue}const end=p.day0+DAY;const step=Math.min(left,end-t);t+=step;left-=step}
   return t}
 function purDueOf(x){return x.dueAt||purDue(x.createdAt||Date.now())}
-function purLate(x){return purOpen(x)&&purDueOf(x)<Date.now()}
+function purLate(x){return purOpen(x)&&x.status!=="hold"&&purDueOf(x)<Date.now()}
+/* v42: الترشيد، الأولوية، تعليق المشتريات والاعتماد */
+const PUR_TIPS=["اطلب ما تحتاجه فعلاً... الترشيد مسؤوليتنا جميعاً.","قبل ما ترفع طلبك، تأكد: هل الصنف موجود في المستودع؟","كل ريال نوفّره اليوم، يرجع خدمة أفضل لطلابنا.","طلب واضح وكمية مناسبة، يعني إنجاز أسرع وهدر أقل.","نحافظ على مواردنا... لأنها أمانة."];
+const BUY_TIPS=["الأرخص ليس دائماً الأوفر... ابحث عن أفضل قيمة.","قارن بين أكثر من مورد قبل الشراء.","الجودة المناسبة بالسعر المناسب، هذا هو الشراء الصحيح.","اشترِ الكمية المطلوبة فقط، لا أكثر ولا أقل.","كل ريال تصرفه أمانة... اصرفه كأنه من مالك."];
+function tipHTML(a){const t=a[Math.floor(Math.random()*a.length)];return `<div class="pur-tip" role="note"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>${esc(t)}</span></div>`}
+const PURGENT=24;function purHours(x){return x&&x.priority==="urgent"?PURGENT:72}
+function purStale(x){return x.status==="new"&&Date.now()>purDue(x.createdAt||Date.now(),24)}
+let PURHOLD=null;
+async function loadPurHold(){try{const {data,error}=await sb.from("app_settings").select("data").eq("id","purchase_hold").maybeSingle();PURHOLD=(!error&&data&&data.data&&data.data.on)?data.data:null}catch(e){}}
+function holdActive(){if(!PURHOLD)return false;const t=todayStr();return (!PURHOLD.from||PURHOLD.from<=t)&&(!PURHOLD.to||t<=PURHOLD.to)}
+function holdBarHTML(){if(!holdActive())return"";const H=PURHOLD;return `<div class="hold-bar"><b>المشتريات معلّقة مؤقتاً${H.by?" بقرار من "+esc(H.by):""}</b>${H.reason?" — "+esc(H.reason):""}${H.to?` · حتى ${fmtDate(H.to)}`:""}<br><span class="hint">تقدر ترفع طلبك، ويبقى «معلّق - بحاجة لاعتماد» حتى يعتمده صاحب القرار، ولا يُحسب متأخراً.</span></div>`}
+const APPR=["المدير العام","المالية","إدارة الخدمات المدرسية","أخرى"];
 function purToday(x){if(!purOpen(x))return false;const t=todayStr();if(x.neededBy===t)return true;const d=new Date(purDueOf(x)+RIY).toISOString().slice(0,10);return d===t}
 /* ترقيم الصفحات: يحفظ الصفحة والحجم لكل قائمة */
 function pageOf(key,list){state.pg=state.pg||{};const P=state.pg[key]||(state.pg[key]={page:1});P.size=state.pgSize||15;
@@ -1377,8 +1393,10 @@ function renderPurchases(){
     ${ocardsHTML("pur",[["open","المفتوحة",cb.filter(purOpen).length,""],["late","المتأخرة",cb.filter(purLate).length,"o-late"],["today","سيتم إنجازها اليوم",cb.filter(purToday).length,"o-today"],["received","المكتملة",cb.filter(x=>x.status==="received").length,"o-done"]],state.purStatus)}
     <div class="filters">
       <label class="hint" style="margin-inline-start:auto">بند المصروف <select data-pcat><option value="">كل البنود</option>${PCAT.map(c=>`<option ${state.purCat===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label></div>
+    ${state.role==="admin"?purHoldAdminHTML():(!state.me?"":holdBarHTML())}
     ${state.me||state.role==="admin"?newPurHTML():""}
     <div id="purList"></div>${pagerHTML(pk,pg)}`;
+  if(state.role==="admin")wirePurHold(v);
   v.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{state.purScope=b.dataset.ps;render()});
   v.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{state.purStatus=b.dataset.pt;render()});
   v.querySelectorAll("[data-oc]").forEach(b=>b.onclick=()=>{const k=b.dataset.oc.split(":")[1];state.purStatus=state.purStatus===k?"open":k;render()});
@@ -1392,11 +1410,22 @@ function renderPurchases(){
     <span><span class="ct">${esc(x.title||"")}</span><span class="cs">${esc(purRef(x))}${x.category?" · "+esc(x.category):""}</span></span>
     <span class="cs hm">${esc(x.groupName||"—")}<br>${esc(x.requesterName||"")}</span>
     <span class="cs hm">${x.createdAt?fmtDay(x.createdAt):"—"}</span>
-    <span class="cs hm ${late?"lt":""}">${purOpen(x)?fmtDay(purDueOf(x)):"—"}${late?" · متأخر":""}</span>
+    <span class="cs hm ${late?"lt":""}">${x.status==="hold"?"بعد الاعتماد":purOpen(x)?fmtDay(purDueOf(x)):"—"}${late?" · متأخر":""}${purStale(x)?" · لم يُراجَع":""}${x.priority==="urgent"?" · عاجل":""}</span>
     <span><span class="pill ${refPending(x)?"p-late":purOpen(x)?"p-req":"p-done"}">${esc(refPending(x)?UNI.ref:x.requesterId===state.me&&!officerOf("purchase")?uniLabel("purchase",x):PST[x.status]||"")}</span></span>
     <span class="cs hm">${num((x.items||[]).length)}</span></button>`}).join("")}</div>`;
   L.querySelectorAll("[data-pdet]").forEach(b=>b.onclick=()=>{state.purDetail=b.dataset.pdet;render();window.scrollTo({top:0})});
 }
+function purHoldAdminHTML(){const H=PURHOLD||{};const on=holdActive();
+  return `<details class="newreq" ${state.holdOpen?"open":""} data-holdd><summary>${on?"المشتريات معلّقة الآن — إدارة التعليق":"تعليق المشتريات"}</summary>${on?holdBarHTML():""}
+   <div class="fgrid" style="margin-top:8px"><label class="full">سبب التعليق<input data-hd="reason" value="${esc(H.reason||"")}" placeholder="مثل: إيقاف المشتريات لنهاية السنة المالية"></label>
+   <label>صاحب القرار<input data-hd="by" value="${esc(H.by||"")}" placeholder="مثل: المالية أو المدير العام"></label>
+   <label>من<input type="date" data-hd="from" value="${esc(H.from||todayStr())}"></label><label>إلى (اختياري)<input type="date" data-hd="to" value="${esc(H.to||"")}"></label>
+   <div class="full acts"><button class="btn sm" type="button" data-hon>${on?"حفظ التعديل":"تفعيل التعليق"}</button>${PURHOLD?`<button class="linkbtn mute" type="button" data-hoff>إنهاء التعليق</button>`:""}</div>
+   <div class="full hint">أثناء التعليق تُقبل الطلبات بحالة «معلّق - بحاجة لاعتماد» ولا تُحسب متأخرة. مسؤول المشتريات يسجّل اعتماد صاحب القرار، ولو كان شفهياً، فيبدأ موعد الإنجاز.</div></div></details>`}
+function wirePurHold(v){const d=v.querySelector("[data-holdd]");if(!d)return;d.ontoggle=()=>{state.holdOpen=d.open};
+  const save=async data=>{try{const {error}=await sb.from("app_settings").upsert({id:"purchase_hold",data,updated_at:new Date().toISOString()});if(error)throw error;PURHOLD=data.on?data:null;toast(data.on?"فُعّل تعليق المشتريات":"انتهى تعليق المشتريات");render()}catch(e){toast("تعذر الحفظ")}};
+  d.querySelector("[data-hon]").onclick=()=>{const H={on:true,setBy:myName(),setAt:Date.now()};d.querySelectorAll("[data-hd]").forEach(i=>H[i.dataset.hd]=i.value.trim());if(!H.reason){toast("اكتب سبب التعليق");return}if(!H.by){toast("اكتب صاحب القرار");return}save(H)};
+  const off=d.querySelector("[data-hoff]");if(off)off.onclick=()=>save({on:false,endedBy:myName(),endedAt:Date.now()})}
 function purPrevHTML(rows){const ok=rows.filter(r=>r.name.trim()&&Number(r.qty)>0&&r.unit);return ok.length?`<div class="pu-prev"><b>مراجعة قبل الإرسال:</b><ul>${ok.map(r=>`<li>${esc(purLine(r))}</li>`).join("")}</ul></div>`:""}
 function purRef(x){return x.ref||("PR-"+String(x.id||"").slice(-5).toUpperCase())}
 function newPurHTML(){
@@ -1404,11 +1433,12 @@ function newPurHTML(){
   const d=state.purDraft||{rows:[blank()]};state.purDraft=d;d.rows=d.rows.map(r=>({...blank(),...r}));
   const gopts=orderedGroups().map(({g,lvl})=>`<option value="${esc(g.id)}" ${(d.groupId||myGroupIds()[0])===g.id?"selected":""}>${lvl?"— ":""}${esc(g.name)}</option>`).join("");
   return `<details class="newreq" ${state.newPurOpen?"open":""}><summary>+ طلب شراء جديد</summary>
-   <form id="purform" class="fgrid" style="margin-top:10px" novalidate>
+   <form id="purform" class="fgrid" style="margin-top:10px" novalidate><div class="full">${holdBarHTML()}${tipHTML(PUR_TIPS)}<div class="hint">اكتب كل صنف في سطر لحاله، بكميته ووحدته.</div></div>
     <label class="full">عنوان الطلب<input id="pu-title" required value="${esc(d.title||"")}" placeholder="مثال: أدوات نظافة للمبنى أ"></label>
     <label>القسم<select id="pu-group" required>${secOpts(d.groupId==null?mySecDefault():d.groupId)}</select></label>
-    <label>مطلوب قبل (اختياري)<input id="pu-need" type="date" value="${esc(d.neededBy||"")}"></label>
-    <div class="full hint" id="pu-due-hint">موعد الإنجاز: ${fmtTs(purDue(Date.now()))} — خلال 72 ساعة عمل (الطلب بعد 2:30 م يُحسب من 7:00 ص اليوم التالي، والجمعة لا تُحتسب).</div>
+    <label>مطلوب قبل<input id="pu-need" type="date" required value="${esc(d.neededBy||"")}"></label>
+    <label>الأولوية<select id="pu-pri"><option value="" ${d.priority!=="urgent"?"selected":""}>عادي (72 ساعة عمل)</option><option value="urgent" ${d.priority==="urgent"?"selected":""}>طبي أو سلامة (24 ساعة عمل)</option></select></label>
+    <div class="full hint" id="pu-due-hint">${holdActive()?"المشتريات معلّقة: يبدأ موعد الإنجاز بعد الاعتماد":"موعد الإنجاز: "+fmtTs(purDue(Date.now(),d.priority==="urgent"?PURGENT:72))} — خلال ${d.priority==="urgent"?"24":"72"} ساعة عمل (الطلب بعد 2:30 م يُحسب من 7:00 ص اليوم التالي، والجمعة لا تُحتسب).</div>
     <div class="full"><div class="hint" style="margin-bottom:4px">الأصناف: الصنف ← الكمية ← وحدة القياس ← المقاس أو المواصفات ← الملاحظات</div><div class="prows">${d.rows.map((r,i)=>`<div class="prow3">
       <input data-r="${i}" data-f="name" value="${esc(r.name)}" placeholder="الصنف" aria-label="الصنف">
       <input data-r="${i}" data-f="qty" type="number" min="0" step="any" inputmode="decimal" value="${esc(r.qty)}" placeholder="الكمية" aria-label="الكمية">
@@ -1419,7 +1449,7 @@ function newPurHTML(){
       <button type="button" class="del-file" data-rm="${i}" aria-label="حذف الصنف">×</button></div>`).join("")}</div>
       <button class="linkbtn" type="button" data-addrow>+ إضافة صنف</button>
       <div id="pu-prev-box">${purPrevHTML(d.rows)}</div></div>
-    <label class="full">المبرر أو ملاحظات<textarea id="pu-reason">${esc(d.reason||"")}</textarea></label>
+    <label class="full">سبب الطلب<textarea id="pu-reason" required placeholder="لماذا تحتاج هذا الطلب؟ ولأي مكان أو نشاط؟">${esc(d.reason||"")}</textarea></label>
     <label class="full">بند المصروف<select id="pu-cat" required><option value="">— اختر البند —</option>${PCAT.map(c=>`<option ${d.category===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
     <div class="full hint">بعد الإرسال تقدر ترفق صورة أو أي ملف من «الردود والملفات» في الطلب.</div>
     <div class="full"><button class="btn" type="submit">إرسال طلب الشراء</button></div>
@@ -1428,11 +1458,12 @@ function newPurHTML(){
 function wireNewPur(v){
   const det=v.querySelector(".newreq");if(!det)return;det.ontoggle=()=>{state.newPurOpen=det.open};
   const f=v.querySelector("#purform");const d=state.purDraft;
-  const sync=()=>{d.title=f.querySelector("#pu-title").value;d.groupId=f.querySelector("#pu-group").value;d.neededBy=f.querySelector("#pu-need").value;d.category=f.querySelector("#pu-cat").value;d.reason=f.querySelector("#pu-reason").value;
+  const sync=()=>{d.title=f.querySelector("#pu-title").value;d.groupId=f.querySelector("#pu-group").value;d.neededBy=f.querySelector("#pu-need").value;d.category=f.querySelector("#pu-cat").value;d.reason=f.querySelector("#pu-reason").value;d.priority=f.querySelector("#pu-pri").value;
     f.querySelectorAll("[data-r]").forEach(inp=>{d.rows[+inp.dataset.r][inp.dataset.f]=inp.value})};
   const blank=()=>({name:"",qty:"",unit:"",pack:"",spec:"",note:""});
   const upd=()=>{sync();const bx=f.querySelector("#pu-prev-box");if(bx)bx.innerHTML=purPrevHTML(d.rows)};
   f.querySelectorAll("input,select,textarea").forEach(x=>x.addEventListener("input",upd));
+  f.querySelector("#pu-pri").addEventListener("change",()=>{sync();render()});
   f.querySelectorAll('select[data-f="unit"]').forEach(x=>x.addEventListener("change",()=>{sync();const had=!!f.querySelector(`[data-f="pack"][data-r="${x.dataset.r}"]`);if(had!==PACKU.includes(x.value))render();else upd()}));
   f.querySelector("[data-addrow]").onclick=()=>{sync();d.rows.push(blank());render()};
   f.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{sync();d.rows.splice(+b.dataset.rm,1);if(!d.rows.length)d.rows.push(blank());render()});
@@ -1440,12 +1471,15 @@ function wireNewPur(v){
     const used=d.rows.filter(r=>r.name.trim()||r.qty||r.unit);
     const bad=used.find(r=>!r.name.trim()||!(Number(r.qty)>0)||!r.unit);
     if(!d.title.trim()){toast("اكتب عنوان الطلب");return}if(!used.length){toast("أضف صنفاً واحداً على الأقل");return}
+    const multi=used.find(r=>/[\/+]|،.*،/.test(r.name));if(multi){toast("اكتب كل صنف في سطر لحاله — «"+multi.name.slice(0,30)+"»");return}
     if(bad){toast(!bad.name.trim()?"اكتب اسم الصنف":!(Number(bad.qty)>0)?"اكتب كمية صحيحة للصنف «"+bad.name+"»":"اختر وحدة القياس للصنف «"+bad.name+"» — الوحدة إلزامية");return}
     const rows=used.map(r=>({name:r.name.trim(),qty:Number(r.qty)||0,unit:r.unit,spec:(r.spec||"").trim(),note:(r.note||"").trim(),...(PACKU.includes(r.unit)&&(r.pack||"").trim()?{pack:r.pack.trim()}:{})}));
     if(!d.groupId){toast("اختر القسم — الطلب ما يكتمل بدونه");f.querySelector("#pu-group").focus();return}
     if(!d.category){toast("اختر بند المصروف — الطلب ما يكتمل بدونه");f.querySelector("#pu-cat").focus();return}
+    if(!(d.neededBy||"").trim()){toast("حدّد تاريخ الاحتياج «مطلوب قبل»");f.querySelector("#pu-need").focus();return}
+    if(!(d.reason||"").trim()){toast("اكتب سبب الطلب — الطلب ما يكتمل بدونه");f.querySelector("#pu-reason").focus();return}
     const g=groupOf(d.groupId);const now=Date.now();
-    const doc={requesterId:state.me||null,requesterName:myName(),groupId:d.groupId||"",groupName:g?g.name:"",title:d.title.trim(),items:rows,category:d.category,neededBy:d.neededBy||"",dueAt:purDue(now),reason:(d.reason||"").trim(),status:"new",createdAt:now,updatedAt:now,...(d.buffetId?{buffetId:d.buffetId}:{})};
+    const doc={requesterId:state.me||null,requesterName:myName(),groupId:d.groupId||"",groupName:g?g.name:"",title:d.title.trim(),items:rows,category:d.category,neededBy:d.neededBy||"",dueAt:holdActive()?0:purDue(now,d.priority==="urgent"?PURGENT:72),reason:(d.reason||"").trim(),status:holdActive()?"hold":"new",...(d.priority==="urgent"?{priority:"urgent"}:{}),createdAt:now,updatedAt:now,...(d.buffetId?{buffetId:d.buffetId}:{})};
     const ref=db.collection("purchases").doc();
     try{await ref.set(doc);state.purDraft=null;state.newPurOpen=false;state.openThreads["p:"+ref.id]=true;state.purDetail=ref.id;state.purStatus="open";state.purNotify=ref.id;toast("أُرسل طلب الشراء إلى "+buyerNames()+" — نبّهه على الواتساب");render()}
     catch(err){toast("تعذر إرسال طلب الشراء")}};
@@ -1456,7 +1490,8 @@ function purMessage(x,b){
   if(x.groupName)L.push(`• القسم: ${x.groupName}`);
   L.push(`• مقدّم الطلب: ${x.requesterName||""}`);
   if(x.category)L.push(`• بند المصروف: ${x.category}`);
-  L.push(`• موعد الإنجاز: ${fmtTs(purDueOf(x))}`);
+  if(x.priority==="urgent")L.push("• الأولوية: طبي أو سلامة (24 ساعة)");
+  L.push(x.status==="hold"?"• الحالة: معلّق - بحاجة لاعتماد":`• موعد الإنجاز: ${fmtTs(purDueOf(x))}`);
   if(x.neededBy)L.push(`• مطلوب قبل: ${fmtDate(x.neededBy)}`);
   (x.items||[]).forEach(r=>L.push(`• ${purLine(r)}`));
   if(x.reason)L.push(`• المبرر: ${x.reason}`);
@@ -1477,16 +1512,18 @@ function purCard(x){
     ${canStatus?`<label class="st-wrap">حالة الطلب<select class="st v-${x.status==="received"?"done":x.status==="rejected"?"wait":x.status==="new"?"new":"doing"}">${Object.entries(PST).map(([a,b])=>`<option value="${a}" ${a===x.status?"selected":""}>${b}</option>`).join("")}</select></label>`:`<span class="pill ${open?"p-req":"p-done"}">${PST[x.status]||""}</span>`}</div>
     <div class="route"><span><span class="hint">من</span> <b>${esc(x.requesterName||"")}</b></span><span class="arr">←</span><span><span class="hint">إلى</span> <b>${esc(buyerNames())}</b></span>${x.groupName?`<span class="pill p-file">${esc(x.groupName)}</span>`:""}</div>
     ${state.purNotify===x.id?`<div class="req"><h3>نبّه مسؤول المشتريات بالطلب</h3><div class="acts">${purNotifyHTML(x)}<button class="linkbtn mute" type="button" data-pn>لاحقاً</button></div></div>`:""}
-    <div class="dates"><div><span>تاريخ الطلب</span><b>${fmtTs(x.createdAt)}</b></div><div><span>موعد الإنجاز (72 ساعة عمل)</span><b class="${late?"l":""}">${fmtTs(due)}</b></div><div><span>${open?"الوقت":"الحالة"}</span><b class="${late?"l":""}">${open?(late?`متأخر ${dur(Date.now()-due)}`:`باقي ${dur(due-Date.now())}`):esc(PST[x.status]||"")}</b></div></div>
-    <div class="meta">${x.category?`<span class="pill p-who">بند المصروف: ${esc(x.category)}</span>`:`<span class="pill p-late">بند المصروف غير محدد</span>`}${x.neededBy?`<span>مطلوب قبل: ${fmtDate(x.neededBy)}</span>`:""}${x.vendor?`<span>المورد: ${esc(x.vendor)}</span>`:""}${x.poNumber?`<span>أمر الشراء: ${esc(x.poNumber)}</span>`:""}</div>
+    <div class="dates"><div><span>تاريخ الطلب</span><b>${fmtTs(x.createdAt)}</b></div><div><span>موعد الإنجاز (${purHours(x)} ساعة عمل)</span><b class="${late?"l":""}">${x.status==="hold"?"يبدأ بعد الاعتماد":fmtTs(due)}</b></div><div><span>${open?"الوقت":"الحالة"}</span><b class="${late?"l":""}">${x.status==="hold"?"معلّق - لا يُحتسب":open?(late?`متأخر ${dur(Date.now()-due)}`:`باقي ${dur(due-Date.now())}`):esc(PST[x.status]||"")}</b></div></div>
+    <div class="meta">${x.category?`<span class="pill p-who">بند المصروف: ${esc(x.category)}</span>`:`<span class="pill p-late">بند المصروف غير محدد</span>`}${x.priority==="urgent"?`<span class="pill p-late">طبي أو سلامة - 24 ساعة</span>`:""}${purStale(x)?`<span class="pill p-late">لم يُراجَع خلال يوم عمل</span>`:""}${x.neededBy?`<span>مطلوب قبل: ${fmtDate(x.neededBy)}</span>`:""}</div>
+    ${canStatus&&open?tipHTML(BUY_TIPS):""}
+    ${x.approval?`<div class="apprdone"><b>معتمد</b> من ${esc(x.approval.authority||"")}${x.approval.name?" — "+esc(x.approval.name):""} · موافقة ${esc(x.approval.type||"")} بتاريخ ${fmtDate(x.approval.date||"")} · سجّلها ${esc(x.approval.by||"")}</div>`:""}
+    ${x.status==="hold"?(canStatus?`<div class="apprbox"><b>الطلب معلّق ويحتاج اعتماد صاحب القرار</b><div class="fgrid" style="margin-top:6px"><label>جهة الموافقة<select data-ap="authority">${APPR.map(a=>`<option>${esc(a)}</option>`).join("")}</select></label><label>اسم صاحب الموافقة<input data-ap="name" placeholder="مثل: أ. يحيى الأحمري"></label><label>تاريخ الموافقة<input data-ap="date" type="date" value="${todayStr()}"></label><label>نوع الموافقة<select data-ap="type"><option>شفهية</option><option>مكتوبة</option></select></label><div><button class="btn sm" type="button" data-appr>اعتماد الطلب</button></div></div></div>`:`<div class="hold-bar">طلبك معلّق بسبب تعليق المشتريات، ويكمل بعد اعتماد صاحب القرار.</div>`):""}
     ${!x.category&&(canStatus||(x.requesterId===state.me&&x.status==="new"))?`<div class="acts"><label class="st-wrap">حدّد بند المصروف<select data-cat><option value="">— اختر البند —</option>${PCAT.map(c=>`<option>${esc(c)}</option>`).join("")}</select></label></div>`:""}
     <div class="ptab"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>وحدة القياس</th><th>المقاس أو المواصفات</th><th>ملاحظات</th></tr></thead><tbody>${(x.items||[]).map(r=>`<tr><td>${esc(r.name)}</td><td>${num(r.qty||0)}</td><td>${r.unit?esc(r.unit)+(r.pack?`<small class="hint" style="display:block">كل ${esc(r.unit)} ${esc(r.pack)}</small>`:""):`<span class="pill p-late">الوحدة غير محددة</span>`}</td><td>${esc(r.spec||"")}</td><td>${esc(r.note||"")}</td></tr>`).join("")}</tbody></table></div>
     ${x.reason?`<div class="note">${esc(x.reason)}</div>`:""}
     ${refBanner("purchase",x)}${x.status==="query"&&x.requesterId===state.me?`<div class="req"><h3>استفسار من مسؤول المشتريات</h3><div class="note">${esc(x.statusReason||"")}</div><label>ردك على الاستفسار<textarea data-pqr rows="2"></textarea></label><div class="acts"><button class="btn sm" type="button" data-pqsend>إرسال الرد وإعادة الطلب</button></div></div>`:""}${x.statusReason&&["rejected","cancelled","query"].includes(x.status)?`<div class="note">${x.status==="query"?"التوضيح المطلوب":x.status==="cancelled"?"سبب الإلغاء":"سبب التعذر"}: ${esc(x.statusReason)}</div>`:""}
-    ${canStatus&&open?`<div class="fgrid buyer"><label>المورد<input data-bf="vendor" value="${esc(x.vendor||"")}"></label><label>رقم أمر الشراء<input data-bf="poNumber" value="${esc(x.poNumber||"")}"></label><div><button class="btn ghost sm" type="button" data-bsave>حفظ</button></div></div>`:""}
     <div class="acts"><button class="linkbtn" type="button" data-t>${openT?"إخفاء الردود والملفات":"الردود والملفات"} (${num(replies)} رد · ${num(files)} ملف)</button>
     ${open&&state.purNotify!==x.id&&!isBuyer()&&(x.requesterId===state.me||state.role==="admin")&&state.buyers.length?`<button class="linkbtn" type="button" data-pw>تنبيه مسؤول المشتريات</button>`:""}
-    ${x.requesterId===state.me&&["new","query"].includes(x.status)?`<button class="linkbtn mute" type="button" data-pcancel>إلغاء الطلب</button>`:""}
+    ${x.requesterId===state.me&&["new","query","hold"].includes(x.status)?`<button class="linkbtn mute" type="button" data-pcancel>إلغاء الطلب</button>`:""}
     ${state.role==="admin"?`<button class="linkbtn mute" type="button" data-del>حذف</button>`:""}</div>
     ${state.confirm==="pu:"+x.id?`<div class="confirm">حذف طلب الشراء؟ <button class="btn danger sm" type="button" data-dy>حذف</button><button class="linkbtn mute" type="button" data-dn>إلغاء</button></div>`:""}
     ${openT?threadHTML("purchase",x.id):""}`;
@@ -1496,6 +1533,11 @@ function purCard(x){
     const why=await statusWithReason(v);if(why===null){sel.value=x.status;return}
     try{await db.doc("purchases/"+x.id).update({status:v,statusBy:myName(),updatedAt:Date.now(),decidedAt:Date.now(),statusReason:why||""});await addComment("purchase",x.id,`غيّر حالة طلب الشراء إلى «${PST[v]}»${why?" — "+why:""}`,"status");toast("تم تحديث الحالة");db.refreshAll()}catch(e){toast(String(e&&e.message||"").includes("الإحالة")?"الطلب بانتظار إحالة المنسقة":"ليست لديك صلاحية لهذا التعديل");render()}};
   wireRef(el,"purchase",x);
+  const ap=el.querySelector("[data-appr]");if(ap)ap.onclick=async()=>{const A={};el.querySelectorAll("[data-ap]").forEach(i=>A[i.dataset.ap]=i.value.trim());
+    if(!A.name){toast("اكتب اسم صاحب الموافقة");return}if(!A.date){toast("حدّد تاريخ الموافقة");return}
+    const now=Date.now();A.by=myName();A.at=now;ap.disabled=true;
+    try{await db.doc("purchases/"+x.id).update({status:"approved",approval:A,dueAt:purDue(now,purHours(x)),statusBy:myName(),updatedAt:now});await addComment("purchase",x.id,`اعتُمد الطلب بموافقة ${A.type} من ${A.authority} — ${A.name}`,"status");toast("اعتُمد الطلب وبدأ موعد الإنجاز");db.refreshAll()}
+    catch(e){ap.disabled=false;toast("تعذر الاعتماد — ليست لديك صلاحية")}};
   const pq=el.querySelector("[data-pqsend]");if(pq)pq.onclick=async()=>{const t=(el.querySelector("[data-pqr]").value||"").trim();if(!t){toast("اكتب ردك");return}
     try{await db.doc("purchases/"+x.id).update({status:"review",queryReply:t,queryReplyAt:Date.now(),updatedAt:Date.now()});await addComment("purchase",x.id,"رد مقدّم الطلب: "+t,"status");toast("أُرسل ردك وعاد الطلب لمسؤول المشتريات");db.refreshAll()}catch(e){toast("تعذر الإرسال")}};
   const pc=el.querySelector("[data-pcancel]");if(pc)pc.onclick=async()=>{const why=await askReason("إلغاء طلب الشراء","اكتب سبب الإلغاء");if(why===null)return;
@@ -2216,11 +2258,13 @@ function rToday(B,owner){
   const byDuty={};rows.forEach(r=>{(byDuty[r.duty.id]=byDuty[r.duty.id]||{d:r.duty,rows:[]}).rows.push(r)});
   const ro=!rCanEdit(owner);state.rOpen=state.rOpen||{};
   B.innerHTML=`${ro?`<div class="note">عرض إشرافي لأعمال ${esc((person(owner)||{}).name||"")} — للاطلاع والمتابعة فقط.</div>`:""}<div class="filters" style="align-items:center">${state.role==="admin"?`<label class="st-wrap">التاريخ<input type="date" id="rDate" value="${esc(date)}" style="width:auto"></label>`:`<b>${new Date(date+"T12:00:00").toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"})}</b>`}
-     <span class="pill ${pct===100?"p-done":"p-req"}">${rows.length?`المنجز ${num(done)} من ${num(rows.length)}${miss?` · لم يتم ${num(miss)}`:""}`:"لا توجد أعمال مجدولة لهذا اليوم"}</span>
+     ${date!==todayStr()&&state.role!=="admin"?`<button type="button" class="linkbtn" data-rgo="">← رجوع لليوم</button>`:""}<span class="pill ${pct===100?"p-done":"p-req"}">${rows.length?`المنجز ${num(done)} من ${num(rows.length)}${miss?` · لم يتم ${num(miss)}`:""}`:"لا توجد أعمال مجدولة لهذا اليوم"}</span>
      ${rows.length?`<span class="pbar" style="width:120px"><span style="width:${pct||0}%"></span></span>`:""}</div>
-   ${Object.values(byDuty).map(({d,rows})=>{const dn=rows.filter(r=>r.log&&r.log.status==="done").length;const op=!!state.rOpen[d.id];
-     return `<section class="dcard rduty ${op?"open":""}"><button type="button" class="rdhead" data-dopen="${esc(d.id)}" aria-expanded="${op}"><span class="ct">${esc(d.title)}</span><span class="pill ${dn===rows.length?"p-done":"p-req"}">${num(dn)} / ${num(rows.length)}</span><span class="pbar" style="width:80px"><span style="width:${Math.round(100*dn/rows.length)}%"></span></span><span class="hint">${op?"▴":"▾"}</span></button>
-     ${op?`<div class="row1"><span class="pill p-file">${esc(d.category||"")}</span><span class="pill p-who">${RFREQ[d.freq||"daily"]}${d.time&&!rShift(d,date)?" · "+esc(d.time):""}</span>${rShift(d,date)?`<span class="pill p-req">⏰ مؤجل اليوم إلى ${esc(rShift(d,date).time)} — ${esc(rShift(d,date).reason||"")}</span>`:""}${state.role==="admin"?`<button type="button" class="linkbtn" data-dshift="${esc(d.id)}">${rShift(d,date)?"إلغاء التأجيل":"تأجيل موعد اليوم"}</button>`:""}</div>${d.rota?`<div class="pill p-req" style="margin:4px 0">${esc(rRotaTxt(d,date))}</div>`:""}
+   ${(()=>{const I=rShiftIn(owner,date);return I.length?`<div class="note"><b>مهام مؤجلة إلى هذا اليوم:</b> ${I.map(i=>`<button type="button" class="linkbtn" data-rgo="${esc(i.from)}">${esc(i.d.title)} (من ${new Date(i.from+"T12:00:00").toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"})}${i.sh.time?" · "+esc(i.sh.time):""})</button>`).join(" · ")}<div class="hint">اضغط المهمة لتسجيلها في يومها الأصلي.</div></div>`:""})()}
+    ${Object.values(byDuty).map(({d,rows})=>{const dn=rows.filter(r=>r.log&&r.log.status==="done").length;const op=!!state.rOpen[d.id];
+     const lk=rLock(d,date),soon=!lk&&rSoon(d,date)&&rows.some(r=>!(r.log&&r.log.status));
+      return `<section class="dcard rduty ${op?"open":""}" data-did="${esc(d.id)}" ${lk?"data-lock":""}><button type="button" class="rdhead" data-dopen="${esc(d.id)}" aria-expanded="${op}"><span class="ct">${esc(d.title)}</span>${rWin(d)?`<span class="pill p-who">${esc(rWin(d).from)} - ${esc(rWin(d).to)}</span>`:""}${lk?`<span class="pill p-late">🔒 ${esc(lk)}</span>`:""}${soon?`<span class="pill p-late">⏳ باقي أقل من نصف ساعة</span>`:""}<span class="pill ${dn===rows.length?"p-done":"p-req"}">${num(dn)} / ${num(rows.length)}</span><span class="pbar" style="width:80px"><span style="width:${Math.round(100*dn/rows.length)}%"></span></span><span class="hint">${op?"▴":"▾"}</span></button>
+     ${op?`<div class="row1"><span class="pill p-file">${esc(d.category||"")}</span><span class="pill p-who">${RFREQ[d.freq||"daily"]}${d.time&&!rShift(d,date)?" · "+esc(d.time):""}</span>${rShift(d,date)?`<span class="pill p-req">⏰ ${esc(rShiftTxt(rShift(d,date),date))}</span>`:""}${state.role==="admin"||(rCanEdit(owner)&&date>=todayStr())?`<button type="button" class="linkbtn" data-dshift="${esc(d.id)}">${rShift(d,date)?"إلغاء التأجيل":"تأجيل الموعد"}</button>`:""}</div>${d.rota?`<div class="pill p-req" style="margin:4px 0">${esc(rRotaTxt(d,date))}</div>`:""}
      ${d.note?`<div class="hint">${esc(d.note)}</div>`:""}
      ${d.mode==="guard3"?gTracksInfoHTML():""}${d.mode==="weekly5"?`<div class="hint">قيّم كل معيار من ١ إلى ٥ — أي درجة ١ أو ٢ تتطلب كتابة السبب.</div>`:""}
      <div class="rlist">${rows.map(r=>{const st=r.log&&r.log.status;if(r.target&&r.duty.mode==="guard3")return gRowHTML(r);if(r.target&&r.duty.mode==="weekly5")return w5RowHTML(r);if(r.target){const sc=r.log&&Number(r.log.score)||0;return `<div class="rtrow rrate ${sc?"ok":""}" data-lid="${esc(r.lid)}"><span><b>${esc(r.target.label)}</b> <span class="hint">· ${esc(r.target.name||"")}</span>${r.log&&r.log.note?`<span class="hint" style="display:block">${esc(r.log.note)}</span>`:""}</span>
@@ -2229,13 +2273,18 @@ function rToday(B,owner){
    ${rows.length?`<div class="acts"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(state.role==="admin"?(p&&p.phone):ADMIN_PHONE)}?text=${encodeURIComponent(rReportMsg(owner,date,rows))}">${state.role==="admin"?"إرسال ملخص اليوم للمشرف":"إرسال تقرير اليوم لـ م. محمد نور عمر"}</a></div>`:""}`;
   const rdi=B.querySelector("#rDate");if(rdi)rdi.onchange=e=>{state.rDate=e.target.value;render()};
   B.querySelectorAll("[data-dopen]").forEach(b=>b.onclick=()=>{const k=b.dataset.dopen;state.rOpen[k]=!state.rOpen[k];render()});
+  B.querySelectorAll("[data-rgo]").forEach(b=>b.onclick=()=>{state.rDate=b.dataset.rgo||null;render()});
   B.querySelectorAll("[data-dshift]").forEach(b=>b.onclick=async()=>{const d=state.routine.find(x=>x.id===b.dataset.dshift);if(!d)return;const sh={...(d.shift||{})};
     if(sh[date]){if(!confirm("إلغاء تأجيل «"+d.title+"» لهذا اليوم؟"))return;delete sh[date]}
-    else{const tm=prompt("الموعد الجديد لـ «"+d.title+"» يوم "+date+" (مثال 10:30)","");if(tm===null)return;const m=tm.trim().match(/^(\d{1,2})[:.](\d{2})$/);if(!m||+m[1]>23||+m[2]>59){toast("اكتب الوقت بالشكل 10:30");return}
+    else{const dt=prompt("تأجيل «"+d.title+"» — اكتب التاريخ الجديد (مثال "+date+")، أو اتركه كما هو للتأجيل داخل نفس اليوم",date);if(dt===null)return;const to=(dt.trim()||date);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(to)||isNaN(new Date(to+"T12:00:00"))){toast("اكتب التاريخ بالشكل "+date);return}if(to<date){toast("التاريخ الجديد لازم يكون بعد يوم المهمة");return}
+      const tm=prompt(to===date?"الوقت الجديد (مثال 10:30)":"الوقت (اختياري، مثال 10:30) — اتركه فارغاً لبداية الدوام","");if(tm===null)return;let time="";
+      if(tm.trim()){const m=tm.trim().match(/^(\d{1,2})[:.](\d{2})$/);if(!m||+m[1]>23||+m[2]>59){toast("اكتب الوقت بالشكل 10:30");return}time=m[1].padStart(2,"0")+":"+m[2]}else if(to===date){toast("للتأجيل داخل نفس اليوم اكتب الوقت");return}
       const why=prompt("سبب التأجيل (مثل: فعالية اليوم المفتوح)","");if(why===null)return;if(!why.trim()){toast("اكتب سبب التأجيل");return}
-      sh[date]={time:m[1].padStart(2,"0")+":"+m[2],reason:why.trim(),by:myName(),at:Date.now()}}
+      sh[date]={toDate:to,...(time?{time}:{}),reason:why.trim(),by:myName(),at:Date.now()}}
     try{await db.doc("routine/"+d.id).update({shift:sh});toast(sh[date]?"أُجّل الموعد":"أُلغي التأجيل")}catch(e){toast("تعذر الحفظ")}render()});
   if(ro)B.querySelectorAll(".rlist button,.rlist select").forEach(x=>x.disabled=true);
+  B.querySelectorAll("section[data-lock] .rlist button,section[data-lock] .rlist select,section[data-lock] .rlist input,section[data-lock] .rlist textarea").forEach(x=>x.disabled=true);
   B.querySelectorAll(".rtrow").forEach(el=>{const r=rows.find(x=>x.lid===el.dataset.lid);
     const save=async patch=>{const base=r.log||{kind:"log",ownerId:owner,date,dutyId:r.duty.id,dutyTitle:r.duty.title+(r.duty.rota?"، "+rRotaName(r.duty,date):""),rotaName:r.duty.rota?rRotaName(r.duty,date):undefined,siteId:r.siteId,siteName:r.site?rSiteName(r.site):(r.target?r.target.label:""),worker:r.worker,createdAt:Date.now()};
       if(r.target)Object.assign(base,{rate:true,targetKey:r.target.key||"",targetLabel:r.target.label,targetName:r.target.name||""});
@@ -2346,6 +2395,15 @@ function rItemsText(items){let cur=null;const out=[];items.forEach(it=>{if(it.gr
 function rParseItems(txt,prevI){let grp=null;const out=[];txt.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(ln=>{if(/^#+/.test(ln)){grp=ln.replace(/^#+\s*/,"").trim()||null;return}
   const o=prevI.find(x=>x.label===ln&&(x.grp||null)===grp);out.push({key:o?o.key:rid().slice(0,6),label:ln,...(grp?{grp}:{})})});return out}
 function rShift(d,date){return d&&d.shift&&d.shift[date]||null}
+function hhmm(){const d=new Date(Date.now()+RIY);return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")}
+function rWin(d){return d&&d.winTo?{from:d.winFrom||"00:00",to:d.winTo}:null}
+function rLock(d,date){if(state.role==="admin")return"";const sh=rShift(d,date);const t=todayStr(),h=hhmm();
+  if(sh&&sh.toDate&&sh.toDate!==date){if(t<sh.toDate)return"مؤجلة — تُفتح في موعدها الجديد";if(t>sh.toDate)return"انتهى موعد التأجيل";if(sh.time&&h<sh.time)return"تُفتح الساعة "+sh.time;return""}
+  const W=rWin(d);if(date<t)return W?"انتهى وقت التقييم":"";if(date>t)return"";if(!W)return"";
+  if(sh&&sh.time)return h<sh.time?"مؤجلة — تُفتح الساعة "+sh.time:"";if(h<W.from)return"يبدأ التقييم الساعة "+W.from;if(h>W.to)return"انتهى وقت التقييم ("+W.from+" - "+W.to+")";return""}
+function rSoon(d,date){const W=rWin(d);if(!W||date!==todayStr()||rShift(d,date))return false;const h=hhmm();const [a,b]=W.to.split(":").map(Number);const m=a*60+b-30;const s30=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");return h>=s30&&h<=W.to}
+function rShiftTxt(sh,date){const other=sh.toDate&&sh.toDate!==date;return `مؤجل ${other?"إلى "+new Date(sh.toDate+"T12:00:00").toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"}):"اليوم"}${sh.time?" الساعة "+sh.time:""} — ${sh.reason||""}`}
+function rShiftIn(owner,date){const out=[];state.routine.filter(x=>x.kind==="duty"&&x.shift&&(state.role==="admin"&&!owner||x.ownerId===owner)).forEach(d=>Object.entries(d.shift).forEach(([k,v])=>{if(v&&v.toDate===date&&k!==date)out.push({d,from:k,sh:v})}));return out}
 function rChkHTML(r){const items=rItems(r.duty);const c=(r.log&&r.log.checks)||{};const G=rGroups(items,c);let cur=null;
   return `<span class="rchk ${Object.keys(G).length?"rchk2":""}" role="group" aria-label="فحص ${esc(r.site?rSiteName(r.site):"")}">${items.map(it=>{const hd=it.grp&&it.grp!==cur?(cur=it.grp,`<span class="rcg"><b>${esc(it.grp)}</b> <span class="hint">${num(G[it.grp].ok)} / ${num(G[it.grp].total)}</span></span>`):"";return hd+(()=>{const v=c[it.key];return `<span class="rci ${v===0?"z":v===1?"o":""}"><span class="rcl">${esc(it.label)}</span><button type="button" class="rkey ${v===1?"on s5":""}" data-ck="${esc(it.key)}" data-v="1" aria-pressed="${v===1}" aria-label="${esc(it.label)}: تم 100%">${num(1)}</button><button type="button" class="rkey ${v===0?"on s1":""}" data-ck="${esc(it.key)}" data-v="0" aria-pressed="${v===0}" aria-label="${esc(it.label)}: غير مكتمل">${num(0)}</button></span>`})()}).join("")}<button type="button" class="linkbtn" data-note>ملاحظة</button></span>`}
 const OUT_TITLE="جولة متابعة المبنى من الخارج";
@@ -2463,7 +2521,7 @@ function gScore(sc){const v=GTRACKS.map(t=>Number((sc||{})[t.key])||0).filter(Bo
 /* تنبيهات مشرف الحراس: المسار اللي حان وقته وما اكتمل */
 function guardAlerts(){const me=state.me;if(!me&&state.role!=="admin")return[];const t=todayStr();const w=new Date().getDay();if(w===5||w===6)return[];const h=hmNow();const out=[];
   for(const d of state.routine.filter(x=>x.kind==="duty"&&x.mode==="guard3"&&!x.paused&&(state.role==="admin"||x.ownerId===me))){
-    const sh=rShift(d,t);if(sh&&h<sh.time)continue;
+    const sh=rShift(d,t);if(sh&&((sh.toDate&&sh.toDate!==t)||(sh.time&&h<sh.time)))continue;
     const logs=(d.targets||[]).map(tg=>state.routine.find(x=>x.id===`l_${t}_${d.id}_t${tg.key}`));
     for(const tr of GTRACKS){const left=logs.filter(l=>!(l&&l.scores&&l.scores[tr.key])).length;if(!left)continue;
       const due=tr.key==="beh"?h>=tr.from:h>=tr.from&&h<=tr.to||(h>tr.to);if(!due)continue;
@@ -4284,7 +4342,7 @@ async function startApp(user){
 
   if(!admin&&!me.person_id){wireSelfReg(user.email)}
   try{const z=+localStorage.getItem("manar-pgsize");if([10,15,25].includes(z))state.pgSize=z}catch(e){}
-  db=makeDb();loadUnits().then(()=>safeRender());
+  db=makeDb();Promise.all([loadUnits(),loadPurHold()]).then(()=>safeRender());
   const sortO=a=>a.sort((x,y)=>(x.order||0)-(y.order||0));
   db.collection("people").onSnapshot(s=>{state.people=sortO(s.docs.map(d=>({id:d.id,...d.data()})));
     if(state.role==="staff"&&state.me)state.sel=state.me;
